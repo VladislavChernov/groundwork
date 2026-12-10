@@ -1,0 +1,121 @@
+{
+  "schema_version": "archkit-profile-logical-v1",
+  "metadata": {
+    "id": "neutral-doc-links-example",
+    "name": "Neutral documentation links profile",
+    "profile_version": "0.1.0",
+    "description": "Documentation fixture only; all paths and catalogs are illustrative placeholders, not a validated project profile."
+  },
+  "status": "draft",
+  "approval": null,
+  "root": {
+    "configured_path": ".",
+    "discovery": null
+  },
+  "source_scope": {
+    "include_selectors": [
+      "README.md",
+      "docs/**/*.md"
+    ],
+    "exclude_selectors": [
+      {
+        "selector": "docs/archive/**",
+        "reason": "Historical snapshots are outside the live documentation scope."
+      }
+    ]
+  },
+  "families": [
+    {
+      "id": "requirement",
+      "mode": "enabled",
+      "syntax": {
+        "description": "Literal REQ- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "illustrative-only",
+          "expression": "REQ-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "target_catalog": {
+        "source": "docs/requirements/catalog.json",
+        "format": "records",
+        "identifier_field": "id"
+      },
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      },
+      "examples": [
+        {
+          "source": "docs/overview.md",
+          "line": 12,
+          "raw": "REQ-123",
+          "expected_status": "resolved",
+          "target_id": "123"
+        },
+        {
+          "source": "docs/overview.md",
+          "line": 15,
+          "raw": "REQ-999",
+          "expected_status": "unresolved"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/overview.md",
+          "line_start": 12,
+          "line_end": 15,
+          "claim": "Illustrative reference forms; not inspected repository evidence.",
+          "state": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "mode": "enabled",
+      "syntax": {
+        "description": "Literal RFC- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "illustrative-only",
+          "expression": "RFC-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "target_catalog": {
+        "source": "docs/decisions/catalog.json",
+        "format": "records",
+        "identifier_field": "id"
+      },
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      },
+      "examples": [
+        {
+          "source": "docs/overview.md",
+          "line": 21,
+          "raw": "RFC-42",
+          "expected_status": "resolved",
+          "target_id": "42"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/overview.md",
+          "line_start": 21,
+          "line_end": 21,
+          "claim": "Illustrative reference form; not inspected repository evidence.",
+          "state": "unknown"
+        }
+      ]
+    }
+  ]
+}
