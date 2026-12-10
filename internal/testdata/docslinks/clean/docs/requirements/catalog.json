@@ -1,0 +1,13 @@
+{
+  "schema_version": "fixture-catalog-v1",
+  "records": [
+    {
+      "id": "100",
+      "title": "Resolved requirement"
+    },
+    {
+      "id": "200",
+      "title": "Second resolved requirement"
+    }
+  ]
+}

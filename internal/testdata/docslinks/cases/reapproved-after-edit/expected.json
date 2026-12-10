@@ -1,0 +1,30 @@
+{
+  "schema_version": "1",
+  "status": "clean",
+  "families": [
+    "decision",
+    "requirement"
+  ],
+  "findings": [],
+  "errors": [],
+  "excluded_sources": [
+    {
+      "path": "docs/archive/old.md",
+      "selectors": [
+        "docs/archive/**"
+      ]
+    }
+  ],
+  "summary": {
+    "scan_complete": true,
+    "source_files_scanned": 2,
+    "source_files_excluded": 1,
+    "references_detected": 3,
+    "references_resolved": 3,
+    "references_unresolved": 0,
+    "references_ambiguous": 0,
+    "references_unscanned": 0,
+    "finding_count": 0,
+    "error_count": 0
+  }
+}

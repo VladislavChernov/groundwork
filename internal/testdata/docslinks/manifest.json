@@ -1,0 +1,74 @@
+{
+  "schema_version": "docslinks-fixture-manifest-v1",
+  "cases": {
+    "approval_missing": {
+      "profile": "cases/approval-missing/profile.json",
+      "result": "cases/approval-missing/expected.json",
+      "expected_exit": 2,
+      "expected_error": "invalid_profile",
+      "description": "Approved status without the required human approval record is an invalid profile."
+    },
+    "approval_stale_family": {
+      "profile": "cases/stale-family/profile.json",
+      "result": "cases/stale-family/expected.json",
+      "expected_exit": 2,
+      "expected_error": "profile_approval_stale",
+      "description": "Approval family binding no longer matches the current scan-affecting family definition."
+    },
+    "approval_stale_scope": {
+      "profile": "cases/stale-scope/profile.json",
+      "result": "cases/stale-scope/expected.json",
+      "expected_exit": 2,
+      "expected_error": "profile_approval_stale",
+      "description": "Approval scope binding no longer matches the normalized current source scope."
+    },
+    "approval_stale_version": {
+      "profile": "cases/stale-version/profile.json",
+      "result": "cases/stale-version/expected.json",
+      "expected_exit": 2,
+      "expected_error": "profile_approval_stale",
+      "description": "Approval profile version differs from metadata.profile_version."
+    },
+    "clean": {
+      "profile": "clean/profile.json",
+      "result": "clean/expected.json",
+      "references": "clean/expected_references.json",
+      "expected_exit": 0,
+      "description": "All detected references in the declared scope resolve exactly once; excluded archive is not scanned."
+    },
+    "draft": {
+      "profile": "cases/draft/profile.json",
+      "result": "cases/draft/expected.json",
+      "expected_exit": 2,
+      "expected_error": "profile_not_approved",
+      "description": "A structurally valid draft profile must stop before source scanning."
+    },
+    "findings": {
+      "profile": "findings/profile.json",
+      "result": "findings/expected.json",
+      "references": "findings/expected_references.json",
+      "expected_exit": 1,
+      "description": "Resolved, unresolved, ambiguous, disabled-family and detection-only cases in one complete scan."
+    },
+    "invalid_duplicate_family": {
+      "profile": "cases/invalid-duplicate-family/profile.json",
+      "result": "cases/invalid-duplicate-family/expected.json",
+      "expected_exit": 2,
+      "expected_error": "invalid_profile",
+      "description": "Duplicate family identifiers are invalid profile data."
+    },
+    "invalid_enabled_without_resolution": {
+      "profile": "cases/invalid-enabled-without-resolution/profile.json",
+      "result": "cases/invalid-enabled-without-resolution/expected.json",
+      "expected_exit": 2,
+      "expected_error": "invalid_profile",
+      "description": "An enabled family must declare a usable target catalog and resolution rules."
+    },
+    "reapproved_after_edit": {
+      "profile": "cases/reapproved-after-edit/profile.json",
+      "result": "cases/reapproved-after-edit/expected.json",
+      "expected_exit": 0,
+      "description": "A scan-affecting edit is accepted only after the version and approval bindings are refreshed."
+    }
+  }
+}

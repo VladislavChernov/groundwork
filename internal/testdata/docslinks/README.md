@@ -1,0 +1,71 @@
+# `docs.links` synthetic fixture
+
+This tree is neutral test data for the first `docs.links` slice. Every family
+identifier, syntax form, selector and catalog path is fixture data. None of it
+is a core default, a closed enum or a chosen pattern-notation grammar.
+
+Nothing here prescribes an implementation stack beyond the Go worktree. The
+expected JSON results follow `internal/contract`; profile syntax, target
+catalogs and resolution rules remain loader-owned, with their concrete
+serialization not yet frozen.
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `clean/` | Approved profile and a clean control. Only resolvable references inside the declared scope. |
+| `findings/` | Approved profile whose complete scan produces unresolved, ambiguous, disabled and detection-only findings. |
+| `cases/` | Preflight cases: draft, invalid profiles, missing approval, stale bindings and re-approval after edit. |
+| `manifest.json` | Index of every case and the expected result file used by fixture tests. |
+
+Both scan roots contain a root-relative profile, source documents, catalogs and
+an excluded `docs/archive/**` document. Each expected result is a complete
+`contract.Result` document with all fields present.
+
+## Profile-defined families
+
+| Family | Mode | Fixture syntax | Role |
+|---|---|---|---|
+| `requirement` | `enabled` | `REQ-{digits}` | Resolved and unresolved cases, catalog `docs/requirements/catalog.json`. |
+| `decision` | `enabled` | `RFC-{digits}` | Resolved, unresolved and duplicate-target ambiguity, catalog `docs/decisions/catalog.json`. |
+| `appendix` | `disabled` | `APP-{digits}` | Detection stays active; result is unscanned with `family_disabled`. |
+| `glossary` | `detection_only` | `TERM-{slug}` | Syntax is declared without a resolver; result is unscanned with `family_unconfigured`. |
+
+The two enabled families use different identifiers, patterns and catalogs. This
+satisfies the "at least two profile-defined families" fixture requirement
+without using Dz4 syntax, paths or identifiers.
+
+## Expected outcomes
+
+| Case | Exit | Status | Key expectation |
+|---|---|---|---|
+| `clean` | 0 | `clean` | Scanned scope fully processed; excluded archive ignored. |
+| `findings` | 1 | `findings` | 3 resolved, 2 unresolved, 1 ambiguous, 2 unscanned, 5 findings. |
+| `draft` | 2 | `error` | `profile_not_approved`, no findings, `scan_complete: false`. |
+| `invalid_duplicate_family` | 2 | `error` | `invalid_profile`. |
+| `invalid_enabled_without_resolution` | 2 | `error` | `invalid_profile`. |
+| `approval_missing` | 2 | `error` | `invalid_profile`. |
+| `approval_stale_version` | 2 | `error` | `profile_approval_stale`. |
+| `approval_stale_scope` | 2 | `error` | `profile_approval_stale`. |
+| `approval_stale_family` | 2 | `error` | `profile_approval_stale`. |
+| `reapproved_after_edit` | 0 | `clean` | New version and bindings are consistent, so scanning is allowed. |
+
+## Fixture-local conventions
+
+These are helpers for keeping the data coherent. They are **not** frozen
+serialization decisions:
+
+- `family_binding.syntax` is a readable descriptor such as `REQ-{digits}`.
+- `family_binding.target_catalog` uses `path#records[id]`.
+- `family_binding.resolution` uses
+  `exact:digits->id;cardinality=exactly_one`.
+- `expected_references.json` records the fixture's intended detection results
+  before a scanner exists.
+
+## Pending contract surface
+
+Scanner-level tests are intentionally not written against an invented API.
+`internal/fixtures/docslinks/pending_contract_test.go` marks the cases that need
+a frozen profile loader/validator plus scope and links packages. When those APIs
+exist, the pending tests should call them and reuse the same fixture paths and
+expected results.

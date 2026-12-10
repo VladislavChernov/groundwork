@@ -1,0 +1,106 @@
+{
+  "schema_version": "1",
+  "status": "findings",
+  "families": [
+    "decision",
+    "requirement"
+  ],
+  "findings": [
+    {
+      "kind": "unscanned_reference",
+      "source": {
+        "path": "docs/guide.md",
+        "line": 5
+      },
+      "reference": {
+        "family": "appendix",
+        "raw": "APP-3"
+      },
+      "target": null,
+      "status": "unscanned",
+      "reason": "family_disabled",
+      "message": "family is disabled; syntax was detected but no registry lookup was attempted"
+    },
+    {
+      "kind": "unscanned_reference",
+      "source": {
+        "path": "docs/guide.md",
+        "line": 6
+      },
+      "reference": {
+        "family": "glossary",
+        "raw": "TERM-alpha"
+      },
+      "target": null,
+      "status": "unscanned",
+      "reason": "family_unconfigured",
+      "message": "family is detection-only; no resolver or registry is configured"
+    },
+    {
+      "kind": "unresolved_reference",
+      "source": {
+        "path": "docs/overview.md",
+        "line": 10
+      },
+      "reference": {
+        "family": "requirement",
+        "raw": "REQ-999"
+      },
+      "target": null,
+      "status": "unresolved",
+      "reason": null,
+      "message": "no target matched in the configured requirement catalog"
+    },
+    {
+      "kind": "unresolved_reference",
+      "source": {
+        "path": "docs/overview.md",
+        "line": 11
+      },
+      "reference": {
+        "family": "decision",
+        "raw": "RFC-99"
+      },
+      "target": null,
+      "status": "unresolved",
+      "reason": null,
+      "message": "no target matched in the configured decision catalog"
+    },
+    {
+      "kind": "ambiguous_reference",
+      "source": {
+        "path": "docs/overview.md",
+        "line": 15
+      },
+      "reference": {
+        "family": "decision",
+        "raw": "RFC-42"
+      },
+      "target": null,
+      "status": "ambiguous",
+      "reason": null,
+      "message": "multiple targets matched in the configured decision catalog"
+    }
+  ],
+  "errors": [],
+  "excluded_sources": [
+    {
+      "path": "docs/archive/legacy.md",
+      "selectors": [
+        "docs/archive/**"
+      ]
+    }
+  ],
+  "summary": {
+    "scan_complete": true,
+    "source_files_scanned": 3,
+    "source_files_excluded": 1,
+    "references_detected": 8,
+    "references_resolved": 3,
+    "references_unresolved": 2,
+    "references_ambiguous": 1,
+    "references_unscanned": 2,
+    "finding_count": 5,
+    "error_count": 0
+  }
+}
