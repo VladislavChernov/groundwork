@@ -7,12 +7,13 @@
 
 ## Документационное ревью — до реализации
 
-- [ ] 1. Провести ревью `README.md`, `docs/docs-links.md`, `docs/profile-schema.md`,
+- [x] 1. Провести ревью `README.md`, `docs/docs-links.md`, `docs/profile-schema.md`,
   `docs/llm-profile-authoring.md`, `docs/examples/links-profile.example.json`,
   `openspec/project.md`, proposal, design, spec и `tasks.md` на точность evidence,
-  тестируемость требований и human-approval boundary.
-- [ ] 2. Зафиксировать отдельное решение о принятии или корректировке контракта
+  тестируемость требований и human-approval boundary. Documentation gate: APPROVE.
+- [x] 2. Зафиксировать отдельное решение пользователя о принятии контракта
   до реализации; контрактное одобрение не считать финальной приёмкой поставки.
+  Record: `contract-acceptance.md`.
 - [ ] 3. Только после ревью контракта получить отдельное решение пользователя о
   технологическом стеке; до такого решения стек не выбирать и к реализации не
   приступать.
