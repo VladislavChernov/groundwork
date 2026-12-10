@@ -1,0 +1,315 @@
+{
+  "schema_version": "archkit-profile-logical-v1",
+  "metadata": {
+    "id": "neutral-fixture-invalid-duplicate-family",
+    "name": "Invalid fixture profile with a duplicate family identifier",
+    "profile_version": "1.0.0",
+    "description": "Synthetic test profile. Family identifiers, syntax forms and catalogs are fixture data, not core defaults."
+  },
+  "status": "approved",
+  "approval": {
+    "approver": "Fixture Human Reviewer",
+    "approved_at": "2026-12-10",
+    "profile_id": "neutral-fixture-invalid-duplicate-family",
+    "profile_version": "1.0.0",
+    "scope_binding": {
+      "root": {
+        "configured_path": "../../findings",
+        "discovery": null
+      },
+      "include_selectors": [
+        "README.md",
+        "docs/**/*.md"
+      ],
+      "exclude_selectors": [
+        "docs/archive/**"
+      ]
+    },
+    "family_binding": [
+      {
+        "id": "appendix",
+        "mode": "disabled",
+        "syntax": "APP-{digits}",
+        "target_catalog": "",
+        "resolution": ""
+      },
+      {
+        "id": "decision",
+        "mode": "enabled",
+        "syntax": "RFC-{digits}",
+        "target_catalog": "docs/decisions/catalog.json#records[id]",
+        "resolution": "exact:digits->id;cardinality=exactly_one"
+      },
+      {
+        "id": "glossary",
+        "mode": "detection_only",
+        "syntax": "TERM-{slug}",
+        "target_catalog": "",
+        "resolution": ""
+      },
+      {
+        "id": "requirement",
+        "mode": "enabled",
+        "syntax": "REQ-{digits}",
+        "target_catalog": "docs/requirements/catalog.json#records[id]",
+        "resolution": "exact:digits->id;cardinality=exactly_one"
+      }
+    ]
+  },
+  "root": {
+    "configured_path": "../../findings",
+    "discovery": null
+  },
+  "source_scope": {
+    "include_selectors": [
+      "README.md",
+      "docs/**/*.md"
+    ],
+    "exclude_selectors": [
+      {
+        "selector": "docs/archive/**",
+        "reason": "Archived snapshots are outside the live documentation scope."
+      }
+    ]
+  },
+  "families": [
+    {
+      "id": "appendix",
+      "mode": "disabled",
+      "syntax": {
+        "description": "Literal APP- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "illustrative-only",
+          "expression": "APP-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "examples": [
+        {
+          "source": "docs/guide.md",
+          "line": 5,
+          "raw": "APP-3",
+          "expected_status": "unscanned",
+          "reason": "family_disabled"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/guide.md",
+          "line_start": 5,
+          "line_end": 5,
+          "claim": "Fixture source contains a disabled-family candidate.",
+          "state": "observed"
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "mode": "enabled",
+      "syntax": {
+        "description": "Literal RFC- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "illustrative-only",
+          "expression": "RFC-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "target_catalog": {
+        "source": "docs/decisions/catalog.json",
+        "format": "records",
+        "identifier_field": "id"
+      },
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      },
+      "examples": [
+        {
+          "source": "docs/overview.md",
+          "line": 6,
+          "raw": "RFC-7",
+          "expected_status": "resolved",
+          "target_id": "7"
+        },
+        {
+          "source": "docs/overview.md",
+          "line": 11,
+          "raw": "RFC-99",
+          "expected_status": "unresolved"
+        },
+        {
+          "source": "docs/overview.md",
+          "line": 15,
+          "raw": "RFC-42",
+          "expected_status": "ambiguous"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/overview.md",
+          "line_start": 6,
+          "line_end": 15,
+          "claim": "Fixture source contains resolved, unresolved and ambiguous decision candidates.",
+          "state": "observed"
+        },
+        {
+          "source": "docs/decisions/catalog.json",
+          "line_start": 1,
+          "line_end": 17,
+          "claim": "Catalog intentionally repeats identifier 42 to exercise ambiguous resolution.",
+          "state": "observed"
+        }
+      ]
+    },
+    {
+      "id": "glossary",
+      "mode": "detection_only",
+      "syntax": {
+        "description": "Literal TERM- prefix followed by a lowercase slug.",
+        "pattern": {
+          "notation": "illustrative-only",
+          "expression": "TERM-{slug}",
+          "captures": {
+            "reference_value": "slug"
+          }
+        }
+      },
+      "examples": [
+        {
+          "source": "docs/guide.md",
+          "line": 6,
+          "raw": "TERM-alpha",
+          "expected_status": "unscanned",
+          "reason": "family_unconfigured"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/guide.md",
+          "line_start": 6,
+          "line_end": 6,
+          "claim": "Syntax is declared, but no resolver or catalog is confirmed; family stays detection-only.",
+          "state": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "requirement",
+      "mode": "enabled",
+      "syntax": {
+        "description": "Literal REQ- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "illustrative-only",
+          "expression": "REQ-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "target_catalog": {
+        "source": "docs/requirements/catalog.json",
+        "format": "records",
+        "identifier_field": "id"
+      },
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      },
+      "examples": [
+        {
+          "source": "README.md",
+          "line": 3,
+          "raw": "REQ-100",
+          "expected_status": "resolved",
+          "target_id": "100"
+        },
+        {
+          "source": "docs/overview.md",
+          "line": 5,
+          "raw": "REQ-100",
+          "expected_status": "resolved",
+          "target_id": "100"
+        },
+        {
+          "source": "docs/overview.md",
+          "line": 10,
+          "raw": "REQ-999",
+          "expected_status": "unresolved"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/overview.md",
+          "line_start": 5,
+          "line_end": 10,
+          "claim": "Fixture source contains resolved and unresolved requirement candidates.",
+          "state": "observed"
+        }
+      ]
+    },
+    {
+      "id": "requirement",
+      "mode": "enabled",
+      "syntax": {
+        "description": "Literal REQ- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "illustrative-only",
+          "expression": "REQ-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "target_catalog": {
+        "source": "docs/requirements/catalog.json",
+        "format": "records",
+        "identifier_field": "id"
+      },
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      },
+      "examples": [
+        {
+          "source": "README.md",
+          "line": 3,
+          "raw": "REQ-100",
+          "expected_status": "resolved",
+          "target_id": "100"
+        },
+        {
+          "source": "docs/overview.md",
+          "line": 5,
+          "raw": "REQ-100",
+          "expected_status": "resolved",
+          "target_id": "100"
+        },
+        {
+          "source": "docs/overview.md",
+          "line": 10,
+          "raw": "REQ-999",
+          "expected_status": "unresolved"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/overview.md",
+          "line_start": 5,
+          "line_end": 10,
+          "claim": "Fixture source contains resolved and unresolved requirement candidates.",
+          "state": "observed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": "docslinks-reference-expectations-v1",
+  "references": [
+    {
+      "path": "README.md",
+      "line": 3,
+      "family": "requirement",
+      "raw": "REQ-100",
+      "status": "resolved",
+      "target_id": "100"
+    },
+    {
+      "path": "docs/guide.md",
+      "line": 5,
+      "family": "appendix",
+      "raw": "APP-3",
+      "status": "unscanned",
+      "reason": "family_disabled"
+    },
+    {
+      "path": "docs/guide.md",
+      "line": 6,
+      "family": "glossary",
+      "raw": "TERM-alpha",
+      "status": "unscanned",
+      "reason": "family_unconfigured"
+    },
+    {
+      "path": "docs/overview.md",
+      "line": 5,
+      "family": "requirement",
+      "raw": "REQ-100",
+      "status": "resolved",
+      "target_id": "100"
+    },
+    {
+      "path": "docs/overview.md",
+      "line": 6,
+      "family": "decision",
+      "raw": "RFC-7",
+      "status": "resolved",
+      "target_id": "7"
+    },
+    {
+      "path": "docs/overview.md",
+      "line": 10,
+      "family": "requirement",
+      "raw": "REQ-999",
+      "status": "unresolved"
+    },
+    {
+      "path": "docs/overview.md",
+      "line": 11,
+      "family": "decision",
+      "raw": "RFC-99",
+      "status": "unresolved"
+    },
+    {
+      "path": "docs/overview.md",
+      "line": 15,
+      "family": "decision",
+      "raw": "RFC-42",
+      "status": "ambiguous"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "docs/archive/legacy.md",
+      "selectors": [
+        "docs/archive/**"
+      ]
+    }
+  ]
+}

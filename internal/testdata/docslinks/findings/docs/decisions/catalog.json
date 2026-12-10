@@ -1,0 +1,17 @@
+{
+  "schema_version": "fixture-catalog-v1",
+  "records": [
+    {
+      "id": "7",
+      "title": "Resolved decision"
+    },
+    {
+      "id": "42",
+      "title": "Ambiguous decision, first record"
+    },
+    {
+      "id": "42",
+      "title": "Ambiguous decision, duplicate identifier"
+    }
+  ]
+}
