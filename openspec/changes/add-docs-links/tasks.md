@@ -4,6 +4,10 @@
 > документационного контракта. Пункты реализации — заблокированный будущий план,
 > а не команда начинать код: необходимы и принятие документов, и отдельное явное
 > решение пользователя о технологическом стеке.
+>
+> Актуальный статус: пункты 4–10, 12 и 13 реализованы и проверены в CI
+> (`gofmt`, `go vet`, `go test`, кросс-сборка). Пункт 11 (LLM authoring
+> simulation) остаётся открытым.
 
 ## Документационное ревью — до реализации
 
@@ -20,28 +24,28 @@
 
 ## Будущая реализация — заблокирована пунктами 1–3
 
-- [ ] 4. Реализовать deterministic validation machine-readable profile file по
+- [x] 4. Реализовать deterministic validation machine-readable profile file по
   `docs/profile-schema.md` до source scanning; invalid profile и `draft` status
   должны завершаться preflight error `2` без scan/findings/clean.
-- [ ] 5. После одобрения контракта и отдельного решения о стеке реализовать
+- [x] 5. После одобрения контракта и отдельного решения о стеке реализовать
   приоритет root: root запроса > root конфигурации > discovery по настроенным
   маркерам; ошибочный root не должен запускать fallback.
-- [ ] 6. Реализовать root-relative selectors: include union, требование совпадения
+- [x] 6. Реализовать root-relative selectors: include union, требование совпадения
   каждого include selector, exclude union после включений и exclude precedence;
   проверить no-match selectors, пустой scope, duplicate paths и multiple roots.
-- [ ] 7. Реализовать profile-defined family detection/resolution по profile IDs,
+- [x] 7. Реализовать profile-defined family detection/resolution по profile IDs,
   syntax/patterns, catalogs и rules. Не добавлять встроенные family IDs,
   Dz4-specific syntax или domain-specific resolvers в core.
-- [ ] 8. Создать синтетическую фикстуру минимум с двумя нейтральными configured
+- [x] 8. Создать синтетическую фикстуру минимум с двумя нейтральными configured
   families, например `requirement` (`REQ-123`) и `decision` (`RFC-42`); это test
   profile, не утверждение о реализованных parsers. Использовать approved fixture
   profile с human approval record. Проверить валидный, unresolved и ambiguous
   cases, одну disabled family, одну detection-only family,
   root/selectors, exclusions, invalid profile и input errors.
-- [ ] 9. Проверить profile status boundary: `draft` валидируется, но не запускает
+- [x] 9. Проверить profile status boundary: `draft` валидируется, но не запускает
   scan и не даёт clean/final acceptance; `approved` требует human approval record;
   approval нельзя выставить LLM authoring process.
-- [ ] 10. Проверить approval binding: совпадение `profile_version`, normalized
+- [x] 10. Проверить approval binding: совпадение `profile_version`, normalized
   scope binding и scan-affecting family binding; stale/mismatched version, scope
   или family MUST дать `profile_approval_stale`, exit `2`, без scan/findings/clean;
   fixture должен отдельно покрывать повторное approval после profile edit.
@@ -50,12 +54,12 @@
   hypotheses и `observed`/`inferred`/`unknown`; unknown/ambiguous cases остаются
   явными, registry не изобретается, файлы не записываются, runtime core не вызывает
   LLM.
-- [ ] 12. Проверить JSON finding/error schemas, profile metadata/status, reason,
+- [x] 12. Проверить JSON finding/error schemas, profile metadata/status, reason,
   deterministic ordering, `scan_complete` и partial findings при input errors;
   проверить, что stale approval использует JSON `errors[].kind:
   profile_approval_stale`; неполный или draft-profile результат не должен
   выглядеть как clean.
-- [ ] 13. Проверить exit codes: `0` clean только для approved profile, `1`
+- [x] 13. Проверить exit codes: `0` clean только для approved profile, `1`
   findings/unscanned без input/config errors, `2` invalid/draft profile и прочие
   input/configuration errors.
 

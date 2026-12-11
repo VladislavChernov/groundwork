@@ -8,11 +8,11 @@ machine-checkable checks/profiles/evidence. OHW, Dz4, `graduation-project` и
 
 ## Текущая стадия
 
-Проект перешёл из документационного этапа к написанию реализации v0.1. Выбран
-стек Go; portable binary/archive является целевым способом поставки, но
-компиляция и verification-команды пока намеренно не запускались. OpenSpec
-контракт принят пользователем; implementation tasks выполняются до границы
-первого compile/test gate.
+Проект перешёл из документационного этапа к реализации v0.1. Выбран стек Go;
+portable binary/archive является целевым способом поставки. Компиляция и
+verification выполняются в GitHub Actions (`gofmt`, `go vet`, `go test`,
+кросс-сборка); локальный Go для этого не требуется. OpenSpec контракт принят
+пользователем; implementation tasks выполняются до границы финальной приёмки.
 
 ## Происхождение и разделение слоёв
 
