@@ -62,10 +62,11 @@ serialization decisions:
 - `expected_references.json` records the fixture's intended detection results
   before a scanner exists.
 
-## Pending contract surface
+## Fixture pipeline harness
 
-Scanner-level tests are intentionally not written against an invented API.
-`internal/fixtures/docslinks/pending_contract_test.go` marks the cases that need
-a frozen profile loader/validator plus scope and links packages. When those APIs
-exist, the pending tests should call them and reuse the same fixture paths and
-expected results.
+`internal/fixtures/docslinks` now runs the real `profile` preflight, `scope`
+selection and `links` engine over these fixture cases through a test-only
+adapter. The adapter compiles only the fixture-declared family expressions and
+catalog records; it does not add fixture syntax to production packages and does
+not define a production scanner API. The manifest and expected result files
+remain the fixture contract for these cases.
