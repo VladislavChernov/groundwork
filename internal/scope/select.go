@@ -98,22 +98,17 @@ func Select(request SelectRequest) (Selection, []contract.Error) {
 		}
 	}
 
-	// Exclude no-match diagnostics only make sense once include selectors have
-	// produced at least one file. When includes already failed, reporting every
-	// exclude as unmatched adds noise without explaining the actual failure.
-	if len(selectedPaths) > 0 {
-		for index, selector := range excludes {
-			if excludeMatched[index] {
-				continue
-			}
-			raw := selector.Raw()
-			errors = append(errors, contract.Error{
-				Kind:       contract.ErrorKindExcludeSelectorNoMatch,
-				Selector:   contract.StringPtr(raw),
-				Candidates: []string{},
-				Message:    fmt.Sprintf("exclude selector %q matched no included source document", raw),
-			})
+	for index, selector := range excludes {
+		if excludeMatched[index] {
+			continue
 		}
+		raw := selector.Raw()
+		errors = append(errors, contract.Error{
+			Kind:       contract.ErrorKindExcludeSelectorNoMatch,
+			Selector:   contract.StringPtr(raw),
+			Candidates: []string{},
+			Message:    fmt.Sprintf("exclude selector %q matched no included source document", raw),
+		})
 	}
 
 	remaining := make([]string, 0, len(selectedPaths))
