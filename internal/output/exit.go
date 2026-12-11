@@ -14,7 +14,8 @@ func ExitCodeForStatus(status contract.Status) contract.ExitCode {
 // Any input/configuration error or incomplete scan maps to StatusError, so an
 // incomplete run can never be reported as clean or as an ordinary findings run.
 // An unknown status also maps to StatusError. A result with findings is never
-// reported as clean even when its stored status is stale.
+// reported as clean even when its stored status is stale. A stale stored
+// StatusFindings with zero findings and a complete scan yields StatusClean.
 func StatusForResult(result contract.Result) contract.Status {
 	if !result.Status.Valid() || result.Status == contract.StatusError {
 		return contract.StatusError
@@ -22,7 +23,7 @@ func StatusForResult(result contract.Result) contract.Status {
 	if len(result.Errors) > 0 || !result.Summary.ScanComplete {
 		return contract.StatusError
 	}
-	if len(result.Findings) > 0 || result.Status == contract.StatusFindings {
+	if len(result.Findings) > 0 {
 		return contract.StatusFindings
 	}
 	return contract.StatusClean
