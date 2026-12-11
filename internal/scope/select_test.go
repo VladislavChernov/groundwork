@@ -89,6 +89,39 @@ func TestSelectExcludeSelectorNoMatch(t *testing.T) {
 	}
 }
 
+func TestSelectReportsUnmatchedExcludeWhenIncludeMatchesNothing(t *testing.T) {
+	selection, errors := Select(SelectRequest{
+		IncludeSelectors: []string{"docs/**"},
+		ExcludeSelectors: []contract.ExcludeSelector{
+			{Selector: "archive/**"},
+		},
+		Candidates: []string{"other/a.md"},
+	})
+	if len(selection.Files) != 0 {
+		t.Fatalf("Files = %#v, want empty", selection.Files)
+	}
+
+	includeErr, ok := findError(errors, contract.ErrorKindIncludeSelectorNoMatch)
+	if !ok {
+		t.Fatalf("errors = %#v, want include_selector_no_match", errors)
+	}
+	if includeErr.Selector == nil || *includeErr.Selector != "docs/**" {
+		t.Fatalf("include selector = %#v, want docs/**", includeErr.Selector)
+	}
+
+	excludeErr, ok := findError(errors, contract.ErrorKindExcludeSelectorNoMatch)
+	if !ok {
+		t.Fatalf("errors = %#v, want exclude_selector_no_match", errors)
+	}
+	if excludeErr.Selector == nil || *excludeErr.Selector != "archive/**" {
+		t.Fatalf("exclude selector = %#v, want archive/**", excludeErr.Selector)
+	}
+
+	if hasErrorKind(errors, contract.ErrorKindEmptyScope) {
+		t.Fatalf("errors = %#v, must not add empty_scope", errors)
+	}
+}
+
 func TestSelectExcludeNoMatchIgnoresFilesOutsideIncludeScope(t *testing.T) {
 	_, errors := Select(SelectRequest{
 		IncludeSelectors: []string{"docs/**"},

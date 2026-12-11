@@ -91,12 +91,22 @@ func TestStatusForResultAppliesErrorPrecedence(t *testing.T) {
 			want: contract.StatusFindings,
 		},
 		{
-			name: "findings status without stored findings",
+			name: "stale findings status without findings yields clean",
 			result: contract.Result{
 				Status:  contract.StatusFindings,
 				Summary: contract.Summary{ScanComplete: true},
 			},
-			want: contract.StatusFindings,
+			want: contract.StatusClean,
+		},
+		{
+			name: "complete scan with stored findings status but no findings and no errors yields clean",
+			result: contract.Result{
+				Status:   contract.StatusFindings,
+				Findings: []contract.Finding{},
+				Errors:   []contract.Error{},
+				Summary:  contract.Summary{ScanComplete: true},
+			},
+			want: contract.StatusClean,
 		},
 		{
 			name: "findings with incomplete scan",
@@ -190,12 +200,22 @@ func TestExitCodeForResultMapping(t *testing.T) {
 			want: contract.ExitFindings,
 		},
 		{
-			name: "findings status without stored findings",
+			name: "stale findings status without findings yields clean",
 			result: contract.Result{
 				Status:  contract.StatusFindings,
 				Summary: contract.Summary{ScanComplete: true},
 			},
-			want: contract.ExitFindings,
+			want: contract.ExitClean,
+		},
+		{
+			name: "complete scan with stored findings status but no findings and no errors yields clean",
+			result: contract.Result{
+				Status:   contract.StatusFindings,
+				Findings: []contract.Finding{},
+				Errors:   []contract.Error{},
+				Summary:  contract.Summary{ScanComplete: true},
+			},
+			want: contract.ExitClean,
 		},
 		{
 			name: "findings with incomplete scan",
