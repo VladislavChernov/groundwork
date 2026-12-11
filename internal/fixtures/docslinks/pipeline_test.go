@@ -2,8 +2,6 @@ package docslinks
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
 	"reflect"
 	"sort"
 	"testing"
@@ -195,19 +193,9 @@ func TestPipelineReferenceExpectations(t *testing.T) {
 				if !reflect.DeepEqual(gotSelectors, wantSelectors) {
 					t.Errorf("excluded %q selectors=%v, want %v", ex.Path, gotSelectors, wantSelectors)
 				}
-				// Also confirm the excluded file exists in the fixture source tree.
-				if _, err := os.Stat(filepath.Join(fixtureProfileRoot(testCase.Profile), filepath.FromSlash(ex.Path))); err != nil {
-					// The path is relative to the scan root, not profile dir; check scan root.
-					// We don't have scan root here; the existence check is best-effort via result only.
-					_ = err
-				}
 			}
 		})
 	}
-}
-
-func fixtureProfileRoot(profileRel string) string {
-	return filepath.Dir(Path(profileRel))
 }
 
 func canonicalResultJSON(t *testing.T, r contract.Result) []byte {

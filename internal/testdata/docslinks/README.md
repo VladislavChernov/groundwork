@@ -52,15 +52,16 @@ without using Dz4 syntax, paths or identifiers.
 
 ## Fixture-local conventions
 
-These are helpers for keeping the data coherent. They are **not** frozen
-serialization decisions:
+These are helpers for keeping the data coherent:
 
-- `family_binding.syntax` is a readable descriptor such as `REQ-{digits}`.
-- `family_binding.target_catalog` uses `path#records[id]`.
-- `family_binding.resolution` uses
-  `exact:digits->id;cardinality=exactly_one`.
-- `expected_references.json` records the fixture's intended detection results
-  before a scanner exists.
+- `family_binding.syntax`, `target_catalog` and `resolution` store the profile
+  loader's canonical compact-JSON fingerprint of the corresponding family
+  payloads. The fixture profiles must match that representation exactly; it is
+  an implementation-side structural fingerprint, not a new profile grammar.
+- `expected_references.json` records the fixture's intended per-reference
+  detection and resolution outcomes, now exercised by the pipeline tests.
+- The readable strings such as `REQ-{digits}` and `path#records[id]` appear only
+  inside the illustrative family payloads, never as a frozen binding format.
 
 ## Fixture pipeline harness
 

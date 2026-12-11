@@ -10,7 +10,15 @@
       "selector": null,
       "family": null,
       "candidates": [],
-      "message": "enabled family decision is missing target catalog or resolution rules"
+      "message": "families[1].resolution is required for an enabled family"
+    },
+    {
+      "kind": "invalid_profile",
+      "path": null,
+      "selector": null,
+      "family": null,
+      "candidates": [],
+      "message": "families[1].target_catalog is required for an enabled family"
     }
   ],
   "excluded_sources": [],
@@ -24,6 +32,6 @@
     "references_ambiguous": 0,
     "references_unscanned": 0,
     "finding_count": 0,
-    "error_count": 1
+    "error_count": 2
   }
 }

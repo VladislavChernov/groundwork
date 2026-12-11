@@ -29,30 +29,30 @@
       {
         "id": "appendix",
         "mode": "disabled",
-        "syntax": "APP-{digits}",
+        "syntax": "{\"description\":\"Literal APP- prefix followed by decimal digits.\",\"pattern\":{\"captures\":{\"reference_value\":\"digits\"},\"expression\":\"APP-{digits}\",\"notation\":\"illustrative-only\"}}",
         "target_catalog": "",
         "resolution": ""
       },
       {
         "id": "decision",
         "mode": "enabled",
-        "syntax": "RFC-{digits}",
-        "target_catalog": "docs/decisions/catalog.json#records[id]",
-        "resolution": "exact:digits->id;cardinality=exactly_one"
+        "syntax": "{\"description\":\"Literal RFC- prefix followed by decimal digits.\",\"pattern\":{\"captures\":{\"reference_value\":\"digits\"},\"expression\":\"RFC-{digits}\",\"notation\":\"illustrative-only\"}}",
+        "target_catalog": "{\"format\":\"records\",\"identifier_field\":\"id\",\"source\":\"docs/decisions/catalog.json\"}",
+        "resolution": "{\"cardinality\":\"exactly_one\",\"match\":\"exact\",\"reference_value\":\"syntax.pattern.captures.reference_value\",\"target_value\":\"target_catalog.identifier_field\"}"
       },
       {
         "id": "glossary",
         "mode": "detection_only",
-        "syntax": "TERM-{slug}",
+        "syntax": "{\"description\":\"Literal TERM- prefix followed by a lowercase slug.\",\"pattern\":{\"captures\":{\"reference_value\":\"slug\"},\"expression\":\"TERM-{slug}\",\"notation\":\"illustrative-only\"}}",
         "target_catalog": "",
         "resolution": ""
       },
       {
         "id": "requirement",
         "mode": "enabled",
-        "syntax": "REQ-{digits:exactly_one}",
-        "target_catalog": "docs/requirements/catalog.json#records[id]",
-        "resolution": "exact:digits->id;cardinality=exactly_one"
+        "syntax": "{\"description\":\"Literal REQ- prefix followed by decimal digits.\",\"pattern\":{\"captures\":{\"reference_value\":\"digits:exactly_one\"},\"expression\":\"REQ-{digits}\",\"notation\":\"illustrative-only\"}}",
+        "target_catalog": "{\"format\":\"records\",\"identifier_field\":\"id\",\"source\":\"docs/requirements/catalog.json\"}",
+        "resolution": "{\"cardinality\":\"exactly_one\",\"match\":\"exact\",\"reference_value\":\"syntax.pattern.captures.reference_value\",\"target_value\":\"target_catalog.identifier_field\"}"
       }
     ]
   },
