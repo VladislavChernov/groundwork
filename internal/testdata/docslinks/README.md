@@ -44,7 +44,7 @@ without using Dz4 syntax, paths or identifiers.
 | `draft` | 2 | `error` | `profile_not_approved`, no findings, `scan_complete: false`. |
 | `invalid_duplicate_family` | 2 | `error` | `invalid_profile`. |
 | `invalid_enabled_without_resolution` | 2 | `error` | `invalid_profile`. |
-| `approval_missing` | 2 | `error` | `invalid_profile`. |
+| `approval_missing` | 2 | `error` | `profile_not_approved`. |
 | `approval_stale_version` | 2 | `error` | `profile_approval_stale`. |
 | `approval_stale_scope` | 2 | `error` | `profile_approval_stale`. |
 | `approval_stale_family` | 2 | `error` | `profile_approval_stale`. |

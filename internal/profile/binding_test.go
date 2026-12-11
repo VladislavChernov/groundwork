@@ -88,9 +88,20 @@ func TestNormalizeScopeBindingRejectsAbsoluteRoot(t *testing.T) {
 	assertErrorKind(t, errs, contract.ErrorKindInvalidConfiguration)
 }
 
-func TestNormalizeScopeBindingRejectsEscapingRoot(t *testing.T) {
-	_, errs := NormalizeScopeBinding(contract.RootSelection{ConfiguredPath: "../outside"}, contract.SourceScope{})
-	assertErrorKind(t, errs, contract.ErrorKindInvalidConfiguration)
+func TestNormalizeScopeBindingAcceptsParentSegmentsInRoot(t *testing.T) {
+	binding, errs := NormalizeScopeBinding(contract.RootSelection{ConfiguredPath: "../../clean"}, contract.SourceScope{})
+	assertNoErrors(t, errs)
+	if binding.Root.ConfiguredPath != "../../clean" {
+		t.Fatalf("root=%q, want %q", binding.Root.ConfiguredPath, "../../clean")
+	}
+}
+
+func TestNormalizeScopeBindingCleansRootLexically(t *testing.T) {
+	binding, errs := NormalizeScopeBinding(contract.RootSelection{ConfiguredPath: "./docs/../root//"}, contract.SourceScope{})
+	assertNoErrors(t, errs)
+	if binding.Root.ConfiguredPath != "root" {
+		t.Fatalf("root=%q, want %q", binding.Root.ConfiguredPath, "root")
+	}
 }
 
 func TestNormalizeScopeBindingNormalizesDiscovery(t *testing.T) {

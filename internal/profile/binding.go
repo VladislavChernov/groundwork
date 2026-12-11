@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"path"
 	"sort"
 	"strings"
 
@@ -222,8 +223,12 @@ func normalizeDiscovery(discovery *contract.RootDiscovery) (*contract.RootDiscov
 // normalizeRootPath normalizes a portable, relative root or search-base path.
 //
 // Approval bindings must not carry machine-specific absolute paths, so absolute
-// paths, drive paths and backslash separators are rejected here. A path that
-// reduces to the configuration directory normalizes to ".".
+// paths, drive paths and backslash separators are rejected here. Parent ("..")
+// segments are allowed: a configured root or search base is resolved relative to
+// the configuration location, and a relative path that climbs to a sibling
+// directory is still portable. The path is cleaned lexically, so redundant "./"
+// and repeated "/" segments are removed. A path that reduces to the
+// configuration directory normalizes to ".".
 func normalizeRootPath(value string) (string, error) {
 	if strings.ContainsRune(value, '\x00') {
 		return "", fmt.Errorf("path contains a NUL byte")
@@ -238,22 +243,7 @@ func normalizeRootPath(value string) (string, error) {
 		return "", fmt.Errorf("path must be relative for a portable approval binding")
 	}
 
-	parts := strings.Split(value, "/")
-	normalized := make([]string, 0, len(parts))
-	for _, part := range parts {
-		switch part {
-		case "", ".":
-			continue
-		case "..":
-			return "", fmt.Errorf("path must not contain '..' segments")
-		default:
-			normalized = append(normalized, part)
-		}
-	}
-	if len(normalized) == 0 {
-		return ".", nil
-	}
-	return strings.Join(normalized, "/"), nil
+	return path.Clean(value), nil
 }
 
 func normalizeIncludeSelectors(selectors []string) ([]string, []contract.Error) {

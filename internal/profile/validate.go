@@ -54,6 +54,15 @@ func (p *Profile) Preflight() []contract.Error {
 	))
 }
 
+// validateSchemaAndMetadata checks the required identity fields.
+//
+// Root presence and an empty source_scope are deliberately not reported here.
+// A missing or unusable root is a root_missing/root_invalid scan preflight error
+// owned by root selection, and an empty scope is empty_scope owned by scope
+// selection. Reporting either as invalid_profile here would change the accepted
+// error taxonomy. The JSON decoder also cannot distinguish an omitted object from
+// an explicitly empty object without extra presence tracking, so callers must
+// rely on the root/scope preflight layers for that distinction.
 func (p *Profile) validateSchemaAndMetadata() []contract.Error {
 	var errs []contract.Error
 

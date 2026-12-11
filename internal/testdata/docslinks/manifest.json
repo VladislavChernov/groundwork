@@ -5,8 +5,8 @@
       "profile": "cases/approval-missing/profile.json",
       "result": "cases/approval-missing/expected.json",
       "expected_exit": 2,
-      "expected_error": "invalid_profile",
-      "description": "Approved status without the required human approval record is an invalid profile."
+      "expected_error": "profile_not_approved",
+      "description": "Approved status without the required human approval record must stop before scanning as profile_not_approved."
     },
     "approval_stale_family": {
       "profile": "cases/stale-family/profile.json",

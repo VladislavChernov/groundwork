@@ -53,8 +53,8 @@ approval record.
 Он может проверить структуру draft, но draft profile MUST NOT запускать scan,
 давать `clean` или считаться финально принятым. Попытка использовать draft для
 сканирования завершается preflight error `profile_not_approved` с exit code `2`
-и без findings. Approved profile без валидного approval record — invalid
-profile и также не запускает scan.
+и без findings. Approved profile без human approval record также завершается
+`profile_not_approved`; структурно некорректный approval record — `invalid_profile`.
 
 ## Approval bindings и invalidation
 
@@ -71,10 +71,12 @@ scope и scan-affecting family definitions. Approval record содержит:
 правила являются частью контракта; конкретная serialization, hash function или
 hash library здесь не выбираются. Для сравнения paths/selectors нормализуются в
 root-relative форме с `/`, сохраняют регистр, удаляют избыточный ведущий `./` и
-повторные `/`; абсолютные пути и выход через `..` запрещены. Include selectors
-сортируются и дедуплицируются; exclude entries сортируются по selector; family
-bindings сортируются по `id`. Machine-specific absolute paths в binding не
-включаются.
+повторные `/`. Настроенный root/search base очищается лексически и MAY содержать
+`..`, поскольку разрешается относительно расположения конфигурации; machine-
+specific absolute paths в binding не включаются. Source selectors, наоборот, MUST
+оставаться внутри root: абсолютные пути и выход через `..` запрещены. Include
+selectors сортируются и дедуплицируются; exclude entries сортируются по
+selector; family bindings сортируются по `id`.
 
 `metadata.profile_version` MUST изменяться при каждом scan-affecting profile
 edit. Помимо этого, validator MUST сравнивать `approval.profile_version` точно с
