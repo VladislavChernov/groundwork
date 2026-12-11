@@ -28,7 +28,7 @@ portable binary/archive — целевой способ поставки. Ком
 
 ## Происхождение
 
-`archkit` зафиксирован как независимое развитие machine-checkable слоя,
+`groundwork` зафиксирован как независимое развитие machine-checkable слоя,
 выросшего из локального harness, применявшегося в OHW, и практик, полученных в
 ходе выполнения всех ДЗ. Harness остаётся process/human-gates слоем и может быть
-одним из потребителей `archkit`, но не runtime-зависимостью core.
+одним из потребителей `groundwork`, но не runtime-зависимостью core.

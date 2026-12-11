@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 const (
@@ -19,7 +19,7 @@ const (
 // contains unsorted selectors and a duplicate so normalization is exercised.
 func approvedProfileDocument() map[string]any {
 	return map[string]any{
-		"schema_version": "archkit-profile-logical-v1",
+		"schema_version": "groundwork-profile-logical-v1",
 		"metadata": map[string]any{
 			"id":              "profile-a",
 			"name":            "Profile A",

@@ -6,7 +6,7 @@
 ## Граница workflow
 
 Отдельная LLM может изучить документацию целевого репозитория и предложить
-machine-readable profile draft вместе с evidence report. LLM не вызывает `archkit`
+machine-readable profile draft вместе с evidence report. LLM не вызывает `groundwork`
 из runtime, не редактирует файлы целевого проекта и не утверждает profile.
 Результат остаётся draft, пока человек не проверит evidence и явно не добавит
 approval record.
@@ -46,7 +46,7 @@ LLM возвращает в ответе, не записывая в repository,
 ## Prompt template для отдельной LLM
 
 ```text
-Ты — read-only помощник по подготовке profile draft для `archkit docs.links`.
+Ты — read-only помощник по подготовке profile draft для `groundwork docs.links`.
 Реализации инструмента пока нет; не выбирай язык, framework, CLI или runtime stack.
 
 Вход:

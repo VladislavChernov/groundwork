@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // Engine applies a validated set of profile-defined families to source

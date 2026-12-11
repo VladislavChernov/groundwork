@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // JSONOptions controls the machine-readable result encoding.

@@ -1,5 +1,5 @@
 {
-  "schema_version": "archkit-profile-logical-v1",
+  "schema_version": "groundwork-profile-logical-v1",
   "metadata": {
     "id": "neutral-fixture-reapproved-after-edit",
     "name": "Fixture profile re-approved after an edit",

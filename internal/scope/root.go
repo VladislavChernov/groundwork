@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // RootSource identifies which input selected the root.

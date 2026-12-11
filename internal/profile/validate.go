@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // Validate checks profile structure, metadata, status and approval bindings.

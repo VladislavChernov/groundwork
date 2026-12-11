@@ -6,7 +6,7 @@ import (
 	"sort"
 	"testing"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 func TestPipelineManifestCases(t *testing.T) {

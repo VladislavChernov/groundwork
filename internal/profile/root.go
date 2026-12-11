@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // RootSource identifies which precedence level supplied the effective root.

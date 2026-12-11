@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 func TestManifestCoversRequiredCases(t *testing.T) {

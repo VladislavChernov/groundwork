@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 func TestNormalizeSelector(t *testing.T) {

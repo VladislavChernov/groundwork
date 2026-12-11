@@ -1,5 +1,5 @@
 {
-  "schema_version": "archkit-profile-logical-v1",
+  "schema_version": "groundwork-profile-logical-v1",
   "metadata": {
     "id": "neutral-fixture-invalid-enabled-without-resolution",
     "name": "Invalid fixture profile with an unconfigured enabled family",

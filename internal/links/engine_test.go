@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 func TestEngineResolvesSingleTarget(t *testing.T) {

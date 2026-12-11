@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // Profile is a decoded machine-readable docs.links profile.

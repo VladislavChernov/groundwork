@@ -9,10 +9,10 @@ import (
 	"sort"
 	"strings"
 
-	"archkit/internal/contract"
-	linkspkg "archkit/internal/links"
-	profilepkg "archkit/internal/profile"
-	scopepkg "archkit/internal/scope"
+	"github.com/VladislavChernov/groundwork/internal/contract"
+	linkspkg "github.com/VladislavChernov/groundwork/internal/links"
+	profilepkg "github.com/VladislavChernov/groundwork/internal/profile"
+	scopepkg "github.com/VladislavChernov/groundwork/internal/scope"
 )
 
 type fixtureSyntaxPayload struct {

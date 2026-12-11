@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // NormalizeSelector canonicalizes one root-relative source selector.

@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // SelectRequest describes the configured source scope and the candidate

@@ -3,7 +3,7 @@ package profile
 import (
 	"testing"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 func TestPreflightResult(t *testing.T) {

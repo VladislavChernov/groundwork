@@ -1,6 +1,6 @@
 package output
 
-import "archkit/internal/contract"
+import "github.com/VladislavChernov/groundwork/internal/contract"
 
 // PreflightResult builds the machine-readable result for errors found before
 // source scanning.

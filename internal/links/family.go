@@ -1,6 +1,6 @@
 package links
 
-import "archkit/internal/contract"
+import "github.com/VladislavChernov/groundwork/internal/contract"
 
 // Source is one root-relative source document supplied to the engine.
 //

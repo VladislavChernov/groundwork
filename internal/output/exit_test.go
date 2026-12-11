@@ -3,7 +3,7 @@ package output
 import (
 	"testing"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 func TestExitCodeForStatusMapping(t *testing.T) {

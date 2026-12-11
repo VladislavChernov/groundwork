@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"archkit/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
 // ManifestFile is the fixture case index, relative to Root.

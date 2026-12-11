@@ -7,7 +7,7 @@ import (
 
 func TestDraftProfileMarshalsNullApproval(t *testing.T) {
 	profile := Profile{
-		SchemaVersion: "archkit-profile-logical-v1",
+		SchemaVersion: "groundwork-profile-logical-v1",
 		Metadata: ProfileMetadata{
 			ID:             "neutral-example",
 			Name:           "Neutral example",
@@ -59,7 +59,7 @@ func TestDraftProfileMarshalsNullApproval(t *testing.T) {
 
 func TestApprovedProfileCarriesStructuralBindings(t *testing.T) {
 	profile := Profile{
-		SchemaVersion: "archkit-profile-logical-v1",
+		SchemaVersion: "groundwork-profile-logical-v1",
 		Metadata: ProfileMetadata{
 			ID:             "neutral-example",
 			Name:           "Neutral example",

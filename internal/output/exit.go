@@ -1,6 +1,6 @@
 package output
 
-import "archkit/internal/contract"
+import "github.com/VladislavChernov/groundwork/internal/contract"
 
 // ExitCodeForStatus maps a contract result status to its process exit code.
 // Unknown statuses map to the error code so a malformed result is never
