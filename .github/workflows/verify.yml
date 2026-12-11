@@ -29,6 +29,8 @@ jobs:
           if [ -n "${unformatted}" ]; then
             echo "::error::Files are not gofmt-formatted:"
             echo "${unformatted}"
+            echo "--- gofmt diff ---"
+            gofmt -d .
             exit 1
           fi
 
