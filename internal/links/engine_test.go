@@ -266,8 +266,8 @@ func TestEngineCustomUnscannedReason(t *testing.T) {
 
 func TestEngineDiscardsFileWithInvalidTarget(t *testing.T) {
 	engine := mustEngine(t, Family{
-		ID:       "requirement",
-		Mode:     contract.FamilyModeEnabled,
+		ID:   "requirement",
+		Mode: contract.FamilyModeEnabled,
 		Detector: DetectorFunc(func(source Source) []Candidate {
 			if source.Path == "b.md" {
 				return []Candidate{candidate(1, "BAD")}

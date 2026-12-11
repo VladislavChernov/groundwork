@@ -35,7 +35,7 @@ type Family struct {
 // document mirrors the profile file shape. Family payloads are kept as raw JSON
 // because contract.FamilyDeclaration does not model them.
 type document struct {
-	SchemaVersion string                  `json:"schema_version"`
+	SchemaVersion string                   `json:"schema_version"`
 	Metadata      contract.ProfileMetadata `json:"metadata"`
 	Status        contract.ProfileStatus   `json:"status"`
 	Approval      *contract.Approval       `json:"approval"`
@@ -45,11 +45,11 @@ type document struct {
 }
 
 type familyDocument struct {
-	ID            string             `json:"id"`
+	ID            string              `json:"id"`
 	Mode          contract.FamilyMode `json:"mode"`
-	Syntax        json.RawMessage    `json:"syntax"`
-	TargetCatalog json.RawMessage    `json:"target_catalog"`
-	Resolution    json.RawMessage    `json:"resolution"`
+	Syntax        json.RawMessage     `json:"syntax"`
+	TargetCatalog json.RawMessage     `json:"target_catalog"`
+	Resolution    json.RawMessage     `json:"resolution"`
 }
 
 // Parse decodes a profile from JSON without validating it.

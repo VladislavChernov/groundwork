@@ -20,11 +20,11 @@ func TestResultJSONShapeForUnscannedFinding(t *testing.T) {
 			"Family validation is disabled in this profile.",
 		)},
 		Summary: Summary{
-			ScanComplete:         true,
-			SourceFilesScanned:   1,
-			ReferencesDetected:   1,
-			ReferencesUnscanned:  1,
-			FindingCount:         1,
+			ScanComplete:        true,
+			SourceFilesScanned:  1,
+			ReferencesDetected:  1,
+			ReferencesUnscanned: 1,
+			FindingCount:        1,
 		},
 	}
 
