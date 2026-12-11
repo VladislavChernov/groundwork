@@ -510,13 +510,14 @@ func profileShapeProblem(document map[string]any) string {
 		}
 	}
 	if status == contract.ProfileStatusApproved {
-		approval, ok := docObject(document, "approval")
-		if !ok {
-			return "approved profile requires an approval record"
-		}
-		for _, key := range []string{"approver", "approved_at", "profile_id", "profile_version"} {
-			if strings.TrimSpace(docString(approval, key)) == "" {
-				return "approval." + key + " is required"
+		// A missing approval record is an approval-state failure
+		// (profile_not_approved), not a structural shape failure; the pipeline
+		// test asserts that outcome. Only check the fields of a present record.
+		if approval, ok := docObject(document, "approval"); ok {
+			for _, key := range []string{"approver", "approved_at", "profile_id", "profile_version"} {
+				if strings.TrimSpace(docString(approval, key)) == "" {
+					return "approval." + key + " is required"
+				}
 			}
 		}
 	}
