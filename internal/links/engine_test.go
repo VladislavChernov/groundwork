@@ -126,15 +126,25 @@ func TestEngineDuplicateTargetsCountAsResolved(t *testing.T) {
 
 func TestEngineDisabledFamilyDetectsButDoesNotResolve(t *testing.T) {
 	resolved := false
-	engine := mustEngine(t, Family{
-		ID:       "decision",
-		Mode:     contract.FamilyModeDisabled,
-		Detector: detectorCandidates(candidate(4, "RFC-42")),
-		Resolver: ResolverFunc(func(Candidate) (Resolution, error) {
-			resolved = true
-			return Resolution{Targets: []Target{{Path: "x", ID: "y"}}}, nil
-		}),
-	})
+	// A valid profile requires at least one enabled family; the disabled family
+	// is declared alongside it and must still be detected.
+	engine := mustEngine(t,
+		Family{
+			ID:       "requirement",
+			Mode:     contract.FamilyModeEnabled,
+			Detector: detectorCandidates(),
+			Resolver: resolverTargets(),
+		},
+		Family{
+			ID:       "decision",
+			Mode:     contract.FamilyModeDisabled,
+			Detector: detectorCandidates(candidate(4, "RFC-42")),
+			Resolver: ResolverFunc(func(Candidate) (Resolution, error) {
+				resolved = true
+				return Resolution{Targets: []Target{{Path: "x", ID: "y"}}}, nil
+			}),
+		},
+	)
 
 	result := engine.Scan([]Source{{Path: "docs/a.md"}})
 	if resolved {
@@ -160,15 +170,25 @@ func TestEngineDisabledFamilyDetectsButDoesNotResolve(t *testing.T) {
 
 func TestEngineDetectionOnlyFamilyIsUnconfigured(t *testing.T) {
 	resolved := false
-	engine := mustEngine(t, Family{
-		ID:       "anchor",
-		Mode:     contract.FamilyModeDetectionOnly,
-		Detector: detectorCandidates(candidate(5, "ANCHOR-1")),
-		Resolver: ResolverFunc(func(Candidate) (Resolution, error) {
-			resolved = true
-			return Resolution{}, nil
-		}),
-	})
+	// As with disabled families, detection-only behavior is exercised inside a
+	// profile that still has at least one enabled family.
+	engine := mustEngine(t,
+		Family{
+			ID:       "requirement",
+			Mode:     contract.FamilyModeEnabled,
+			Detector: detectorCandidates(),
+			Resolver: resolverTargets(),
+		},
+		Family{
+			ID:       "anchor",
+			Mode:     contract.FamilyModeDetectionOnly,
+			Detector: detectorCandidates(candidate(5, "ANCHOR-1")),
+			Resolver: ResolverFunc(func(Candidate) (Resolution, error) {
+				resolved = true
+				return Resolution{}, nil
+			}),
+		},
+	)
 
 	result := engine.Scan([]Source{{Path: "docs/a.md"}})
 	if resolved {
