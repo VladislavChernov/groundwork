@@ -166,14 +166,6 @@ func compileFamilies(rootDir string, families []profilepkg.Family) ([]linkspkg.F
 			return nil, fmt.Errorf("family %q: %w", fam.ID, err)
 		}
 
-		// Decode resolution payload when present (required for enabled families).
-		if fam.Mode.IsEnabled() {
-			var resolution any
-			if err := json.Unmarshal(fam.Resolution, &resolution); err != nil {
-				return nil, fmt.Errorf("family %q: decode resolution: %w", fam.ID, err)
-			}
-		}
-
 		detector := linkspkg.DetectorFunc(func(source linkspkg.Source) []linkspkg.Candidate {
 			text := string(source.Content)
 			lines := strings.Split(text, "\n")
