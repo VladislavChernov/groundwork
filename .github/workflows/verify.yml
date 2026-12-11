@@ -1,0 +1,111 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: gofmt
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "${unformatted}" ]; then
+            echo "::error::Files are not gofmt-formatted:"
+            echo "${unformatted}"
+            exit 1
+          fi
+
+  test:
+    name: build, vet, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: go build
+        run: go build ./...
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./... -count=1
+
+  cross-compile:
+    name: cross-compile ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: windows
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # Until cmd/archkit exists, cross-compiling every package still proves
+      # that the module builds for each target. Once the CLI entry point lands,
+      # this step produces the portable binary instead.
+      - name: Compile packages or CLI
+        shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: |
+          if [ -d cmd/archkit ]; then
+            mkdir -p dist
+            output="dist/archkit-${GOOS}-${GOARCH}"
+            if [ "${GOOS}" = "windows" ]; then
+              output="${output}.exe"
+            fi
+            go build -trimpath -o "${output}" ./cmd/archkit
+          else
+            echo "No cmd/archkit entry point yet; compiling every package for ${GOOS}/${GOARCH}."
+            go build ./...
+          fi
+
+      - name: Upload portable binary
+        if: ${{ hashFiles('cmd/archkit/*.go') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: archkit-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
