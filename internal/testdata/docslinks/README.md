@@ -1,13 +1,12 @@
 # `docs.links` synthetic fixture
 
-This tree is neutral test data for the first `docs.links` slice. Every family
+This tree is neutral test data for the `docs.links` slice. Every family
 identifier, syntax form, selector and catalog path is fixture data. None of it
-is a core default, a closed enum or a chosen pattern-notation grammar.
+is a core default or a closed enum.
 
-Nothing here prescribes an implementation stack beyond the Go worktree. The
-expected JSON results follow `internal/contract`; profile syntax, target
-catalogs and resolution rules remain loader-owned, with their concrete
-serialization not yet frozen.
+The expected JSON results follow `internal/contract`. Profile syntax, target
+catalogs and resolution rules use the frozen v1 formats described in
+`docs/profile-schema.md` and `docs/docs-links.md`.
 
 ## Layout
 
@@ -33,7 +32,7 @@ an excluded `docs/archive/**` document. Each expected result is a complete
 
 The two enabled families use different identifiers, patterns and catalogs. This
 satisfies the "at least two profile-defined families" fixture requirement
-without using Dz4 syntax, paths or identifiers.
+without relying on any project-specific syntax, paths or identifiers.
 
 ## Expected outcomes
 
@@ -59,15 +58,14 @@ These are helpers for keeping the data coherent:
   payloads. The fixture profiles must match that representation exactly; it is
   an implementation-side structural fingerprint, not a new profile grammar.
 - `expected_references.json` records the fixture's intended per-reference
-  detection and resolution outcomes, now exercised by the pipeline tests.
-- The readable strings such as `REQ-{digits}` and `path#records[id]` appear only
-  inside the illustrative family payloads, never as a frozen binding format.
+  detection and resolution outcomes, exercised by the pipeline tests.
+- The readable strings such as `REQ-{digits}` and `path#records[id]` are the
+  profile payloads and the stable finding target format.
 
 ## Fixture pipeline harness
 
-`internal/fixtures/docslinks` now runs the real `profile` preflight, `scope`
-selection and `links` engine over these fixture cases through a test-only
-adapter. The adapter compiles only the fixture-declared family expressions and
-catalog records; it does not add fixture syntax to production packages and does
-not define a production scanner API. The manifest and expected result files
-remain the fixture contract for these cases.
+`internal/fixtures/docslinks` runs the production pipeline in
+`internal/checks/docslinks` over these fixture cases. The production compiler
+implements `template-v1` reference expressions and `records` catalogs generically;
+fixture profiles do not add project-specific syntax to production packages. The
+manifest and expected result files remain the fixture contract for these cases.

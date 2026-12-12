@@ -1,25 +1,18 @@
 # `docs.links`
 
-> **Статус: планирование. Реализации пока нет; технологический стек отложен.**
+> **Статус: реализовано.** Production pipeline и CLI `groundwork docs.links`
+> входят в v0.1; проверка выполняется в CI.
 
-`docs.links` — предлагаемый первый срез `groundwork`: структурно проверять ссылки,
-которые проект явно описал в своём профиле. Это не библиотека готовых
-синтаксических семейств для отдельных предметных областей.
-
-## Место в groundwork и происхождение
-
-`groundwork` вырос из workflow harness, применявшегося при выполнении домашних
-заданий OHW, и из практик, которые проявились в ходе курса. `docs.links` — один
-из будущих machine-checkable checks, извлечённых из этого опыта. Он не является
-частью harness и не зависит от OHW; harness может вызывать его как adapter, а CI
-может использовать его самостоятельно.
+`docs.links` структурно проверяет ссылки, которые проект явно описал в своём
+профиле. Это не библиотека готовых синтаксических семейств для отдельных
+предметных областей и не семантическая проверка текста.
 
 ## Какую проблему решает
 
 После перемещения документа, решения или записи в реестре прежняя ссылка может
-выглядеть правдоподобно, но больше не разрешаться. Проверка должна находить
-такие structural mismatches и не выдавать пустой, неполный или неразобранный
-вход за clean.
+выглядеть правдоподобно, но больше не разрешаться. Проверка находит такие
+structural mismatches и не выдаёт пустой, неполный или неразобранный вход за
+clean.
 
 ## Core, profile и reference family
 
@@ -27,129 +20,149 @@
 
 | Понятие | Значение |
 |---|---|
-| **Core** | Получает root и source scope, обрабатывает объявленные profile patterns, вызывает заданные resolution rules и формирует унифицированный JSON. Core не содержит готовых grammar для предметных семейств, путей или имён registry. |
-| **Profile** | Конфигурация конкретного репозитория. В ней перечислены families, их identifiers, syntax/patterns и режим проверки; enabled families также задают target catalogs/registries и resolution rules. |
+| **Core** | Получает root и source scope, компилирует объявленные profile patterns, применяет resolution rules и формирует унифицированный JSON. Core не содержит готовых grammar для предметных семейств, путей или имён registry. |
+| **Profile** | Конфигурация конкретного репозитория: families, их identifiers, syntax и режим проверки; enabled families также задают target catalogs и resolution rules. |
 | **Reference family** | Класс ссылок с устойчивым identifier внутри профиля. `reference.family` в JSON содержит именно этот identifier; закрытого core enum нет. |
-| **Target catalog / registry** | Данные профиля, по которым resolution rules определяют допустимую цель или identifier. |
+| **Target catalog** | Данные профиля, по которым resolution rules определяют допустимую цель. |
 
 Профиль определяет для каждой family:
 
 1. стабильный identifier, уникальный внутри профиля;
-2. syntax/pattern и способ извлечения значения reference;
-3. для enabled проверки — target catalog/registry и правила разрешения;
-4. режим проверки: enabled, disabled или явный detection-only/unconfigured.
+2. syntax и способ извлечения значения reference;
+3. для enabled-проверки — target catalog и правило разрешения;
+4. режим проверки: enabled, disabled или detection-only.
 
-Формат хранения профиля и язык описания patterns не выбраны. Список семей
-полностью profile-defined: добавление нового identifier или syntax не должно
-требовать изменения core.
+Добавление нового identifier или syntax не требует изменения core.
 
-### Нейтральные иллюстрации профиля
+### Нейтральные иллюстрации
 
-Эти примеры показывают форму будущих profile entries, а не уже реализованные
-parsers или built-in families:
+Примеры ниже показывают, что может описать профиль, а не встроенные семейства:
 
-| `family` identifier | Пример syntax/pattern | Пример источника целей |
+| `family` identifier | Пример syntax | Пример источника целей |
 |---|---|---|
-| `requirement` | `REQ-123` | Каталог требований конкретного проекта |
-| `decision` | `RFC-42` | Реестр решений конкретного проекта |
-| `document` | `DOC-7` | Каталог документов конкретного проекта |
-| `anchor` | Ссылка на anchor в выбранном документе | Настроенный набор документов и anchors |
+| `requirement` | `REQ-{digits}` | Каталог требований проекта |
+| `decision` | `RFC-{digits}` | Реестр решений проекта |
+| `document` | `DOC-{digits}` | Каталог документов проекта |
+| `term` | `TERM-{slug}` | Глоссарий проекта |
 
-Реальный профиль обязан задать grammar и resolution rules явно. Само наличие
-`REQ-123`, `RFC-42`, `DOC-7` или anchor в тексте не означает, что core уже знает,
-как их распознавать или проверять.
+Само наличие `REQ-123` или `RFC-42` в тексте ничего не значит, пока профиль не
+объявил для них syntax и resolution. Список семейств полностью profile-defined.
 
-## Конфигурационные профили
+## Формат профиля
 
-Профиль — отдельный machine-readable input `docs.links`, а не набор настроек,
-зашитый в core. Его канонический логический контракт описан в
-[`profile-schema.md`](profile-schema.md); конкретный serialization/CLI contract
-останется частью будущего stack decision. Нейтральный пример профиля находится в
-[`examples/links-profile.example.json`](examples/links-profile.example.json) и
-помечен как documentation fixture, не runnable configuration.
+Профиль — один JSON-объект. Канонический контракт, approval bindings и правила
+нормализации описаны в [`profile-schema.md`](profile-schema.md); пример
+структуры — в
+[`examples/links-profile.example.json`](examples/links-profile.example.json).
 
-Перед сканированием deterministic validator сначала проверяет структуру,
-семантическую согласованность family declarations, scope, catalogs/resolution
-rules и profile status. `draft` можно schema-check, но такой профиль не запускает
-scan и не может дать clean или финальную приёмку. Для scan требуется `approved`
-profile с human approval record, привязанной к точному `metadata.profile_version`
-и нормализованному source scope. Approval хранит структурные scope/family
-bindings, а не зависимый от реализации hash. Любая scan-affecting правка families,
-syntax, registries, rules, scope или exclusions делает binding stale и приводит к
-preflight error `profile_approval_stale` (exit `2`, без scan/findings/clean).
-Семейства и их syntax IDs задаются профилем; core не имеет built-in предметных
-families.
+Конкретный формат v1 фиксирует три вещи.
 
-### LLM-assisted profile authoring
+### `template-v1` syntax
 
-Отдельная LLM может быть использована по желанию автора, чтобы прочитать target
-repository docs и подготовить **draft profile + evidence report**. Инструкция,
-вход/выход и checklist находятся в [`llm-profile-authoring.md`](llm-profile-authoring.md).
-В report фиксируются source paths/lines, observed/inferred/unknown claims и
-неразрешённые или ambiguous candidates; LLM обязана явно оставить неизвестное
-неизвестным и не выдумывать registry.
+`syntax.pattern.expression` — литералы и placeholders `{token}`. Поддержаны
+tokens:
 
-LLM authoring не является runtime поведением: core никогда не вызывает LLM,
-переименовывает семейства или применяет сгенерированный профиль молча. LLM всегда
-возвращает `draft` с пустым approval; человек проверяет evidence и вручную
-утверждает профиль до его использования для clean/portability claim. LLM не
-записывает файлы в проект без отдельного человеческого разрешения.
+| Token | Значение |
+|---|---|
+| `digits` | `[0-9]+` |
+| `slug` | `[a-z0-9]+(?:-[a-z0-9]+)*` |
+| `word` | `[A-Za-z0-9_]+` |
+| `alnum` | `[A-Za-z0-9]+` |
+| `hex` | `[0-9A-Fa-f]+` |
+
+`syntax.pattern.captures.reference_value` называет token, который встречается в
+expression ровно один раз; его capture становится reference value. Остальные
+placeholders участвуют в сопоставлении, но не влияют на extraction. Два placeholder подряд,
+незакрытый `{`, пустой `{}`, неизвестный token и literal `}` без пары —
+`invalid_profile`.
+
+Matching построчный: завершающий `\r` игнорируется, match не пересекает границу
+строки, находятся все непересекающиеся matches. `reference.raw` — полный match.
+`pattern.notation` информационно и не выбирает grammar.
+
+### `records` target catalog
+
+```json
+{
+  "source": "docs/requirements/catalog.json",
+  "format": "records",
+  "identifier_field": "id"
+}
+```
+
+`source` — root-relative путь. Файл каталога:
+
+```json
+{ "records": [ { "id": "100" }, { "id": "200" } ] }
+```
+
+`records` может быть пустым; дубликаты `id` допустимы и создают ambiguity.
+Отсутствие файла — `missing_registry`, некорректный JSON или форма —
+`invalid_registry`.
+
+### Точное разрешение
+
+```json
+{
+  "reference_value": "syntax.pattern.captures.reference_value",
+  "target_value": "target_catalog.identifier_field",
+  "match": "exact",
+  "cardinality": "exactly_one"
+}
+```
+
+Извлечённое значение сравнивается с `record.id` побайтово, без case folding и
+Unicode normalization. Ноль совпадений — `unresolved_reference`, одно —
+resolved без finding, несколько — `ambiguous_reference`.
 
 ## Режимы проверки
 
-Syntax detection и разрешение target — разные операции:
+Syntax detection и разрешение цели — разные операции:
 
-- **enabled** — профиль задаёт syntax, resolution rules и необходимые
-  catalogs/registries; candidate проверяется по ним;
-- **disabled** — объявленный syntax продолжает распознаваться, но registry не
-  запрашивается. Candidate попадает в JSON как `unscanned_reference` с причиной
+- **enabled** — профиль задаёт syntax, resolution rule и catalog; candidate
+  проверяется по ним;
+- **disabled** — syntax продолжает распознаваться, но catalog не запрашивается;
+  candidate попадает в JSON как `unscanned_reference` с причиной
   `family_disabled`;
-- **detection-only / unconfigured** — профиль явно объявляет syntax, но ещё не
-  задаёт resolver/catalog. Candidate получает `unscanned_reference` с причиной
-  `family_unconfigured`.
+- **detection_only** — профиль объявляет syntax, но ещё не задаёт resolver;
+  candidate получает `unscanned_reference` с причиной `family_unconfigured`.
 
-Все `unscanned_reference` являются findings и не могут дать clean. Если профиль
-не объявляет syntax, core не угадывает его по тексту: clean относится только к
-явно заданному profile inventory. Профиль без единого enabled family —
-configuration error с кодом `2`, а не успешная проверка.
+Все `unscanned_reference` являются findings и не могут дать clean. Профиль без
+единого enabled family — configuration error с кодом `2`, а не успешная проверка.
 
-## Dz4 как пример происхождения, не как core
+## Root и scope
 
-Текущий тест Dz4 наблюдаемо распознаёт явные `<file> §N`, `ADR-NNN` и `Lx-yy`,
-а затем сверяет ссылки с Dz4-документами и реестрами. Это можно представить
-**концептуальным example profile**:
+Root выбирается по строгому приоритету: `--root` → `root.configured_path` →
+настроенный discovery. Относительный configured root разрешается от каталога
+профиля; относительный `--root` — от текущей директории. Discovery обходит
+search base, не следует по symlink-каталогам и принимает только каталоги, где
+есть все markers; ноль кандидатов — `root_missing`, несколько —
+`root_ambiguous`.
 
-| Иллюстративный profile ID | Наблюдаемый Dz4 syntax | Наблюдаемый Dz4 target source |
-|---|---|---|
-| `section` | `<file> §N` | Настроенный каталог Markdown-документов |
-| `decision` | `ADR-NNN` | `docs/05_adr_log.md` |
-| `invariant` | `Lx-yy` | `docs/invariants.md` |
+`source_scope.include_selectors` задаёт документы, `exclude_selectors` —
+явные исключения с причиной. Каждый include selector обязан совпасть хотя бы с
+одним файлом; пустая область и несовпавшие selectors — configuration errors.
 
-Имена `section`, `decision` и `invariant` здесь выбраны только для
-концептуального отображения наблюдений; тестовый код Dz4 не содержит
-`groundwork` profile с этими identifiers.
+## CLI
 
-В Dz4 это поведение реализовано с проектными путями и правилами в тестовом коде;
-оно не является существующим `groundwork` profile и не доказывает переносимость.
-Например, gate selector Dz4 связывает изменения собственных document paths со
-своими тестами. Все ссылки ниже — provenance, а не core defaults:
+```text
+groundwork docs.links --profile <path> [--root <path>] [--output <path>] [--pretty]
+groundwork version
+groundwork help
+```
 
-- `D:\Otus\ohw\Dz4\prototype\tests\test_doc_links.py:38-49,153-184` —
-  наблюдаемые patterns и registry checks;
-- `D:\Otus\ohw\Dz4\prototype\infra\gate_selectors.yaml:20-33` —
-  project-specific связь документов Dz4 с проверками;
-- `D:\Otus\ohw\Dz4\analitic\eval\dataset_and_docs_review.md:340-358` —
-  результаты и семантические ограничения структурной проверки.
-
-Другой репозиторий может вместо них объявить `requirement`, `decision`,
-`document`, `anchor` или собственные families без изменения core.
+- `--profile` обязателен; без него — usage error, exit `2`, JSON не печатается.
+- `--root` задаёт request root и приоритетнее configured root.
+- По умолчанию результат пишется в stdout компактным JSON с завершающим `\n`.
+- `--output` пишет тот же JSON в файл; stdout остаётся пустым.
+- `--pretty` включает отступ в два пробела.
+- `docs.links --help` и `groundwork help` печатают usage и завершаются `0`.
+- Неизвестная команда или флаг — сообщение в stderr и exit `2`.
 
 ## JSON и exit codes
 
 В JSON каждый finding содержит `kind`, `source`, `reference`, `target`, `status`,
-`reason` и `message`. Поле `reference.family` содержит configured family ID,
-например `requirement`; оно не ограничено перечисленными в этом документе
-иллюстрациями. Для unscanned candidate reason указывает, почему его не проверили.
+`reason` и `message`. Поле `reference.family` содержит configured family ID.
 
 Схематический пример disabled family:
 
@@ -166,7 +179,7 @@ configuration error с кодом `2`, а не успешная проверка
       "target": null,
       "status": "unscanned",
       "reason": "family_disabled",
-      "message": "Family validation is disabled in this profile."
+      "message": "reference \"REQ-123\" in family \"requirement\" was not checked because the family is disabled"
     }
   ],
   "errors": [],
@@ -192,22 +205,28 @@ Exit codes:
 - `1` — findings, включая unresolved, ambiguous и unscanned candidates;
 - `2` — ошибка конфигурации или входа, включая отсутствие enabled families.
 
-При input/configuration error top-level JSON status — `error`, exit code `2`
-имеет приоритет; частичные findings не превращают результат в clean.
+При input/configuration error top-level JSON status — `error`, и exit code `2`
+имеет приоритет: частичные findings не превращают результат в clean.
 
-## Scope и границы v0.1
+## Ошибки входа
 
-Первый срез касается только profile-defined structural document links,
-конфигурируемых root/scope, registry resolution, стабильного JSON, синтетической
-фикстуры и exit codes. В нём нет built-in семейных grammar, hardcoded OHW/Dz4
-paths или фиксированного списка reference identifiers.
+Ожидаемые ошибки ввода/конфигурации становятся contract errors, а не panic или
+необработанной Go-ошибкой:
+
+- нечитаемый профиль — `input_unreadable`;
+- нечитаемый source — `input_unreadable` с путём файла; остальные sources
+  сканируются, а `summary.scan_complete` становится `false`;
+- отсутствующий каталог — `missing_registry`;
+- некорректный каталог — `invalid_registry`.
+
+## Границы v0.1
+
+Срез касается только profile-defined structural document links: root/scope,
+syntax detection, catalog resolution, стабильного JSON и exit codes.
 
 Вне scope: семантическая правильность prose, внешние URL, `file.py:line`
-as-built references, consistency/freshness, ADR lifecycle/status, instrument
-checks, LLM judging, доменные правила OHW/Dz4 и harness workflow.
+as-built references, consistency/freshness, статусы документов, проверки
+инструментов измерения, LLM judging и harness workflow.
 
-Синтетическая фикстура должна использовать несколько нейтральных configured
-families. Для portability claim позже нужны два несвязанных внешних репозитория
-с различающимися family IDs и/или syntax/registry profiles. До такой проверки
-переносимость не заявляется. Реализации пока нет, а stack choice отложен до
-отдельного решения после документационного ревью.
+Переносимость подтверждается отдельно: нужны два несвязанных внешних
+репозитория с различающимися family IDs и/или syntax/registry profiles.

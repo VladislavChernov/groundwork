@@ -1,7 +1,11 @@
-# Logical profile schema for `docs.links`
+# Profile schema for `docs.links`
 
-> Это канонический **логический контракт** профиля. Реализации пока нет; точная
-> сериализация, pattern notation, CLI и runtime stack остаются отложенными.
+> Это канонический контракт профиля. Concrete serialization v1
+> (`template-v1`, `records`, `exact`) зафиксирован в
+> [`docs-links.md`](docs-links.md). Загрузчик принимает
+> `schema_version: "groundwork-profile-v1"` и прежнее значение
+> `"groundwork-profile-logical-v1"`, поэтому существующие профили и их approval
+> bindings остаются валидными без пересчёта.
 
 ## Назначение
 
@@ -20,7 +24,7 @@
 
 | Поле | Обязательность | Смысл |
 |---|---|---|
-| `schema_version` | Обязательно | Версия логического контракта профиля. |
+| `schema_version` | Обязательно | Версия контракта профиля: `groundwork-profile-v1`; принимается и прежняя `groundwork-profile-logical-v1`. |
 | `metadata` | Обязательно | `id`, `name`, `profile_version` и краткое назначение профиля. |
 | `status` | Обязательно | `draft` или `approved`. |
 | `approval` | Зависит от status | `null` для `draft`; human approval record с version/scope/family bindings для `approved`. |
@@ -28,9 +32,9 @@
 | `source_scope` | Обязательно | Include selectors и явные exclusions исходных документов. |
 | `families` | Обязательно | Список profile-defined reference families. |
 
-Пути профиля root-relative, если поле не задаёт discovery input. Формат и
-сериализация путей уточняются в отдельном решении о runtime stack; core не
-подставляет репозиторные пути автоматически.
+Пути профиля root-relative, кроме configured root и discovery search base,
+которые разрешаются от каталога профиля. Core не подставляет репозиторные пути
+автоматически.
 
 ### `metadata`, `status` и `approval`
 
@@ -121,9 +125,9 @@ selectors описаны в `openspec/changes/add-docs-links/specs/docs-links/sp
 - `id` MUST быть уникальным стабильным identifier внутри профиля. Он становится
   значением `reference.family` и сохраняется в выводе без переименования.
 - `mode` задаёт `enabled`, `disabled` либо `detection_only`.
-- `syntax` описывает pattern и то, какое reference value извлекается. Она должна
-  быть достаточно точной для детерминированного обнаружения после выбора и
-  утверждения pattern notation.
+- `syntax` описывает pattern в нотации `template-v1` и то, какое reference
+  value извлекается. Expression должен быть достаточно точным для
+  детерминированного обнаружения.
 - `target_catalog` описывает источник допустимых целей: его location, форму
   записей и identifier, по которому к ним обращаются.
 - `resolution` описывает mapping от извлечённого reference value к target и
@@ -149,18 +153,32 @@ resolution пока не подтверждён. Если сам syntax неиз
 его нельзя подменять догадкой в `pattern`; он остаётся `unknown`/`ambiguous` в
 evidence report до решения человека.
 
-Точные ключи сериализации `syntax`, pattern notation и язык выражения resolution
-rules **не выбраны**. Пример JSON показывает только форму логической модели;
-`pattern.notation: "illustrative-only"` нельзя трактовать как grammar, которую
-core уже умеет исполнять.
+### Concrete serialization v1
+
+- `syntax.pattern.expression` — литералы и placeholders `{token}`;
+  поддержаны `digits`, `slug`, `word`, `alnum`, `hex`.
+  `syntax.pattern.captures.reference_value` называет token, встречающийся в
+  expression ровно один раз.
+- `target_catalog` содержит `source` (root-relative), `format: "records"` и
+  `identifier_field: "id"`. Файл каталога: `{"records": [{"id": "..."}]}`.
+- `resolution` содержит `reference_value:
+  "syntax.pattern.captures.reference_value"`, `target_value:
+  "target_catalog.identifier_field"`, `match: "exact"` и `cardinality:
+  "exactly_one"`. Сравнение побайтовое.
+
+`pattern.notation` — информационное поле и не выбирает grammar. Любое другое
+значение полей `target_catalog` или `resolution` — `invalid_profile`. Полные
+правила и коды ошибок — в [`docs-links.md`](docs-links.md).
 
 ## Иллюстративный JSON
 
 Полный нейтральный пример двух profile-defined families находится в
 [`examples/links-profile.example.json`](examples/links-profile.example.json).
-В нём показаны status, source scope, exclusions, syntax/pattern descriptions,
-target catalogs, resolution rules, examples и evidence. Оба family IDs и обе
-синтаксические формы являются данными профиля, а не core defaults.
+В нём показаны status, source scope, exclusions, syntax, target catalogs,
+resolution rules, examples и evidence. Оба family IDs и обе синтаксические формы
+являются данными профиля, а не core defaults. Пути к каталогам иллюстративны,
+поэтому файл не является runnable-конфигурацией. Поля `examples` и `evidence` —
+authoring metadata: runtime их не читает, и они не входят в `family_binding`.
 
 ## Связь с LLM authoring
 
