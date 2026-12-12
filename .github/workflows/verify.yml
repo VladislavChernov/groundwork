@@ -81,27 +81,19 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # Until cmd/groundwork exists, cross-compiling every package still proves
-      # that the module builds for each target. Once the CLI entry point lands,
-      # this step produces the portable binary instead.
-      - name: Compile packages or CLI
+      - name: Build portable CLI
         shell: bash
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: "0"
         run: |
-          if [ -d cmd/groundwork ]; then
-            mkdir -p dist
-            output="dist/groundwork-${GOOS}-${GOARCH}"
-            if [ "${GOOS}" = "windows" ]; then
-              output="${output}.exe"
-            fi
-            go build -trimpath -o "${output}" ./cmd/groundwork
-          else
-            echo "No cmd/groundwork entry point yet; compiling every package for ${GOOS}/${GOARCH}."
-            go build ./...
+          mkdir -p dist
+          output="dist/groundwork-${GOOS}-${GOARCH}"
+          if [ "${GOOS}" = "windows" ]; then
+            output="${output}.exe"
           fi
+          go build -trimpath -o "${output}" ./cmd/groundwork
 
       - name: Upload portable binary
         if: ${{ hashFiles('cmd/groundwork/*.go') != '' }}

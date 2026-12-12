@@ -1,7 +1,7 @@
 # LLM-assisted profile authoring
 
 > Это optional **authoring workflow** для подготовки project profile. Он не
-> является частью runtime `docs.links`; реализации пока нет.
+> является частью runtime `docs.links`: core никогда не вызывает LLM.
 
 ## Граница workflow
 
@@ -26,9 +26,10 @@ approval record.
 
 LLM возвращает в ответе, не записывая в repository, два артефакта:
 
-1. **Profile draft** в логической форме из [`profile-schema.md`](profile-schema.md):
+1. **Profile draft** по формату из [`profile-schema.md`](profile-schema.md):
    `metadata.profile_version`, `status: draft`, `approval: null`, root/source scope
-   и profile-defined families.
+   и profile-defined families. Syntax — `template-v1`, каталоги — `records`,
+   resolution — `exact`/`exactly_one`.
 2. **Evidence report** в Markdown со следующими разделами:
    - repository/scope inspected, exclusions и файлы, которые не удалось осмотреть;
    - таблица family: предложенный identifier, наблюдаемый syntax, реальные примеры,
@@ -47,7 +48,7 @@ LLM возвращает в ответе, не записывая в repository,
 
 ```text
 Ты — read-only помощник по подготовке profile draft для `groundwork docs.links`.
-Реализации инструмента пока нет; не выбирай язык, framework, CLI или runtime stack.
+Используй только контракт из `docs/profile-schema.md` и `docs/docs-links.md`.
 
 Вход:
 - repository_root: <путь или доступный read-only checkout>
@@ -61,8 +62,10 @@ LLM возвращает в ответе, не записывая в repository,
    Не делай утверждений о файле или строках, которые не прочитал.
 2. Найди повторяющиеся document-reference forms и предполагаемые target sources.
    Отделяй наблюдаемое от гипотезы; один случай не объявляй автоматически правилом.
-3. Предложи profile-defined family IDs, syntax/pattern, target catalog и resolution
-   rules. IDs — локальные идентификаторы профиля, не core enum.
+3. Предложи profile-defined family IDs, syntax в нотации `template-v1`
+   (`{digits}`, `{slug}`, `{word}`, `{alnum}`, `{hex}`), target catalog `records`
+   и resolution `exact`/`exactly_one`. IDs — локальные идентификаторы профиля,
+   не core enum.
 4. Если recurring syntax нельзя подтвердить или однозначно описать, не добавляй
    его как работающее family pattern: запиши его в evidence report как `unknown`
    или `ambiguous` и задай вопрос человеку. Если syntax наблюдаем, но registry

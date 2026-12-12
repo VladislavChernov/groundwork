@@ -1,10 +1,10 @@
 {
-  "schema_version": "groundwork-profile-logical-v1",
+  "schema_version": "groundwork-profile-v1",
   "metadata": {
     "id": "neutral-doc-links-example",
     "name": "Neutral documentation links profile",
     "profile_version": "0.1.0",
-    "description": "Documentation fixture only; all paths and catalogs are illustrative placeholders, not a validated project profile."
+    "description": "Schema example only; catalog paths and files are illustrative placeholders, not a runnable project profile."
   },
   "status": "draft",
   "approval": null,
@@ -31,7 +31,7 @@
       "syntax": {
         "description": "Literal REQ- prefix followed by decimal digits.",
         "pattern": {
-          "notation": "illustrative-only",
+          "notation": "template-v1",
           "expression": "REQ-{digits}",
           "captures": {
             "reference_value": "digits"
@@ -80,7 +80,7 @@
       "syntax": {
         "description": "Literal RFC- prefix followed by decimal digits.",
         "pattern": {
-          "notation": "illustrative-only",
+          "notation": "template-v1",
           "expression": "RFC-{digits}",
           "captures": {
             "reference_value": "digits"

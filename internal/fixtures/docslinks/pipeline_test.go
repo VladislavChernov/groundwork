@@ -6,8 +6,14 @@ import (
 	"sort"
 	"testing"
 
+	docslinkcheck "github.com/VladislavChernov/groundwork/internal/checks/docslinks"
 	"github.com/VladislavChernov/groundwork/internal/contract"
 )
+
+// runPipelineCase executes one fixture profile through the production pipeline.
+func runPipelineCase(profileRel string) (contract.Result, error) {
+	return docslinkcheck.Run(docslinkcheck.Options{ProfilePath: Path(profileRel)})
+}
 
 func TestPipelineManifestCases(t *testing.T) {
 	manifest, err := LoadManifest()
