@@ -49,11 +49,11 @@
   scope binding и scan-affecting family binding; stale/mismatched version, scope
   или family MUST дать `profile_approval_stale`, exit `2`, без scan/findings/clean;
   fixture должен отдельно покрывать повторное approval после profile edit.
-- [ ] 11. Проверить optional LLM authoring output: draft profile + evidence report
+- [x] 11. Проверить optional LLM authoring output: draft profile + evidence report
   со source paths/line ranges, family syntax, registry evidence, resolution
   hypotheses и `observed`/`inferred`/`unknown`; unknown/ambiguous cases остаются
   явными, registry не изобретается, файлы не записываются, runtime core не вызывает
-  LLM.
+  LLM. Проверка: `authoring-simulation/verification.md`.
 - [x] 12. Проверить JSON finding/error schemas, profile metadata/status, reason,
   deterministic ordering, `scan_complete` и partial findings при input errors;
   проверить, что stale approval использует JSON `errors[].kind:
