@@ -11,7 +11,7 @@
 включая:
 
 - отдельный machine-readable profile file;
-- profile-defined reference families без встроенной Dz4/BR-N грамматики;
+- profile-defined reference families без встроенной project-specific грамматики;
 - deterministic profile validation до source scan;
 - draft/approved profile boundary и обязательное human approval;
 - `profile_approval_stale` при несовпадении версии, scope или family bindings;
@@ -26,9 +26,9 @@
 portable binary/archive — целевой способ поставки. Компиляция и verification
 остаётся отдельным gate после написания кода и unit-тестов.
 
-## Происхождение
+## Независимость
 
-`groundwork` зафиксирован как независимое развитие machine-checkable слоя,
-выросшего из локального harness, применявшегося в OHW, и практик, полученных в
-ходе выполнения всех ДЗ. Harness остаётся process/human-gates слоем и может быть
-одним из потребителей `groundwork`, но не runtime-зависимостью core.
+`groundwork` — самостоятельный проект. Harness остаётся process/human-gates
+слоем и может быть одним из потребителей `groundwork`, но не является
+runtime-зависимостью core. Внешние проекты, их пути и доменные сущности не
+входят в core defaults.

@@ -147,7 +147,7 @@ NOT выполняться.
 
 **THEN** все относительные source-scope и target-catalog paths MUST
 интерпретироваться относительно него; core MUST NOT содержать предположений о
-путях или маркерах OHW/Dz4.
+project-specific путях или маркерах.
 
 #### Scenario: root отсутствует или некорректен
 
@@ -487,7 +487,8 @@ profile-defined families с разными configured patterns и registries/cat
 unresolved или ambiguous resolution. Profile для fixture scan MUST иметь
 `status: approved` и human approval record; отдельный draft profile case MUST
 подтверждать preflight block. Fixture MUST проверять family IDs из профиля и
-MUST NOT требовать Dz4 syntax, paths или identifiers как core defaults.
+MUST NOT требовать project-specific syntax, paths или identifiers как core
+defaults.
 
 #### Scenario: Структурная ссылка указывает на существующую цель
 
@@ -504,14 +505,15 @@ MUST NOT требовать Dz4 syntax, paths или identifiers как core def
 двух несвязанных внешних репозиториях с **различающимися family configurations**
 (разные family IDs и/или syntax patterns/registries), clean controls и
 искусственно внесёнными дефектами; validation MUST NOT ограничиваться одинаковой
-Dz4-грамматикой в обоих репозиториях. Отчёт MUST фиксировать false positives,
-false negatives, повторяемость, стоимость настройки и человеческую
+project-specific грамматикой в обоих репозиториях. Отчёт MUST фиксировать false
+positives, false negatives, повторяемость, стоимость настройки и человеческую
 приёмку/триаж. До такой evidence переносимость MUST NOT заявляться.
 
 #### Scenario: Запрашивается поведение вне scope
 
 **WHEN** речь идёт о внешних URL, `file.py:line`, consistency/freshness, ADR
-status, instrument checks, LLM judging, OHW-доменах или harness workflow
+status, instrument checks, LLM judging, project-specific доменах или harness
+workflow
 
 **THEN** оно MUST оставаться за пределами этого change и MUST NOT представляться
 как реализуемое требование `docs.links`.

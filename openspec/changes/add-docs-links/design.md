@@ -2,14 +2,13 @@
 
 ## 1. Граница решения
 
-`docs.links` — предлагаемый первый срез groundwork: проверка явно настроенных
-структурных ссылок в документах. Это не копия проверки Dz4 и не проверка
-семантического содержания. OHW-свидетельства обосновывают осторожный подход,
-но не устанавливают универсальные пути, имена реестров или формат конфигурации.
+`docs.links` — первый срез groundwork: проверка явно настроенных структурных
+ссылок в документах. Это не проверка семантического содержания и не набор
+встроенных грамматик: осторожный подход задаётся профилем, а не универсальными
+путями или именами реестров.
 
-Документ описывает требуемое поведение. Формат конфигурационного файла, CLI/API,
-язык, библиотеки, упаковка и механизм сканирования не выбраны; этот выбор
-отложен до ревью документации и отдельного решения пользователя.
+Документ описывает требуемое поведение. Concrete profile format v1, CLI и exit
+codes зафиксированы в `docs/docs-links.md` и change bundle `add-docs-links-cli`.
 
 Profile file — отдельный machine-readable input; его логический контракт описан
 в `docs/profile-schema.md`. Опциональная LLM-authoring инструкция находится в
@@ -65,8 +64,8 @@ scope или exclusions требует новой human approval.
 Discovery возвращает ошибку, если не найдено ни одного root или найдено больше
 одного. Несколько кандидатов не разрешаются выбором первого. Маркеры, search
 base и правила их сочетания (все заданные маркеры должны совпасть) задаются
-пользователем; в core нет предположений о
-`Dz4/`, `docs/`, `prototype/` или фиксированной глубине родительских каталогов.
+пользователем; в core нет предположений о project-specific каталогах или
+фиксированной глубине родительских каталогов.
 
 ### Источники, селекторы и исключения
 
@@ -151,23 +150,19 @@ resolution не выполняется и candidate не может стать c
 anchors. Это примеры описания профиля, а не встроенные или уже реализованные
 синтаксисы.
 
-### Dz4 как example profile и provenance
+### Пример project profile
 
-Наблюдаемые паттерны Dz4 можно представить профилем, который объявляет family
-IDs вроде `section`, `decision` и `invariant`, задаёт их syntax, catalogs и
-resolution rules. Это **концептуальная проекция** test behavior, не существующий
-`groundwork` profile и не описание core defaults:
+Проект может объявить свои family IDs вроде `section`, `decision` и `invariant`,
+задать их syntax, catalogs и resolution rules. Это **концептуальная проекция**
+одного проектного профиля, не существующий `groundwork` profile и не описание
+core defaults:
 
 - `section`: явная форма `<file> §N`, target — настроенный корпус документов;
-- `decision`: `ADR-NNN`, observed registry source `docs/05_adr_log.md`;
-- `invariant`: `Lx-yy`, observed registry source `docs/invariants.md`.
+- `decision`: `ADR-NNN`, target — реестр решений проекта;
+- `invariant`: `Lx-yy`, target — реестр инвариантов проекта.
 
-Наблюдаемые места: `D:\Otus\ohw\Dz4\prototype\tests\test_doc_links.py:38-49,153-184`
-и `:187-199`; эти registry paths видны в тестовых сценариях `:159-184`.
-Selectors Dz4 привязаны к собственным путям в
-`D:\Otus\ohw\Dz4\prototype\infra\gate_selectors.yaml:20-33`. Эти evidence
-описывают один проектный профиль и не ограничивают identifiers, patterns или
-registry paths других проектов.
+Такие identifiers, patterns и registry paths описывают один проект и не
+ограничивают identifiers, patterns или registry paths других проектов.
 
 ## 4. Findings, input errors и clean
 
@@ -315,8 +310,8 @@ findings не меняет исход и не позволяет обознач�
 
 В этот change не входят external URL checks, `file.py:line` as-built refs,
 consistency/freshness, ADR lifecycle/status, instrument checks, LLM judging,
-OHW-specific rules и harness workflow. Эти задачи не расширяют `docs.links`
-неявно.
+project-specific domain rules и harness workflow. Эти задачи не расширяют
+`docs.links` неявно.
 
 ## 7. Проверка гипотезы
 

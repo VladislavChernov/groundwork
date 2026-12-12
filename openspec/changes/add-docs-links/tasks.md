@@ -35,7 +35,7 @@
   проверить no-match selectors, пустой scope, duplicate paths и multiple roots.
 - [x] 7. Реализовать profile-defined family detection/resolution по profile IDs,
   syntax/patterns, catalogs и rules. Не добавлять встроенные family IDs,
-  Dz4-specific syntax или domain-specific resolvers в core.
+  project-specific syntax или domain-specific resolvers в core.
 - [x] 8. Создать синтетическую фикстуру минимум с двумя нейтральными configured
   families, например `requirement` (`REQ-123`) и `decision` (`RFC-42`); это test
   profile, не утверждение о реализованных parsers. Использовать approved fixture
