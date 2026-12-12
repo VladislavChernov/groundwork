@@ -1,0 +1,208 @@
+{
+  "schema_version": "groundwork-profile-v1",
+  "metadata": {
+    "id": "nimbus-doc-links",
+    "name": "Nimbus documentation links (draft)",
+    "profile_version": "0.1.0-draft",
+    "description": "Draft produced by the optional LLM authoring workflow from openspec/changes/add-docs-links/authoring-simulation/target. Not approved; not usable for scan or clean claims."
+  },
+  "status": "draft",
+  "approval": null,
+  "root": {
+    "configured_path": "target",
+    "discovery": null
+  },
+  "source_scope": {
+    "include_selectors": [
+      "README.md",
+      "docs/**/*.md"
+    ],
+    "exclude_selectors": [
+      {
+        "selector": "docs/archive/**",
+        "reason": "Historical snapshots are outside the live documentation scope."
+      }
+    ]
+  },
+  "families": [
+    {
+      "id": "task",
+      "mode": "enabled",
+      "syntax": {
+        "description": "Literal TASK- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "template-v1",
+          "expression": "TASK-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "target_catalog": {
+        "source": "docs/tasks/catalog.json",
+        "format": "records",
+        "identifier_field": "id"
+      },
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      },
+      "examples": [
+        {
+          "source": "README.md",
+          "line": 6,
+          "raw": "TASK-12",
+          "expected_status": "resolved",
+          "target_id": "12"
+        },
+        {
+          "source": "docs/guide.md",
+          "line": 5,
+          "raw": "TASK-12",
+          "expected_status": "resolved",
+          "target_id": "12"
+        },
+        {
+          "source": "docs/guide.md",
+          "line": 6,
+          "raw": "TASK-15",
+          "expected_status": "resolved",
+          "target_id": "15"
+        },
+        {
+          "source": "docs/guide.md",
+          "line": 7,
+          "raw": "TASK-99",
+          "expected_status": "unresolved"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "README.md",
+          "line_start": 6,
+          "line_end": 7,
+          "claim": "The source uses the TASK-<digits> form for task references.",
+          "state": "observed"
+        },
+        {
+          "source": "docs/guide.md",
+          "line_start": 5,
+          "line_end": 7,
+          "claim": "The source repeats the TASK-<digits> form across resolved and unresolved candidates.",
+          "state": "observed"
+        },
+        {
+          "source": "docs/tasks/catalog.json",
+          "line_start": 1,
+          "line_end": 6,
+          "claim": "The catalog contains records with string identifiers 12 and 15.",
+          "state": "observed"
+        }
+      ]
+    },
+    {
+      "id": "spec",
+      "mode": "enabled",
+      "syntax": {
+        "description": "Literal SPEC- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "template-v1",
+          "expression": "SPEC-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "target_catalog": {
+        "source": "docs/specs/catalog.json",
+        "format": "records",
+        "identifier_field": "id"
+      },
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      },
+      "examples": [
+        {
+          "source": "README.md",
+          "line": 7,
+          "raw": "SPEC-8",
+          "expected_status": "resolved",
+          "target_id": "8"
+        },
+        {
+          "source": "docs/guide.md",
+          "line": 8,
+          "raw": "SPEC-7",
+          "expected_status": "ambiguous"
+        },
+        {
+          "source": "docs/guide.md",
+          "line": 9,
+          "raw": "SPEC-8",
+          "expected_status": "resolved",
+          "target_id": "8"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/guide.md",
+          "line_start": 8,
+          "line_end": 9,
+          "claim": "The source uses the SPEC-<digits> form for specification references.",
+          "state": "observed"
+        },
+        {
+          "source": "docs/specs/catalog.json",
+          "line_start": 1,
+          "line_end": 7,
+          "claim": "The catalog contains identifier 7 twice and identifier 8 once, so SPEC-7 is expected to resolve ambiguously.",
+          "state": "observed"
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "mode": "detection_only",
+      "syntax": {
+        "description": "Literal POLICY- prefix followed by decimal digits.",
+        "pattern": {
+          "notation": "template-v1",
+          "expression": "POLICY-{digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "examples": [
+        {
+          "source": "docs/guide.md",
+          "line": 10,
+          "raw": "POLICY-2026",
+          "expected_status": "unscanned",
+          "reason": "family_unconfigured"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/guide.md",
+          "line_start": 10,
+          "line_end": 10,
+          "claim": "One POLICY-<digits> occurrence was observed.",
+          "state": "observed"
+        },
+        {
+          "source": "docs/guide.md",
+          "line_start": 10,
+          "line_end": 10,
+          "claim": "No catalog or resolution rule for policy references was found in the inspected tree.",
+          "state": "unknown"
+        }
+      ]
+    }
+  ]
+}
