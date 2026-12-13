@@ -1,0 +1,1 @@
+{"schema_version":"1","status":"clean","families":["pep"],"findings":[],"errors":[],"excluded_sources":[],"summary":{"scan_complete":true,"source_files_scanned":2,"source_files_excluded":0,"references_detected":33,"references_resolved":33,"references_unresolved":0,"references_ambiguous":0,"references_unscanned":0,"finding_count":0,"error_count":0}}

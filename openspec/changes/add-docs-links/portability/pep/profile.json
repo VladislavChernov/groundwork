@@ -1,0 +1,74 @@
+{
+  "schema_version": "groundwork-profile-v1",
+  "metadata": {
+    "id": "python-peps",
+    "name": "Python PEP references",
+    "profile_version": "1.0.0",
+    "description": "Portability validation profile for a pinned python/peps checkout. The records catalog is derived from peps/pep-NNNN.rst filenames."
+  },
+  "status": "approved",
+  "approval": {
+    "approver": "Portability validation reviewer",
+    "approved_at": "2026-12-13",
+    "profile_id": "python-peps",
+    "profile_version": "1.0.0",
+    "scope_binding": {
+      "root": {
+        "configured_path": "..",
+        "discovery": null
+      },
+      "include_selectors": [
+        "peps/pep-0501.rst",
+        "peps/pep-0770.rst"
+      ],
+      "exclude_selectors": []
+    },
+    "family_binding": [
+      {
+        "id": "pep",
+        "mode": "enabled",
+        "syntax": "{\"description\":\"Literal PEP followed by a space and decimal digits.\",\"pattern\":{\"captures\":{\"reference_value\":\"digits\"},\"expression\":\"PEP {digits}\",\"notation\":\"template-v1\"}}",
+        "target_catalog": "{\"format\":\"records\",\"identifier_field\":\"id\",\"source\":\"groundwork/catalog.json\"}",
+        "resolution": "{\"cardinality\":\"exactly_one\",\"match\":\"exact\",\"reference_value\":\"syntax.pattern.captures.reference_value\",\"target_value\":\"target_catalog.identifier_field\"}"
+      }
+    ]
+  },
+  "root": {
+    "configured_path": "..",
+    "discovery": null
+  },
+  "source_scope": {
+    "include_selectors": [
+      "peps/pep-0501.rst",
+      "peps/pep-0770.rst"
+    ],
+    "exclude_selectors": []
+  },
+  "families": [
+    {
+      "id": "pep",
+      "mode": "enabled",
+      "syntax": {
+        "description": "Literal PEP followed by a space and decimal digits.",
+        "pattern": {
+          "notation": "template-v1",
+          "expression": "PEP {digits}",
+          "captures": {
+            "reference_value": "digits"
+          }
+        }
+      },
+      "target_catalog": {
+        "source": "groundwork/catalog.json",
+        "format": "records",
+        "identifier_field": "id"
+      },
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      }
+    }
+  ]
+}
