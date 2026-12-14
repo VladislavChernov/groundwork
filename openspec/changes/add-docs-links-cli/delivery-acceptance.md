@@ -39,3 +39,16 @@ Delta-спецификации не сведены в `openspec/specs/docs-links
 2. перенести bundle в `openspec/changes/archive/2026-12-12-<change-slug>/`
    согласно `openspec/project.md`;
 3. закрыть задачу 15 в `add-docs-links/tasks.md`.
+
+## Последующие решения (2026-12-14)
+
+Зафиксированные выше границы приёмки не переписаны; ниже — что изменилось
+после отдельного решения пользователя.
+
+- Внешняя валидация выполнена на `nodejs/node` и `python/peps`; в README
+  добавлено ограниченное публичное утверждение о проверке. Evidence:
+  [`../add-docs-links/portability/report.md`](../add-docs-links/portability/report.md).
+- Опубликован GitHub Release [`v0.1.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.1.0)
+  на коммите `53a6871`; запись о релизе:
+  [`release-v0.1.0.md`](release-v0.1.0.md).
+- Архивирование обоих bundle и сведение delta по-прежнему отложены.
