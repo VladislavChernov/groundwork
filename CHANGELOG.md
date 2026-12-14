@@ -13,3 +13,4 @@
   `openspec/specs/review-gate/spec.md`.
 - Проверка `verify` для архивного коммита прошла успешно:
   [CI run 49263001432](https://github.com/VladislavChernov/groundwork/actions/runs/49263001432).
+- Архивирован принятый docs.links token-boundary bundle; delta сведена в openspec/specs/docs-links/spec.md.
