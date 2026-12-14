@@ -161,10 +161,10 @@ func TestRunRejectsInvalidBoundaryBeforeScan(t *testing.T) {
 
 func TestRunDetectionSettingEditsStaleApproval(t *testing.T) {
 	tests := []struct {
-		name       string
-		fixture    string
-		familyID   string
-		changes    map[string]any
+		name     string
+		fixture  string
+		familyID string
+		changes  map[string]any
 	}{
 		{
 			name:     "adding boundary",
