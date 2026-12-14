@@ -32,7 +32,7 @@ change bundle: архивирование остаётся отложенным 
 Релиз включает machine-checkable слой v0.1. Harness-слой, семантическая
 проверка прозы, внешние URL и произвольные reference-синтаксисы не входят.
 Публичное утверждение о переносимости ограничено проверенными профилями и
-описано в [`../../add-docs-links/portability/report.md`](../../add-docs-links/portability/report.md).
+описано в [`../2026-12-14-add-docs-links/portability/report.md`](../2026-12-14-add-docs-links/portability/report.md).
 
 ## Что осталось
 

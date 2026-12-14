@@ -116,7 +116,7 @@ selector обязан совпасть хотя бы с одним допуст�
 
 `selector` использует общую root-relative семантику `docs.links`; `reason`
 объясняет намеренное исключение. Отсутствие совпадений, пустая область и ошибки
-selectors описаны в `openspec/changes/add-docs-links/specs/docs-links/spec.md`.
+selectors описаны в `openspec/specs/docs-links/spec.md`.
 
 ## Reference families
 
