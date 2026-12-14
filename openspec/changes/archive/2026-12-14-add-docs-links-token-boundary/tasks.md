@@ -22,5 +22,7 @@
   кросс-сборки. В этой среде Go-команды запрещены; результаты получены в
   GitHub Actions run `49263793955` для commit
   `12b9924e6854e6acf4a43f40c24be56f93bd7347`: все jobs завершились успешно.
-- [ ] 10. Провести финальное human acceptance и только после неё архивировать
-  bundle/сводить delta в канонический spec.
+- [x] 10. Провести финальное human acceptance и только после неё архивировать
+  bundle/сводить delta в канонический spec. Acceptance подтверждена пользователем
+  2026-12-14; delta сведена в `openspec/specs/docs-links/spec.md`, bundle перенесён
+  в `openspec/changes/archive/2026-12-14-add-docs-links-token-boundary/`.
