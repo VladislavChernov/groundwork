@@ -1,63 +1,64 @@
 # Review gate
 
-Review gate is an optional, explicitly requested advisory review of one OpenSpec
-change bundle. Start it with:
+Review gate — необязательное консультативное ревью одного OpenSpec change
+bundle по явному запросу. Запуск:
 
 ```text
 /review-change <slug-or-path>
 ```
 
-Use a change slug such as `add-docs-links`, or a path to exactly one bundle
-inside the workspace. An empty, missing, or out-of-workspace target is reported
-and not guessed. Review is never started automatically for other prompts or
-tasks.
+Укажите slug изменения, например `add-docs-links`, или путь ровно к одному
+bundle внутри workspace. Для пустого, отсутствующего или расположенного вне
+workspace пути будет сообщено об ошибке; цель не угадывается. Ревью не
+запускается автоматически для других запросов и задач.
 
-## Reviewer and permissions
+## Reviewer и permissions
 
-The OpenCode V2 `gate-reviewer` subagent follows the `review-gate` skill and its
-fixed checklist. Its permissions deny actions by default, then allow reading,
-`glob`, `grep`, loading only `review-gate`, and editing only `review/**`.
-All other edits, shell, web fetch/search, subagent launch, interactive question,
-and external-directory access are denied. The reviewer does not run project
-checks or inspect implementation code.
+Subagent OpenCode V2 `gate-reviewer` следует skill `review-gate` и фиксированному
+чеклисту. По умолчанию действия запрещены; разрешены чтение, `glob`, `grep`,
+загрузка только `review-gate` и редактирование только `review/**`. Любое другое
+редактирование, shell, web fetch/search, запуск subagent, интерактивные вопросы и
+доступ к внешним каталогам запрещены. Reviewer не запускает проверки проекта и
+не анализирует код реализации.
 
-The short root `AGENTS.md` reminder only points users to the explicit command;
-it does not automatically invoke a review.
+Краткое напоминание в корневом `AGENTS.md` указывает на явную команду и не
+запускает ревью автоматически.
 
-## Reports and local registry
+## Отчёты и локальный реестр
 
-Reports and their number registry are local process files in `review/`, which is
-ignored by Git. The registry format is copied from
+Отчёты и реестр нумерации — локальные процессные файлы в `review/`; Git
+игнорирует этот каталог. Формат реестра берётся из
 `.opencode/skills/review-gate/references/review-registry-template.md`.
-Report names use:
+Имя отчёта имеет вид:
 
 ```text
 review/YYYY-MM-DD_gate-reviewer_review-NN_<scope>.md
 ```
 
-Each report records its run number, date, reviewer/model, change, HEAD and
-working-tree state (or explicitly says when those values were not supplied),
-inputs read/not read, verdict, findings, questions, verification boundaries,
-staleness inputs, and a boundary statement. Findings have stable IDs, checklist
-rule IDs, severity, category (`planned`, `silent-debt`, or `doc-lie`), precise
-file/line or supplied command evidence, and a recommendation.
+В каждом отчёте указаны номер и дата прогона, reviewer/model, change, HEAD и
+состояние рабочего дерева (либо явно отмечено, что эти сведения не были
+переданы), прочитанные и непрочитанные входы, verdict, findings, вопросы,
+границы проверки, входы для проверки актуальности и секция о границах ревью.
+Каждая находка содержит устойчивый ID, ID правила из чеклиста, severity,
+категорию (`planned`, `silent-debt` или `doc-lie`), точное свидетельство
+`file:line` или переданные результаты команды и рекомендацию.
 
-Unfinished `[ ]` tasks are not defects by themselves. Declared future work is
-distinguished from undisclosed debt and factual claims contradicted by evidence.
-The reviewer does not run commands, so it cannot claim a test or Git status was
-checked unless that evidence was provided as an input. Tracked-tree immutability
-is enforced by its edit permission boundary; a separate Git status check is
-needed to independently verify working-tree state.
+Незавершённые задачи `[ ]` сами по себе не являются дефектами. Запланированная
+работа отделяется от нераскрытого долга и фактических утверждений, опровергнутых
+свидетельствами. Reviewer не выполняет команды, поэтому не может утверждать,
+что тест или Git status проверен, если результаты не переданы ему на вход.
+Граница permissions запрещает reviewer менять tracked-файлы; для независимого
+подтверждения состояния рабочего дерева нужна отдельная проверка Git status.
 
-Verdicts are `findings`, `no-blockers`, or `incomplete`. None is approval,
-acceptance, or a decision. A report becomes stale if any listed input changes,
-is added, or is removed; rerun the complete review rather than relying on a
-partial update.
+Допустимые verdict: `findings`, `no-blockers` или `incomplete`. Ни один из них не
+является одобрением, приёмкой или решением. Отчёт устаревает, если любой
+перечисленный вход изменён, добавлен или удалён; в этом случае нужно повторить
+ревью целиком, а не полагаться на частичное обновление.
 
-## Fixture and verification status
+## Fixture и статус проверки
 
-The deliberately broken fixture and expected finding map live under
-`docs/harness/fixtures/review-gate/`, not among active OpenSpec changes. They
-define an experiment, not evidence that the reviewer has passed it. Real
-slash-command runs on the fixture and existing bundles, including permission
-denial probes, must be recorded before claiming the gate meets its thresholds.
+Намеренно сломанная fixture и ожидаемая карта находок находятся в
+`docs/harness/fixtures/review-gate/`, вне активных OpenSpec changes. Они задают
+эксперимент, но не доказывают, что reviewer его прошёл. До заявления о достижении
+порогов gate необходимо записать реальные прогоны slash-команды на fixture и
+существующих bundle, включая проверки отказа в permissions.
