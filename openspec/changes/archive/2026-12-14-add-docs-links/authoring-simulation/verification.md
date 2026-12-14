@@ -5,9 +5,13 @@
 **Статус:** проверено; authoring workflow выдаёт только draft и evidence, core
 его не вызывает.
 
+> **Архив (2026-12-14).** Команды и пути ниже записаны для момента выполнения
+> проверки. После архивации bundle актуальный префикс —
+> `openspec/changes/archive/2026-12-14-add-docs-links/`.
+
 ## Что проверялось
 
-Симуляция optional authoring workflow из [`docs/llm-profile-authoring.md`](../../../../docs/llm-profile-authoring.md)
+Симуляция optional authoring workflow из [`docs/llm-profile-authoring.md`](../../../../../docs/llm-profile-authoring.md)
 на отдельном синтетическом дереве [`target/`](target/). Дерево нейтрально: это
 не реальный проект и не заявление о переносимости.
 

@@ -90,7 +90,7 @@ scan-affecting определениям семейств. Правка этих 
 `fdd929a` (ссылки `PEP {digits}`). Для обоих проверены чистый scan и
 искусственно внесённые unresolved/ambiguous дефекты. Метод, результаты и
 известные ограничения — в
-[отчёте о проверке](openspec/changes/add-docs-links/portability/report.md).
+[отчёте о проверке](openspec/changes/archive/2026-12-14-add-docs-links/portability/report.md).
 
 Это evidence для проверенных профилей, а не заявление о поддержке
 произвольных синтаксисов ссылок.
