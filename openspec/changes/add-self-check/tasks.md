@@ -5,11 +5,14 @@
 
 ## Документационное ревью
 
-- [ ] 1. Провести review proposal, design, delta spec и tasks; принять решение
+- [x] 1. Провести review proposal, design, delta spec и tasks; принять решение
   по output self-check, форме assertions и минимальному manifest scope.
-- [ ] 2. Зафиксировать отдельное contract acceptance пользователя до реализации.
-- [ ] 3. Подтвердить границу: self-check потребляет checks core, но core не
-  зависит от self-check; обычный `docs.links` scan не меняется.
+  Решения зафиксированы в `proposal.md` и `design.md`.
+- [x] 2. Зафиксировать отдельное contract acceptance пользователя до реализации.
+  Acceptance подтверждена пользователем 2026-12-14.
+- [x] 3. Подтвердить границу: self-check потребляет checks core, но core не
+  зависит от self-check; обычный `docs.links` scan не меняется. Граница
+  зафиксирована в `design.md` и delta spec.
 
 ## Реализация
 
