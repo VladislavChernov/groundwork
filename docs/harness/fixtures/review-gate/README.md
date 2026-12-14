@@ -1,6 +1,6 @@
-# Review gate fixture
+# Fixture для review gate
 
-This directory is intentionally broken input for testing the review checklist.
-It is not an active OpenSpec change and is not an example of a conforming
-bundle. `expected.md` maps planted defects to expected checklist rule IDs. No
-reviewer run has been recorded by this fixture alone.
+Этот каталог содержит намеренно сломанный вход для проверки review checklist.
+Он не является активным OpenSpec change и не служит примером соответствующего
+bundle. Файл `expected.md` сопоставляет посаженные дефекты с ожидаемыми rule ID.
+Наличие fixture само по себе не означает, что reviewer был запущен.
