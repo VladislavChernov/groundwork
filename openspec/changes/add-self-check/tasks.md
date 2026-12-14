@@ -27,6 +27,8 @@
   self-check не должен менять files.
 - [x] 9. Добавить unit/manifest tests и documentation for profile/fixture authors.
 - [x] 10. Добавить self-check job в GitHub Actions и записать успешный run.
+  Evidence: GitHub Actions run `49270199651` завершился успешно для всех jobs,
+  включая self-check.
 
 ## Приёмка и архивирование
 
