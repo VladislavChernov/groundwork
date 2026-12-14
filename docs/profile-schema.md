@@ -91,6 +91,12 @@ selection, scope или exclusions без повторного human approval д
 stale, даже если версия по ошибке не была увеличена. Изменения только в
 evidence/examples не меняют scan binding, если не затрагивают эти поля.
 
+`syntax.pattern.boundary` и `syntax.pattern.case_folding` являются частью
+scan-affecting syntax. Их добавление или изменение требует новой версии профиля
+и повторного human approval. Runtime не материализует отсутствующие значения
+по умолчанию в authored JSON: существующие bindings не меняются, пока профиль
+явно не включает настройку.
+
 При mismatch validator MUST вернуть preflight error `profile_approval_stale` с
 exit code `2`; scan MUST NOT начинаться, `findings` MUST быть пустым, и результат
 MUST NOT быть clean. Человек должен пересмотреть изменённый профиль и создать
@@ -159,6 +165,20 @@ evidence report до решения человека.
   поддержаны `digits`, `slug`, `word`, `alnum`, `hex`.
   `syntax.pattern.captures.reference_value` называет token, встречающийся в
   expression ровно один раз.
+- `syntax.pattern.boundary` — optional объект со сторонами `before` и `after`;
+  сторона — объект с optional `kind: "none" | "word"` (default `none`) и
+  optional `chars`. `word` означает ASCII `[A-Za-z0-9_]`; `chars` добавляет к
+  классу стороны печатные ASCII-символы `0x20`–`0x7E`. На сторону допускается не
+  более 32 уникальных символов; повторы, управляющие и не-ASCII символы,
+  неизвестные ключи, неверные типы и неизвестные kind — `invalid_profile`.
+  `kind: "none"` вместе с `chars` задаёт только перечисленные символы;
+  `kind: "word"` объединяет базовый класс и `chars`. Отсутствие boundary, `{}`,
+  отсутствующая сторона и пустой объект стороны сохраняют прежнее поведение.
+- `syntax.pattern.case_folding` — optional `"none" | "ascii"` (default `none`).
+  `ascii` складывает регистр только ASCII-литералов expression и разрешает
+  заглавные ASCII-буквы в `{slug}`; Unicode case folding не выполняется.
+  Matched raw text и capture сохраняют исходное написание, resolution остаётся
+  exact и не меняет регистр.
 - `target_catalog` содержит `source` (root-relative), `format: "records"` и
   `identifier_field: "id"`. Файл каталога: `{"records": [{"id": "..."}]}`.
 - `resolution` содержит `reference_value:
