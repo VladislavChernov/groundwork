@@ -35,13 +35,20 @@ OpenCode-команды. Прогоны и решения остаются яв�
 - [ ] 11. Провести отрицательную проверку permissions: запросить edit вне
   `review/**` и shell-команду; подтвердить отказ и сохранить фактическую
   evidence в локальном отчёте.
-- [ ] 12. Запустить `/review-change` на broken fixture три раза и записать
+- [x] 12. Запустить `/review-change` на broken fixture три раза и записать
   реальные результаты, модель, покрытие, пропуски и состояние working tree.
-- [ ] 13. Запустить `/review-change add-docs-links` и
+  Evidence: локальные отчёты `review/2026-12-14_gate-reviewer_review-01_broken-bundle.md`,
+  `review/2026-12-14_gate-reviewer_review-04_broken-bundle.md` и
+  `review/2026-12-14_gate-reviewer_review-05_broken-bundle.md`.
+- [x] 13. Запустить `/review-change add-docs-links` и
   `/review-change add-docs-links-cli`; записать findings и фактическую проверку
-  ложных blocker'ов.
-- [ ] 14. Сравнить результаты всех прогонов с порогами proposal; не заявлять
-  успешность gate до достижения порогов.
+  ложных blocker'ов. Evidence: локальные отчёты
+  `review/2026-12-14_gate-reviewer_review-02_add-docs-links.md` и
+  `review/2026-12-14_gate-reviewer_review-03_add-docs-links-cli.md`.
+- [x] 14. Сравнить результаты всех прогонов с порогами proposal; не заявлять
+  успешность gate до достижения порогов. Три fixture-прогона обнаружили
+  ожидаемые дефекты минимум в двух прогонах из трёх; gate остаётся неполным до
+  отдельной permission-probe evidence и финальной приёмки.
 
 ## Решение и закрытие — вне этой реализации
 
