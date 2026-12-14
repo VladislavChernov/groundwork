@@ -14,12 +14,15 @@ catalogs and resolution rules use the frozen v1 formats described in
 |---|---|
 | `clean/` | Approved profile and a clean control. Only resolvable references inside the declared scope. |
 | `findings/` | Approved profile whose complete scan produces unresolved, ambiguous, disabled and detection-only findings. |
+| `token-boundary/` | Approved opt-in boundary/case-folding profile covering enabled, disabled and detection-only families. |
 | `cases/` | Preflight cases: draft, invalid profiles, missing approval, stale bindings and re-approval after edit. |
 | `manifest.json` | Index of every case and the expected result file used by fixture tests. |
 
-Both scan roots contain a root-relative profile, source documents, catalogs and
-an excluded `docs/archive/**` document. Each expected result is a complete
-`contract.Result` document with all fields present.
+The `clean/` and `findings/` roots contain a root-relative profile, source
+documents, catalogs and an excluded `docs/archive/**` document. The
+`token-boundary/` root demonstrates custom detection settings without changing
+the result contract. Each expected result is a complete `contract.Result`
+document with all fields present.
 
 ## Profile-defined families
 
@@ -29,6 +32,9 @@ an excluded `docs/archive/**` document. Each expected result is a complete
 | `decision` | `enabled` | `RFC-{digits}` | Resolved, unresolved and duplicate-target ambiguity, catalog `docs/decisions/catalog.json`. |
 | `appendix` | `disabled` | `APP-{digits}` | Detection stays active; result is unscanned with `family_disabled`. |
 | `glossary` | `detection_only` | `TERM-{slug}` | Syntax is declared without a resolver; result is unscanned with `family_unconfigured`. |
+| `digit-ref`, `slug-ref` | `enabled` | `REF-{digits}`, `SLUG-{slug}` | Boundary and ASCII detection folding; exact catalog comparison is preserved. |
+| `off-ref` | `disabled` | `OFF-{digits}` | Boundary-filtered detection; partial candidate is omitted. |
+| `note-ref` | `detection_only` | `NOTE-{slug}!` | ASCII-folded and boundary-filtered detection; partial candidate is omitted. |
 
 The two enabled families use different identifiers, patterns and catalogs. This
 satisfies the "at least two profile-defined families" fixture requirement
@@ -40,6 +46,7 @@ without relying on any project-specific syntax, paths or identifiers.
 |---|---|---|---|
 | `clean` | 0 | `clean` | Scanned scope fully processed; excluded archive ignored. |
 | `findings` | 1 | `findings` | 3 resolved, 2 unresolved, 1 ambiguous, 2 unscanned, 5 findings. |
+| `token_boundary_case_folding` | 1 | `findings` | 5 references detected; raw/capture case is preserved, and lowercase `mixed` stays unresolved against catalog `MiXeD`. |
 | `draft` | 2 | `error` | `profile_not_approved`, no findings, `scan_complete: false`. |
 | `invalid_duplicate_family` | 2 | `error` | `invalid_profile`. |
 | `invalid_enabled_without_resolution` | 2 | `error` | `invalid_profile`. |

@@ -1,0 +1,123 @@
+{
+  "schema_version": "groundwork-profile-v1",
+  "metadata": {
+    "id": "token-boundary-fixture",
+    "name": "Token boundary and ASCII case-folding fixture",
+    "profile_version": "1.0.0",
+    "description": "Synthetic fixture for opt-in detection settings."
+  },
+  "status": "approved",
+  "approval": {
+    "approver": "Fixture Human Reviewer",
+    "approved_at": "2026-12-14",
+    "profile_id": "token-boundary-fixture",
+    "profile_version": "1.0.0",
+    "scope_binding": {
+      "root": {"configured_path": ".", "discovery": null},
+      "include_selectors": ["README.md", "docs/**/*.md"],
+      "exclude_selectors": []
+    },
+    "family_binding": [
+      {
+        "id": "digit-ref",
+        "mode": "enabled",
+        "syntax": "{\"pattern\":{\"boundary\":{\"after\":{\"kind\":\"word\"}},\"captures\":{\"reference_value\":\"digits\"},\"case_folding\":\"ascii\",\"expression\":\"REF-{digits}\",\"notation\":\"template-v1\"}}",
+        "target_catalog": "{\"format\":\"records\",\"identifier_field\":\"id\",\"source\":\"docs/catalog.json\"}",
+        "resolution": "{\"cardinality\":\"exactly_one\",\"match\":\"exact\",\"reference_value\":\"syntax.pattern.captures.reference_value\",\"target_value\":\"target_catalog.identifier_field\"}"
+      },
+      {
+        "id": "note-ref",
+        "mode": "detection_only",
+        "syntax": "{\"pattern\":{\"boundary\":{\"after\":{\"kind\":\"word\"}},\"captures\":{\"reference_value\":\"slug\"},\"case_folding\":\"ascii\",\"expression\":\"NOTE-{slug}!\",\"notation\":\"template-v1\"}}",
+        "target_catalog": "",
+        "resolution": ""
+      },
+      {
+        "id": "off-ref",
+        "mode": "disabled",
+        "syntax": "{\"pattern\":{\"boundary\":{\"after\":{\"kind\":\"word\"}},\"captures\":{\"reference_value\":\"digits\"},\"expression\":\"OFF-{digits}\",\"notation\":\"template-v1\"}}",
+        "target_catalog": "",
+        "resolution": ""
+      },
+      {
+        "id": "slug-ref",
+        "mode": "enabled",
+        "syntax": "{\"pattern\":{\"boundary\":{\"after\":{\"kind\":\"word\"}},\"captures\":{\"reference_value\":\"slug\"},\"case_folding\":\"ascii\",\"expression\":\"SLUG-{slug}\",\"notation\":\"template-v1\"}}",
+        "target_catalog": "{\"format\":\"records\",\"identifier_field\":\"id\",\"source\":\"docs/slug-catalog.json\"}",
+        "resolution": "{\"cardinality\":\"exactly_one\",\"match\":\"exact\",\"reference_value\":\"syntax.pattern.captures.reference_value\",\"target_value\":\"target_catalog.identifier_field\"}"
+      }
+    ]
+  },
+  "root": {"configured_path": ".", "discovery": null},
+  "source_scope": {
+    "include_selectors": ["README.md", "docs/**/*.md"],
+    "exclude_selectors": []
+  },
+  "families": [
+    {
+      "id": "digit-ref",
+      "mode": "enabled",
+      "syntax": {
+        "pattern": {
+          "notation": "template-v1",
+          "expression": "REF-{digits}",
+          "captures": {"reference_value": "digits"},
+          "boundary": {"after": {"kind": "word"}},
+          "case_folding": "ascii"
+        }
+      },
+      "target_catalog": {"source": "docs/catalog.json", "format": "records", "identifier_field": "id"},
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      }
+    },
+    {
+      "id": "slug-ref",
+      "mode": "enabled",
+      "syntax": {
+        "pattern": {
+          "notation": "template-v1",
+          "expression": "SLUG-{slug}",
+          "captures": {"reference_value": "slug"},
+          "boundary": {"after": {"kind": "word"}},
+          "case_folding": "ascii"
+        }
+      },
+      "target_catalog": {"source": "docs/slug-catalog.json", "format": "records", "identifier_field": "id"},
+      "resolution": {
+        "reference_value": "syntax.pattern.captures.reference_value",
+        "target_value": "target_catalog.identifier_field",
+        "match": "exact",
+        "cardinality": "exactly_one"
+      }
+    },
+    {
+      "id": "off-ref",
+      "mode": "disabled",
+      "syntax": {
+        "pattern": {
+          "notation": "template-v1",
+          "expression": "OFF-{digits}",
+          "captures": {"reference_value": "digits"},
+          "boundary": {"after": {"kind": "word"}}
+        }
+      }
+    },
+    {
+      "id": "note-ref",
+      "mode": "detection_only",
+      "syntax": {
+        "pattern": {
+          "notation": "template-v1",
+          "expression": "NOTE-{slug}!",
+          "captures": {"reference_value": "slug"},
+          "boundary": {"after": {"kind": "word"}},
+          "case_folding": "ascii"
+        }
+      }
+    }
+  ]
+}

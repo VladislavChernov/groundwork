@@ -1,0 +1,48 @@
+{
+  "schema_version": "1",
+  "status": "findings",
+  "families": ["digit-ref", "slug-ref"],
+  "findings": [
+    {
+      "kind": "unscanned_reference",
+      "source": {"path": "docs/references.md", "line": 1},
+      "reference": {"family": "note-ref", "raw": "NOTE-cd!"},
+      "target": null,
+      "status": "unscanned",
+      "reason": "family_unconfigured",
+      "message": "reference \"NOTE-cd!\" in family \"note-ref\" was not checked because the family has no configured resolver"
+    },
+    {
+      "kind": "unscanned_reference",
+      "source": {"path": "docs/references.md", "line": 1},
+      "reference": {"family": "off-ref", "raw": "OFF-8"},
+      "target": null,
+      "status": "unscanned",
+      "reason": "family_disabled",
+      "message": "reference \"OFF-8\" in family \"off-ref\" was not checked because the family is disabled"
+    },
+    {
+      "kind": "unresolved_reference",
+      "source": {"path": "docs/references.md", "line": 1},
+      "reference": {"family": "slug-ref", "raw": "slug-mixed"},
+      "target": null,
+      "status": "unresolved",
+      "reason": null,
+      "message": "reference \"slug-mixed\" in family \"slug-ref\" has no matching target"
+    }
+  ],
+  "errors": [],
+  "excluded_sources": [],
+  "summary": {
+    "scan_complete": true,
+    "source_files_scanned": 2,
+    "source_files_excluded": 0,
+    "references_detected": 5,
+    "references_resolved": 2,
+    "references_unresolved": 1,
+    "references_ambiguous": 0,
+    "references_unscanned": 2,
+    "finding_count": 3,
+    "error_count": 0
+  }
+}

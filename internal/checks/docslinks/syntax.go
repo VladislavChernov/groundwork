@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/VladislavChernov/groundwork/internal/contract"
@@ -22,8 +23,12 @@ var templateV1TokenPatterns = map[string]string{
 
 // compiledSyntax is a compiled template-v1 reference expression.
 type compiledSyntax struct {
-	pattern  *regexp.Regexp
-	valueSub int
+	pattern     *regexp.Regexp
+	valueSub    int
+	beforeWord  bool
+	afterWord   bool
+	beforeChars string
+	afterChars  string
 }
 
 // templateSyntaxPayload is the JSON shape of a template-v1 syntax declaration.
@@ -36,9 +41,23 @@ type templateSyntaxPayload struct {
 // templateSyntaxPattern is the pattern block of a template-v1 syntax
 // declaration.
 type templateSyntaxPattern struct {
-	Notation   string                 `json:"notation"`
-	Expression string                 `json:"expression"`
-	Captures   templateSyntaxCaptures `json:"captures"`
+	Notation    string                 `json:"notation"`
+	Expression  string                 `json:"expression"`
+	Captures    templateSyntaxCaptures `json:"captures"`
+	Boundary    json.RawMessage        `json:"boundary,omitempty"`
+	CaseFolding json.RawMessage        `json:"case_folding,omitempty"`
+}
+
+const maxBoundaryChars = 32
+
+type compiledBoundarySide struct {
+	word  bool
+	chars string
+}
+
+type compiledBoundary struct {
+	before compiledBoundarySide
+	after  compiledBoundarySide
 }
 
 // templateSyntaxCaptures names the token whose occurrence is the reference value.
@@ -71,6 +90,14 @@ func compileSyntax(raw json.RawMessage) (*compiledSyntax, error) {
 	if expression == "" {
 		return nil, newTemplateSyntaxError("syntax.pattern.expression is required")
 	}
+	caseFolding, err := parseCaseFolding(payload.Pattern.CaseFolding)
+	if err != nil {
+		return nil, err
+	}
+	boundary, err := parseTemplateSyntaxBoundary(payload.Pattern.Boundary)
+	if err != nil {
+		return nil, err
+	}
 
 	parts, counts, err := parseTemplateV1Expression(expression)
 	if err != nil {
@@ -98,10 +125,13 @@ func compileSyntax(raw json.RawMessage) (*compiledSyntax, error) {
 	var builder strings.Builder
 	for _, part := range parts {
 		if part.token == "" {
-			builder.WriteString(regexp.QuoteMeta(part.literal))
+			builder.WriteString(templateLiteralPattern(part.literal, caseFolding == "ascii"))
 			continue
 		}
 		tokenPattern := templateV1TokenPatterns[part.token]
+		if caseFolding == "ascii" && part.token == "slug" {
+			tokenPattern = `[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*`
+		}
 		if part.token == referenceValue {
 			builder.WriteString("(")
 			builder.WriteString(tokenPattern)
@@ -118,7 +148,163 @@ func compileSyntax(raw json.RawMessage) (*compiledSyntax, error) {
 		return nil, newTemplateSyntaxError("compile syntax expression %q: %v", expression, err)
 	}
 
-	return &compiledSyntax{pattern: pattern, valueSub: 1}, nil
+	return &compiledSyntax{
+		pattern:     pattern,
+		valueSub:    1,
+		beforeWord:  boundary.before.word,
+		afterWord:   boundary.after.word,
+		beforeChars: boundary.before.chars,
+		afterChars:  boundary.after.chars,
+	}, nil
+}
+
+func parseCaseFolding(raw json.RawMessage) (string, error) {
+	if len(raw) == 0 {
+		return "none", nil
+	}
+	if strings.TrimSpace(string(raw)) == "null" {
+		return "", newTemplateSyntaxError("syntax.pattern.case_folding must be \"none\" or \"ascii\"")
+	}
+	var value string
+	if err := json.Unmarshal(raw, &value); err != nil {
+		return "", newTemplateSyntaxError("decode syntax.pattern.case_folding: %v", err)
+	}
+	if value != "none" && value != "ascii" {
+		return "", newTemplateSyntaxError("syntax.pattern.case_folding %q must be \"none\" or \"ascii\"", value)
+	}
+	return value, nil
+}
+
+func parseTemplateSyntaxBoundary(raw json.RawMessage) (compiledBoundary, error) {
+	var result compiledBoundary
+	if len(raw) == 0 {
+		return result, nil
+	}
+	if strings.TrimSpace(string(raw)) == "null" {
+		return result, newTemplateSyntaxError("syntax.pattern.boundary must be an object")
+	}
+	var sides map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &sides); err != nil || sides == nil {
+		if err == nil {
+			err = fmt.Errorf("must be an object")
+		}
+		return result, newTemplateSyntaxError("decode syntax.pattern.boundary: %v", err)
+	}
+	for _, name := range sortedRawKeys(sides) {
+		if name != "before" && name != "after" {
+			return result, newTemplateSyntaxError("unknown syntax.pattern.boundary member %q", name)
+		}
+	}
+	for _, name := range []string{"before", "after"} {
+		rawSide, ok := sides[name]
+		if !ok {
+			continue
+		}
+		side, err := parseTemplateSyntaxBoundarySide(name, rawSide)
+		if err != nil {
+			return result, err
+		}
+		if name == "before" {
+			result.before = side
+		} else {
+			result.after = side
+		}
+	}
+	return result, nil
+}
+
+func parseTemplateSyntaxBoundarySide(name string, raw json.RawMessage) (compiledBoundarySide, error) {
+	var result compiledBoundarySide
+	if strings.TrimSpace(string(raw)) == "null" {
+		return result, newTemplateSyntaxError("syntax.pattern.boundary.%s must be an object", name)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil || fields == nil {
+		if err == nil {
+			err = fmt.Errorf("must be an object")
+		}
+		return result, newTemplateSyntaxError("decode syntax.pattern.boundary.%s: %v", name, err)
+	}
+	for _, field := range sortedRawKeys(fields) {
+		if field != "kind" && field != "chars" {
+			return result, newTemplateSyntaxError("unknown syntax.pattern.boundary.%s member %q", name, field)
+		}
+	}
+
+	kind := "none"
+	if rawKind, ok := fields["kind"]; ok {
+		if strings.TrimSpace(string(rawKind)) == "null" {
+			return result, newTemplateSyntaxError("syntax.pattern.boundary.%s.kind must be \"none\" or \"word\"", name)
+		}
+		if err := json.Unmarshal(rawKind, &kind); err != nil {
+			return result, newTemplateSyntaxError("decode syntax.pattern.boundary.%s.kind: %v", name, err)
+		}
+	}
+	switch kind {
+	case "none":
+	case "word":
+		result.word = true
+	default:
+		return result, newTemplateSyntaxError("syntax.pattern.boundary.%s.kind %q must be \"none\" or \"word\"", name, kind)
+	}
+
+	if rawChars, ok := fields["chars"]; ok {
+		if strings.TrimSpace(string(rawChars)) == "null" {
+			return result, newTemplateSyntaxError("syntax.pattern.boundary.%s.chars must be a string", name)
+		}
+		if err := json.Unmarshal(rawChars, &result.chars); err != nil {
+			return result, newTemplateSyntaxError("decode syntax.pattern.boundary.%s.chars: %v", name, err)
+		}
+	}
+	if len(result.chars) > maxBoundaryChars {
+		return result, newTemplateSyntaxError("syntax.pattern.boundary.%s.chars exceeds the %d-character limit", name, maxBoundaryChars)
+	}
+	seen := make(map[byte]struct{}, len(result.chars))
+	for i := 0; i < len(result.chars); i++ {
+		char := result.chars[i]
+		if char < 0x20 || char > 0x7e {
+			return result, newTemplateSyntaxError("syntax.pattern.boundary.%s.chars must contain printable ASCII only", name)
+		}
+		if _, ok := seen[char]; ok {
+			return result, newTemplateSyntaxError("syntax.pattern.boundary.%s.chars must not contain duplicates", name)
+		}
+		seen[char] = struct{}{}
+	}
+	return result, nil
+}
+
+func sortedRawKeys(values map[string]json.RawMessage) []string {
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func templateLiteralPattern(literal string, foldASCII bool) string {
+	if !foldASCII {
+		return regexp.QuoteMeta(literal)
+	}
+	var builder strings.Builder
+	for _, char := range literal {
+		if char >= 'A' && char <= 'Z' {
+			builder.WriteByte('[')
+			builder.WriteByte(byte(char + ('a' - 'A')))
+			builder.WriteByte(byte(char))
+			builder.WriteByte(']')
+			continue
+		}
+		if char >= 'a' && char <= 'z' {
+			builder.WriteByte('[')
+			builder.WriteByte(byte(char))
+			builder.WriteByte(byte(char - ('a' - 'A')))
+			builder.WriteByte(']')
+			continue
+		}
+		builder.WriteString(regexp.QuoteMeta(string(char)))
+	}
+	return builder.String()
 }
 
 // parseTemplateV1Expression splits expression into literal and placeholder parts
@@ -174,9 +360,17 @@ func (s *compiledSyntax) detect(source links.Source) []links.Candidate {
 	var candidates []links.Candidate
 	for index, line := range lines {
 		line = strings.TrimSuffix(line, "\r")
-		for _, match := range s.pattern.FindAllString(line, -1) {
+		for _, match := range s.pattern.FindAllStringIndex(line, -1) {
+			if match[0] > 0 && (s.beforeWord && isWordByte(line[match[0]-1]) ||
+				strings.IndexByte(s.beforeChars, line[match[0]-1]) >= 0) {
+				continue
+			}
+			if match[1] < len(line) && (s.afterWord && isWordByte(line[match[1]]) ||
+				strings.IndexByte(s.afterChars, line[match[1]]) >= 0) {
+				continue
+			}
 			candidates = append(candidates, links.Candidate{
-				Raw: match,
+				Raw: line[match[0]:match[1]],
 				Source: contract.SourceLocation{
 					Line: index + 1,
 				},
@@ -184,6 +378,11 @@ func (s *compiledSyntax) detect(source links.Source) []links.Candidate {
 		}
 	}
 	return candidates
+}
+
+func isWordByte(value byte) bool {
+	return (value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z') ||
+		(value >= '0' && value <= '9') || value == '_'
 }
 
 // value extracts the designated reference value from a full match.

@@ -1,0 +1,11 @@
+{
+  "schema_version": "docslinks-reference-expectations-v1",
+  "references": [
+    {"path": "docs/references.md", "line": 1, "family": "digit-ref", "raw": "ref-30", "status": "resolved", "target_id": "30"},
+    {"path": "docs/references.md", "line": 1, "family": "slug-ref", "raw": "SLUG-MiXeD", "status": "resolved", "target_id": "MiXeD"},
+    {"path": "docs/references.md", "line": 1, "family": "slug-ref", "raw": "slug-mixed", "status": "unresolved"},
+    {"path": "docs/references.md", "line": 1, "family": "off-ref", "raw": "OFF-8", "status": "unscanned", "reason": "family_disabled"},
+    {"path": "docs/references.md", "line": 1, "family": "note-ref", "raw": "NOTE-cd!", "status": "unscanned", "reason": "family_unconfigured"}
+  ],
+  "excluded": []
+}

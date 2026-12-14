@@ -1,11 +1,13 @@
 package docslinks
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/VladislavChernov/groundwork/internal/contract"
+	"github.com/VladislavChernov/groundwork/internal/profile"
 )
 
 func fixturePath(parts ...string) string {
@@ -134,6 +136,147 @@ func TestRunInvalidRegistry(t *testing.T) {
 	}
 	if !hasKind(result, contract.ErrorKindInvalidRegistry) {
 		t.Errorf("errors=%+v, want invalid_registry", result.Errors)
+	}
+}
+
+func TestRunRejectsInvalidBoundaryBeforeScan(t *testing.T) {
+	root := t.TempDir()
+	copyTree(t, fixturePath("clean"), root)
+	profilePath := filepath.Join(root, "profile.json")
+	doc := readProfileDocument(t, profilePath)
+	setRequirementPattern(doc, map[string]any{"boundary": map[string]any{"after": map[string]any{"kind": "edge"}}})
+	writeProfileDocument(t, profilePath, doc, true)
+
+	result, err := Run(Options{ProfilePath: profilePath})
+	if err != nil {
+		t.Fatalf("Run returned Go error: %v", err)
+	}
+	if result.ExitCode() != contract.ExitError || !hasKind(result, contract.ErrorKindInvalidProfile) {
+		t.Fatalf("Run result=%+v, want invalid_profile / exit 2", result)
+	}
+	if result.Summary.ScanComplete || result.Summary.SourceFilesScanned != 0 || len(result.Findings) != 0 {
+		t.Errorf("invalid boundary must stop before scan, got summary=%+v findings=%+v", result.Summary, result.Findings)
+	}
+}
+
+func TestRunDetectionSettingEditsStaleApproval(t *testing.T) {
+	tests := []struct {
+		name     string
+		fixture  string
+		familyID string
+		changes  map[string]any
+	}{
+		{
+			name:     "adding boundary",
+			fixture:  "clean",
+			familyID: "requirement",
+			changes:  map[string]any{"boundary": map[string]any{"after": map[string]any{"kind": "word"}}},
+		},
+		{
+			name:     "adding case folding",
+			fixture:  "clean",
+			familyID: "requirement",
+			changes:  map[string]any{"case_folding": "ascii"},
+		},
+		{
+			name:     "changing boundary",
+			fixture:  "token-boundary",
+			familyID: "digit-ref",
+			changes:  map[string]any{"boundary": map[string]any{"after": map[string]any{"kind": "word", "chars": "-"}}},
+		},
+		{
+			name:     "changing case folding",
+			fixture:  "token-boundary",
+			familyID: "digit-ref",
+			changes:  map[string]any{"case_folding": "none"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir()
+			copyTree(t, fixturePath(tt.fixture), root)
+			profilePath := filepath.Join(root, "profile.json")
+			doc := readProfileDocument(t, profilePath)
+			setFamilyPattern(doc, tt.familyID, tt.changes)
+			writeProfileDocument(t, profilePath, doc, false)
+
+			result, err := Run(Options{ProfilePath: profilePath})
+			if err != nil {
+				t.Fatalf("Run returned Go error: %v", err)
+			}
+			if result.ExitCode() != contract.ExitError || !hasKind(result, contract.ErrorKindProfileApprovalStale) {
+				t.Fatalf("Run result=%+v, want profile_approval_stale / exit 2", result)
+			}
+			if result.Summary.ScanComplete || len(result.Findings) != 0 {
+				t.Errorf("stale approval must stop before scan, got summary=%+v findings=%+v", result.Summary, result.Findings)
+			}
+		})
+	}
+}
+
+func readProfileDocument(t *testing.T, path string) map[string]any {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read profile: %v", err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("decode profile: %v", err)
+	}
+	return doc
+}
+
+func setRequirementPattern(doc map[string]any, changes map[string]any) {
+	setFamilyPattern(doc, "requirement", changes)
+}
+
+func setFamilyPattern(doc map[string]any, familyID string, changes map[string]any) {
+	families := doc["families"].([]any)
+	for _, item := range families {
+		family := item.(map[string]any)
+		if family["id"] != familyID {
+			continue
+		}
+		syntax := family["syntax"].(map[string]any)
+		pattern := syntax["pattern"].(map[string]any)
+		for key, value := range changes {
+			pattern[key] = value
+		}
+		return
+	}
+	panic("profile does not declare requested family " + familyID)
+}
+
+func writeProfileDocument(t *testing.T, path string, doc map[string]any, refreshApproval bool) {
+	t.Helper()
+	if refreshApproval {
+		data, err := json.Marshal(doc)
+		if err != nil {
+			t.Fatalf("marshal profile for binding refresh: %v", err)
+		}
+		parsed, err := profile.Parse(data)
+		if err != nil {
+			t.Fatalf("parse profile for binding refresh: %v", err)
+		}
+		scopeBinding, errs := parsed.ScopeBinding()
+		if len(errs) != 0 {
+			t.Fatalf("compute scope binding: %+v", errs)
+		}
+		familyBindings, errs := parsed.FamilyBindings()
+		if len(errs) != 0 {
+			t.Fatalf("compute family bindings: %+v", errs)
+		}
+		approval := doc["approval"].(map[string]any)
+		approval["scope_binding"] = scopeBinding
+		approval["family_binding"] = familyBindings
+	}
+	data, err := json.MarshalIndent(doc, "", "  ")
+	if err != nil {
+		t.Fatalf("marshal profile: %v", err)
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
+		t.Fatalf("write profile: %v", err)
 	}
 }
 

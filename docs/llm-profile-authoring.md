@@ -38,7 +38,28 @@ LLM возвращает в ответе, не записывая в repository,
      состояние `observed`, `inferred` или `unknown`;
    - unresolved/ambiguous examples, возможные false positives/false negatives и
      вопросы, которые должен решить человек;
-   - список полей профиля, которые требуют подтверждения перед approval.
+    - список полей профиля, которые требуют подтверждения перед approval.
+
+### Выбор `boundary` и `case_folding`
+
+Предлагайте `syntax.pattern.boundary`, только если примеры из целевого
+репозитория показывают, что совпадение внутри более длинного token/слова не
+является ссылкой. Стороны `before` и `after` независимы; `kind: "word"`
+использует ASCII `[A-Za-z0-9_]`. Дефис не входит в этот класс: если именно он
+продолжает identifier в наблюдаемом формате, укажите, например,
+`"after":{"kind":"word","chars":"-"}`. `chars` содержит только печатные
+ASCII-символы, максимум 32 уникальных символа на сторону; повтор, управляющий
+или не-ASCII символ делает profile invalid. `kind` по умолчанию `none`, а
+`chars` расширяет класс (при `none` это только перечисленные символы). Не
+добавляйте boundary без подтверждённой семантики.
+
+Предлагайте `syntax.pattern.case_folding: "ascii"` только при наблюдаемых
+вариантах регистра ASCII-литералов или заглавных ASCII-символах в slug. Это не
+Unicode case folding: настройки detection не меняют `reference.raw` или
+захваченное значение, и не делают catalog resolution регистронезависимым.
+Не нормализуйте идентификаторы и не меняйте `resolution.match: "exact"`.
+Обе настройки меняют scan и требуют новой версии профиля и human approval;
+отсутствие настройки уже означает безопасное прежнее поведение.
 
 Пути в evidence report должны быть относительными к `repository_root`; номера
 строк должны указывать на действительно прочитанный текст. Profile examples
@@ -65,7 +86,15 @@ LLM возвращает в ответе, не записывая в repository,
 3. Предложи profile-defined family IDs, syntax в нотации `template-v1`
    (`{digits}`, `{slug}`, `{word}`, `{alnum}`, `{hex}`), target catalog `records`
    и resolution `exact`/`exactly_one`. IDs — локальные идентификаторы профиля,
-   не core enum.
+    не core enum.
+   Добавляй `boundary` и `case_folding` только по прямому свидетельству из
+   документов: `boundary` должен отсекать подтверждённые частичные совпадения,
+   а `case_folding: "ascii"` — подтверждённые варианты ASCII-регистра. Для
+   `boundary` используй `kind: "word"` (`[A-Za-z0-9_]`) и при необходимости
+   не более 32 уникальных печатных ASCII-символов в `chars`; дефис включай
+   явно, если он продолжает identifier. Не делай catalog lookup case-insensitive:
+   `case_folding` влияет только на detection, capture сохраняет исходный регистр,
+   а resolution остаётся точным.
 4. Если recurring syntax нельзя подтвердить или однозначно описать, не добавляй
    его как работающее family pattern: запиши его в evidence report как `unknown`
    или `ambiguous` и задай вопрос человеку. Если syntax наблюдаем, но registry
@@ -86,6 +115,8 @@ Human approval checklist:
 - каждый family ID и syntax pattern имеет проверяемые source examples;
 - каждый target catalog/registry действительно существует и поддерживает заявленное
   resolution правило;
+- `boundary` и `case_folding`, если они предложены, подтверждены примерами и
+  приняты как scan-affecting изменения; значения `chars` соблюдают ASCII-лимит;
 - unresolved/ambiguous/unknown cases перечислены, а не скрыты;
 - include/exclude scope reviewed;
 - все допущения приняты человеком, profile остаётся draft до этого решения;

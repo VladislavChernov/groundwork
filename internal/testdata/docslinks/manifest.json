@@ -50,6 +50,13 @@
       "expected_exit": 1,
       "description": "Resolved, unresolved, ambiguous, disabled-family and detection-only cases in one complete scan."
     },
+    "token_boundary_case_folding": {
+      "profile": "token-boundary/profile.json",
+      "result": "token-boundary/expected.json",
+      "references": "token-boundary/expected_references.json",
+      "expected_exit": 1,
+      "description": "Opt-in boundary and ASCII case folding filter detection in enabled, disabled and detection-only families without changing raw values or exact resolution."
+    },
     "invalid_duplicate_family": {
       "profile": "cases/invalid-duplicate-family/profile.json",
       "result": "cases/invalid-duplicate-family/expected.json",
