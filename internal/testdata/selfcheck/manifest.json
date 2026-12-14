@@ -1,0 +1,81 @@
+{
+    "schema_version":  "groundwork-self-check-manifest-v1",
+    "cases":  {
+                  "approval_missing":  {
+                                           "profile":  "../docslinks/cases/approval-missing/profile.json",
+                                           "result":  "../docslinks/cases/approval-missing/expected.json",
+                                           "expected_exit":  2,
+                                           "expected_error":  "profile_not_approved",
+                                           "description":  "Approved status without the required human approval record must stop before scanning as profile_not_approved."
+                                       },
+                  "approval_stale_family":  {
+                                                "profile":  "../docslinks/cases/stale-family/profile.json",
+                                                "result":  "../docslinks/cases/stale-family/expected.json",
+                                                "expected_exit":  2,
+                                                "expected_error":  "profile_approval_stale",
+                                                "description":  "Approval family binding no longer matches the current scan-affecting family definition."
+                                            },
+                  "approval_stale_scope":  {
+                                               "profile":  "../docslinks/cases/stale-scope/profile.json",
+                                               "result":  "../docslinks/cases/stale-scope/expected.json",
+                                               "expected_exit":  2,
+                                               "expected_error":  "profile_approval_stale",
+                                               "description":  "Approval scope binding no longer matches the normalized current source scope."
+                                           },
+                  "approval_stale_version":  {
+                                                 "profile":  "../docslinks/cases/stale-version/profile.json",
+                                                 "result":  "../docslinks/cases/stale-version/expected.json",
+                                                 "expected_exit":  2,
+                                                 "expected_error":  "profile_approval_stale",
+                                                 "description":  "Approval profile version differs from metadata.profile_version."
+                                             },
+                  "clean":  {
+                                "profile":  "../docslinks/clean/profile.json",
+                                "result":  "../docslinks/clean/expected.json",
+                                "references":  "../docslinks/clean/expected_references.json",
+                                "expected_exit":  0,
+                                "description":  "All detected references in the declared scope resolve exactly once; excluded archive is not scanned."
+                            },
+                  "draft":  {
+                                "profile":  "../docslinks/cases/draft/profile.json",
+                                "result":  "../docslinks/cases/draft/expected.json",
+                                "expected_exit":  2,
+                                "expected_error":  "profile_not_approved",
+                                "description":  "A structurally valid draft profile must stop before source scanning."
+                            },
+                  "findings":  {
+                                   "profile":  "../docslinks/findings/profile.json",
+                                   "result":  "../docslinks/findings/expected.json",
+                                   "references":  "../docslinks/findings/expected_references.json",
+                                   "expected_exit":  1,
+                                   "description":  "Resolved, unresolved, ambiguous, disabled-family and detection-only cases in one complete scan."
+                               },
+                  "token_boundary_case_folding":  {
+                                                      "profile":  "../docslinks/token-boundary/profile.json",
+                                                      "result":  "../docslinks/token-boundary/expected.json",
+                                                      "references":  "../docslinks/token-boundary/expected_references.json",
+                                                      "expected_exit":  1,
+                                                      "description":  "Opt-in boundary and ASCII case folding filter detection in enabled, disabled and detection-only families without changing raw values or exact resolution."
+                                                  },
+                  "invalid_duplicate_family":  {
+                                                   "profile":  "../docslinks/cases/invalid-duplicate-family/profile.json",
+                                                   "result":  "../docslinks/cases/invalid-duplicate-family/expected.json",
+                                                   "expected_exit":  2,
+                                                   "expected_error":  "invalid_profile",
+                                                   "description":  "Duplicate family identifiers are invalid profile data."
+                                               },
+                  "invalid_enabled_without_resolution":  {
+                                                             "profile":  "../docslinks/cases/invalid-enabled-without-resolution/profile.json",
+                                                             "result":  "../docslinks/cases/invalid-enabled-without-resolution/expected.json",
+                                                             "expected_exit":  2,
+                                                             "expected_error":  "invalid_profile",
+                                                             "description":  "An enabled family must declare a usable target catalog and resolution rules."
+                                                         },
+                  "reapproved_after_edit":  {
+                                                "profile":  "../docslinks/cases/reapproved-after-edit/profile.json",
+                                                "result":  "../docslinks/cases/reapproved-after-edit/expected.json",
+                                                "expected_exit":  0,
+                                                "description":  "A scan-affecting edit is accepted only after the version and approval bindings are refreshed."
+                                            }
+              }
+}
