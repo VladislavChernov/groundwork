@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 
 	"github.com/VladislavChernov/groundwork/internal/checks/docslinks"
 	"github.com/VladislavChernov/groundwork/internal/contract"
-	"github.com/VladislavChernov/groundwork/internal/output"
 )
 
 const ManifestSchemaVersion = "groundwork-self-check-manifest-v1"
@@ -113,9 +113,7 @@ func Run(manifestPath string) Report {
 					if caseReport.ActualStatus != caseReport.ExpectedStatus {
 						caseReport.Diagnostics = append(caseReport.Diagnostics, fmt.Sprintf("status=%q, want %q", caseReport.ActualStatus, caseReport.ExpectedStatus))
 					}
-					gotJSON, _ := output.EncodeJSON(blankMessages(actual), output.DefaultJSONOptions)
-					wantJSON, _ := output.EncodeJSON(blankMessages(expected), output.DefaultJSONOptions)
-					if string(gotJSON) != string(wantJSON) {
+					if !sameResult(actual, expected) {
 						caseReport.Diagnostics = append(caseReport.Diagnostics, "result JSON differs from expected")
 					}
 					if item.ExpectedError != "" && !hasError(actual, item.ExpectedError) {
@@ -240,6 +238,38 @@ func blankMessages(result contract.Result) contract.Result {
 	result.Errors = append([]contract.Error(nil), result.Errors...)
 	for i := range result.Errors {
 		result.Errors[i].Message = ""
+	}
+	return result
+}
+
+func sameResult(actual, expected contract.Result) bool {
+	actual = normalizeResult(blankMessages(actual).Canonical())
+	expected = normalizeResult(blankMessages(expected).Canonical())
+	return reflect.DeepEqual(actual, expected)
+}
+
+func normalizeResult(result contract.Result) contract.Result {
+	if result.Families == nil {
+		result.Families = []string{}
+	}
+	if result.Findings == nil {
+		result.Findings = []contract.Finding{}
+	}
+	if result.Errors == nil {
+		result.Errors = []contract.Error{}
+	}
+	for i := range result.Errors {
+		if result.Errors[i].Candidates == nil {
+			result.Errors[i].Candidates = []string{}
+		}
+	}
+	if result.ExcludedSources == nil {
+		result.ExcludedSources = []contract.ExcludedSource{}
+	}
+	for i := range result.ExcludedSources {
+		if result.ExcludedSources[i].Selectors == nil {
+			result.ExcludedSources[i].Selectors = []string{}
+		}
 	}
 	return result
 }
