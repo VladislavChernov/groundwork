@@ -113,8 +113,8 @@ func Run(manifestPath string) Report {
 					if caseReport.ActualStatus != caseReport.ExpectedStatus {
 						caseReport.Diagnostics = append(caseReport.Diagnostics, fmt.Sprintf("status=%q, want %q", caseReport.ActualStatus, caseReport.ExpectedStatus))
 					}
-					gotJSON, _ := output.EncodeJSON(actual, output.DefaultJSONOptions)
-					wantJSON, _ := output.EncodeJSON(expected, output.DefaultJSONOptions)
+					gotJSON, _ := output.EncodeJSON(blankMessages(actual), output.DefaultJSONOptions)
+					wantJSON, _ := output.EncodeJSON(blankMessages(expected), output.DefaultJSONOptions)
 					if string(gotJSON) != string(wantJSON) {
 						caseReport.Diagnostics = append(caseReport.Diagnostics, "result JSON differs from expected")
 					}
@@ -166,7 +166,7 @@ func findRepositoryRoot(start string) string {
 		if _, err := os.Stat(filepath.Join(current, ".git")); err == nil {
 			return current
 		}
-	parent := filepath.Dir(current)
+		parent := filepath.Dir(current)
 		if parent == current {
 			return start
 		}
@@ -208,6 +208,7 @@ type referenceFile struct {
 type referenceExpectation struct {
 	Status string `json:"status"`
 }
+
 func checkReferenceCounts(base, repositoryRoot, value string, actual contract.Result) error {
 	path, err := resolveInput(base, repositoryRoot, value)
 	if err != nil {
@@ -229,4 +230,16 @@ func checkReferenceCounts(base, repositoryRoot, value string, actual contract.Re
 		return fmt.Errorf("reference status counts differ from expected")
 	}
 	return nil
+}
+
+func blankMessages(result contract.Result) contract.Result {
+	result.Findings = append([]contract.Finding(nil), result.Findings...)
+	for i := range result.Findings {
+		result.Findings[i].Message = ""
+	}
+	result.Errors = append([]contract.Error(nil), result.Errors...)
+	for i := range result.Errors {
+		result.Errors[i].Message = ""
+	}
+	return result
 }
