@@ -16,7 +16,7 @@ import (
 const ManifestSchemaVersion = "groundwork-self-check-manifest-v1"
 
 type Manifest struct {
-	SchemaVersion string         `json:"schema_version"`
+	SchemaVersion string          `json:"schema_version"`
 	Cases         map[string]Case `json:"cases"`
 }
 
@@ -73,20 +73,27 @@ func Run(manifestPath string) Report {
 		return report
 	}
 	ids := make([]string, 0, len(manifest.Cases))
-	for id := range manifest.Cases { ids = append(ids, id) }
+	for id := range manifest.Cases {
+		ids = append(ids, id)
+	}
 	sort.Strings(ids)
 	if len(ids) == 0 {
 		report.Diagnostics = append(report.Diagnostics, "manifest cases must not be empty")
 		return report
 	}
 	base := filepath.Dir(absolute)
+	repositoryRoot := findRepositoryRoot(base)
 	for _, id := range ids {
 		item := manifest.Cases[id]
 		caseReport := CaseReport{ID: id, Status: "failed", ExpectedExit: item.ExpectedExit, Diagnostics: []string{}}
-		profilePath, pathErr := resolveInput(base, item.Profile)
-		resultPath, resultErr := resolveInput(base, item.Result)
-		if pathErr != nil { caseReport.Diagnostics = append(caseReport.Diagnostics, "profile: "+pathErr.Error()) }
-		if resultErr != nil { caseReport.Diagnostics = append(caseReport.Diagnostics, "result: "+resultErr.Error()) }
+		profilePath, pathErr := resolveInput(base, repositoryRoot, item.Profile)
+		resultPath, resultErr := resolveInput(base, repositoryRoot, item.Result)
+		if pathErr != nil {
+			caseReport.Diagnostics = append(caseReport.Diagnostics, "profile: "+pathErr.Error())
+		}
+		if resultErr != nil {
+			caseReport.Diagnostics = append(caseReport.Diagnostics, "result: "+resultErr.Error())
+		}
 		if len(caseReport.Diagnostics) == 0 {
 			var expected contract.Result
 			if err := decodeResult(resultPath, &expected); err != nil {
@@ -94,52 +101,132 @@ func Run(manifestPath string) Report {
 			} else {
 				profileRel, _ := filepath.Rel(base, profilePath)
 				actual, runErr := docslinks.Run(docslinks.Options{ProfilePath: filepath.ToSlash(profileRel), WorkingDir: base})
-				if runErr != nil { caseReport.Diagnostics = append(caseReport.Diagnostics, "run: "+runErr.Error()) } else {
+				if runErr != nil {
+					caseReport.Diagnostics = append(caseReport.Diagnostics, "run: "+runErr.Error())
+				} else {
 					caseReport.ActualExit = int(actual.ExitCode())
 					caseReport.ExpectedStatus = string(expected.Status)
 					caseReport.ActualStatus = string(actual.Status)
-					if caseReport.ActualExit != item.ExpectedExit { caseReport.Diagnostics = append(caseReport.Diagnostics, fmt.Sprintf("exit code=%d, want %d", caseReport.ActualExit, item.ExpectedExit)) }
-					if caseReport.ActualStatus != caseReport.ExpectedStatus { caseReport.Diagnostics = append(caseReport.Diagnostics, fmt.Sprintf("status=%q, want %q", caseReport.ActualStatus, caseReport.ExpectedStatus)) }
+					if caseReport.ActualExit != item.ExpectedExit {
+						caseReport.Diagnostics = append(caseReport.Diagnostics, fmt.Sprintf("exit code=%d, want %d", caseReport.ActualExit, item.ExpectedExit))
+					}
+					if caseReport.ActualStatus != caseReport.ExpectedStatus {
+						caseReport.Diagnostics = append(caseReport.Diagnostics, fmt.Sprintf("status=%q, want %q", caseReport.ActualStatus, caseReport.ExpectedStatus))
+					}
 					gotJSON, _ := output.EncodeJSON(actual, output.DefaultJSONOptions)
 					wantJSON, _ := output.EncodeJSON(expected, output.DefaultJSONOptions)
-					if string(gotJSON) != string(wantJSON) { caseReport.Diagnostics = append(caseReport.Diagnostics, "result JSON differs from expected") }
-					if item.ExpectedError != "" && !hasError(actual, item.ExpectedError) { caseReport.Diagnostics = append(caseReport.Diagnostics, "expected error "+item.ExpectedError+" not found") }
-					if item.References != "" { if err := checkReferenceCounts(base, item.References, actual); err != nil { caseReport.Diagnostics = append(caseReport.Diagnostics, err.Error()) } }
+					if string(gotJSON) != string(wantJSON) {
+						caseReport.Diagnostics = append(caseReport.Diagnostics, "result JSON differs from expected")
+					}
+					if item.ExpectedError != "" && !hasError(actual, item.ExpectedError) {
+						caseReport.Diagnostics = append(caseReport.Diagnostics, "expected error "+item.ExpectedError+" not found")
+					}
+					if item.References != "" {
+						if err := checkReferenceCounts(base, repositoryRoot, item.References, actual); err != nil {
+							caseReport.Diagnostics = append(caseReport.Diagnostics, err.Error())
+						}
+					}
 				}
 			}
 		}
-		if len(caseReport.Diagnostics) == 0 { caseReport.Status = "passed" } else { report.FailingCases = append(report.FailingCases, id) }
+		if len(caseReport.Diagnostics) == 0 {
+			caseReport.Status = "passed"
+		} else {
+			report.FailingCases = append(report.FailingCases, id)
+		}
 		report.Cases = append(report.Cases, caseReport)
 	}
-	if len(report.FailingCases) == 0 { report.Status = "passed" }
+	if len(report.FailingCases) == 0 {
+		report.Status = "passed"
+	}
 	return report
 }
 
-func resolveInput(base, value string) (string, error) {
-	if strings.TrimSpace(value) == "" { return "", fmt.Errorf("path is required") }
-	if filepath.IsAbs(value) || isDriveAbsolute(value) || strings.Contains(value, "\\") { return "", fmt.Errorf("path must be portable and relative: %q", value) }
+func resolveInput(base, repositoryRoot, value string) (string, error) {
+	if strings.TrimSpace(value) == "" {
+		return "", fmt.Errorf("path is required")
+	}
+	if filepath.IsAbs(value) || isDriveAbsolute(value) || strings.Contains(value, "\\") {
+		return "", fmt.Errorf("path must be portable and relative: %q", value)
+	}
 	joined := filepath.Clean(filepath.Join(base, filepath.FromSlash(value)))
-	rel, err := filepath.Rel(base, joined)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) { return "", fmt.Errorf("path escapes manifest directory: %q", value) }
-	if _, err := os.Stat(joined); err != nil { return "", fmt.Errorf("path %q: %v", value, err) }
+	rel, err := filepath.Rel(repositoryRoot, joined)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", fmt.Errorf("path escapes repository root: %q", value)
+	}
+	if _, err := os.Stat(joined); err != nil {
+		return "", fmt.Errorf("path %q: %v", value, err)
+	}
 	return joined, nil
 }
 
+func findRepositoryRoot(start string) string {
+	current := filepath.Clean(start)
+	for {
+		if _, err := os.Stat(filepath.Join(current, ".git")); err == nil {
+			return current
+		}
+	parent := filepath.Dir(current)
+		if parent == current {
+			return start
+		}
+		current = parent
+	}
+}
+
 func isDriveAbsolute(value string) bool {
-	if len(value) < 2 || value[1] != ':' { return false }
+	if len(value) < 2 || value[1] != ':' {
+		return false
+	}
 	return (value[0] >= 'a' && value[0] <= 'z') || (value[0] >= 'A' && value[0] <= 'Z')
 }
 
-func decodeResult(path string, result *contract.Result) error { data, err := os.ReadFile(path); if err != nil { return fmt.Errorf("read expected result: %v", err) }; if err := json.Unmarshal(data, result); err != nil { return fmt.Errorf("decode expected result: %v", err) }; return nil }
-func hasError(result contract.Result, kind string) bool { for _, item := range result.Errors { if string(item.Kind) == kind { return true } }; return false }
+func decodeResult(path string, result *contract.Result) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("read expected result: %v", err)
+	}
+	if err := json.Unmarshal(data, result); err != nil {
+		return fmt.Errorf("decode expected result: %v", err)
+	}
+	return nil
+}
 
-type referenceFile struct { References []referenceExpectation `json:"references"` }
-type referenceExpectation struct { Status string `json:"status"` }
-func checkReferenceCounts(base, value string, actual contract.Result) error {
-	path, err := resolveInput(base, value); if err != nil { return fmt.Errorf("references: %v", err) }
-	data, err := os.ReadFile(path); if err != nil { return fmt.Errorf("references: %v", err) }
-	var refs referenceFile; if err := json.Unmarshal(data, &refs); err != nil { return fmt.Errorf("decode references: %v", err) }
-	counts := map[string]int{}; for _, ref := range refs.References { counts[ref.Status]++ }
-	if actual.Summary.ReferencesResolved != counts["resolved"] || actual.Summary.ReferencesUnresolved != counts["unresolved"] || actual.Summary.ReferencesAmbiguous != counts["ambiguous"] || actual.Summary.ReferencesUnscanned != counts["unscanned"] { return fmt.Errorf("reference status counts differ from expected") }
+func hasError(result contract.Result, kind string) bool {
+	for _, item := range result.Errors {
+		if string(item.Kind) == kind {
+			return true
+		}
+	}
+	return false
+}
+
+type referenceFile struct {
+	References []referenceExpectation `json:"references"`
+}
+
+type referenceExpectation struct {
+	Status string `json:"status"`
+}
+func checkReferenceCounts(base, repositoryRoot, value string, actual contract.Result) error {
+	path, err := resolveInput(base, repositoryRoot, value)
+	if err != nil {
+		return fmt.Errorf("references: %v", err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("references: %v", err)
+	}
+	var refs referenceFile
+	if err := json.Unmarshal(data, &refs); err != nil {
+		return fmt.Errorf("decode references: %v", err)
+	}
+	counts := map[string]int{}
+	for _, ref := range refs.References {
+		counts[ref.Status]++
+	}
+	if actual.Summary.ReferencesResolved != counts["resolved"] || actual.Summary.ReferencesUnresolved != counts["unresolved"] || actual.Summary.ReferencesAmbiguous != counts["ambiguous"] || actual.Summary.ReferencesUnscanned != counts["unscanned"] {
+		return fmt.Errorf("reference status counts differ from expected")
+	}
 	return nil
 }

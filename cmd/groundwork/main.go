@@ -109,7 +109,9 @@ func runSelfCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "groundwork self-check: encode result: %v\n", err)
 		return 2
 	}
-	if report.Status != "passed" { return 2 }
+	if report.Status != "passed" {
+		return 2
+	}
 	return 0
 }
 
