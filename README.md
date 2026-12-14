@@ -5,8 +5,8 @@
 слой (checks, profiles, evidence).
 
 Сейчас реализован первый вертикальный срез machine-checkable слоя —
-[`docs.links`](docs/docs-links.md). Harness-слой будет добавлен отдельными
-change bundle и не смешивается с ядром проверок.
+[`docs.links`](docs/docs-links.md). Первый явный workflow-срез harness —
+review gate для change bundle; он не смешивается с ядром проверок.
 
 ## Статус
 
@@ -23,6 +23,10 @@ change bundle и не смешивается с ядром проверок.
   вызывать проверки, но не является их runtime-зависимостью.
 - **Machine-checkable слой** — checks, profiles и evidence. Проверки
   запускаются автономно: из CLI, CI или другого harness.
+
+Запуск review gate выполняется только по явной команде
+[`/review-change`](docs/harness/review-gate.md); автоматического ревью всех
+изменений нет.
 
 Ядро не содержит встроенных предметных семейств. Всё, что относится к
 конкретному репозиторию, задаётся его профилем.
@@ -81,6 +85,8 @@ scan-affecting определениям семейств. Правка этих 
 - [`docs/llm-profile-authoring.md`](docs/llm-profile-authoring.md) — optional
   authoring workflow: LLM готовит draft и evidence, человек утверждает профиль.
   Runtime никогда не вызывает LLM и не меняет профиль сам.
+- [`docs/harness/review-gate.md`](docs/harness/review-gate.md) — явное advisory-ревью
+  OpenSpec change bundle.
 
 ## Проверка на внешних репозиториях
 
@@ -103,7 +109,8 @@ scan-affecting определениям семейств. Правка этих 
 - ссылки на строки исходников вида `file.py:line`;
 - consistency/freshness и статусы документов;
 - оценка текста LLM;
-- harness, агентский workflow и автоматизация OpenSpec.
+- автоматическое или ambient-ревью всех задач и автоматическое выполнение OpenSpec;
+- иные workflow harness за пределами явного review gate.
 
 ## Разработка
 

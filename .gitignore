@@ -10,3 +10,6 @@ coverage.out
 Thumbs.db
 .idea/
 .vscode/
+
+# Local review reports and registry
+/review/
