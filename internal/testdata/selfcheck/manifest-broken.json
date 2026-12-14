@@ -1,0 +1,11 @@
+{
+  "schema_version": "groundwork-self-check-manifest-v1",
+  "cases": {
+    "deliberately_wrong_expected": {
+      "profile": "../docslinks/clean/profile.json",
+      "result": "../docslinks/findings/expected.json",
+      "expected_exit": 0,
+      "description": "Negative fixture: clean profile is paired with findings expected JSON."
+    }
+  }
+}

@@ -87,6 +87,8 @@ scan-affecting определениям семейств. Правка этих 
   Runtime никогда не вызывает LLM и не меняет профиль сам.
 - [`docs/harness/review-gate.md`](docs/harness/review-gate.md) — явное advisory-ревью
   OpenSpec change bundle.
+- [`docs/self-check.md`](docs/self-check.md) — явная проверка собственных
+  profiles и fixtures в CI.
 
 ## Проверка на внешних репозиториях
 

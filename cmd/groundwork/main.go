@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/VladislavChernov/groundwork/internal/checks/docslinks"
 	"github.com/VladislavChernov/groundwork/internal/output"
+	"github.com/VladislavChernov/groundwork/internal/selfcheck"
 )
 
 // version is the reported build version. Release builds may override it with
@@ -20,11 +22,13 @@ const rootUsage = `groundwork - portable machine-checkable practices
 
 Usage:
   groundwork docs.links --profile <path> [--root <path>] [--output <path>] [--pretty]
+  groundwork self-check --manifest <path>
   groundwork version
   groundwork help
 
 Commands:
   docs.links   Check profile-defined references in the configured source scope.
+  self-check   Check repository-owned profiles and expected results.
   version      Print the groundwork version.
   help         Print this message.
 `
@@ -63,11 +67,50 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "docs.links":
 		return runDocsLinks(args[1:], stdout, stderr)
+	case "self-check":
+		return runSelfCheck(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "groundwork: unknown command %q\n\n", args[0])
 		fmt.Fprint(stderr, rootUsage)
 		return 2
 	}
+}
+
+const selfCheckUsage = `Usage:
+  groundwork self-check --manifest <path>
+
+The result is stable JSON on stdout.
+Exit codes:
+  0  all cases passed
+  2  invalid manifest or one or more cases failed
+`
+
+func runSelfCheck(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("self-check", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	manifestPath := flags.String("manifest", "", "self-check manifest JSON file")
+	if err := flags.Parse(args); err != nil {
+		fmt.Fprintf(stderr, "groundwork self-check: %v\n", err)
+		fmt.Fprint(stderr, selfCheckUsage)
+		return 2
+	}
+	if *manifestPath == "" {
+		fmt.Fprint(stderr, "groundwork self-check: --manifest is required\n")
+		fmt.Fprint(stderr, selfCheckUsage)
+		return 2
+	}
+	if flags.NArg() > 0 {
+		fmt.Fprintf(stderr, "groundwork self-check: unexpected argument %q\n", flags.Arg(0))
+		fmt.Fprint(stderr, selfCheckUsage)
+		return 2
+	}
+	report := selfcheck.Run(*manifestPath)
+	if err := json.NewEncoder(stdout).Encode(report); err != nil {
+		fmt.Fprintf(stderr, "groundwork self-check: encode result: %v\n", err)
+		return 2
+	}
+	if report.Status != "passed" { return 2 }
+	return 0
 }
 
 func runDocsLinks(args []string, stdout, stderr io.Writer) int {
