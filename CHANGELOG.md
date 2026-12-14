@@ -9,5 +9,7 @@
 - Оба bundle `docs.links` перенесены в
   `openspec/changes/archive/2026-12-14-*`.
 - Исправлены ссылки, затронутые архивацией, включая ссылку на отчёт о релизе.
+- Архивирован принятый review-gate bundle; каноническая спецификация добавлена в
+  `openspec/specs/review-gate/spec.md`.
 - Проверка `verify` для архивного коммита прошла успешно:
   [CI run 49263001432](https://github.com/VladislavChernov/groundwork/actions/runs/49263001432).
