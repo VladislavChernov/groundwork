@@ -1,97 +1,105 @@
 # Спецификация: docs.links
 
 Канонический контракт `docs.links` v0.1. Спецификация описывает принятое
-поведение production pipeline и CLI `groundwork docs.links`: profile-defined
-family model, root/scope selection, findings/errors, стабильный JSON и exit
-codes. Concrete format v1 фиксирует сериализацию профиля (`template-v1`,
+поведение производственного конвейера и CLI `groundwork docs.links`: модель
+семейств, определяемых профилем, выбор корня и области, результаты и ошибки,
+стабильный JSON и коды завершения. Формат `concrete-profile-format-v1` фиксирует
+сериализацию профиля (`template-v1`,
 `records`, `exact`).
 
-Примеры family IDs, patterns, catalogs и путей в этой спецификации являются
-иллюстрациями профиля. Они не образуют закрытый enum и не являются встроенными
-parsers core.
+Примеры идентификаторов семейств, шаблонов, каталогов и путей в этой
+спецификации служат иллюстрациями профиля. Они не образуют закрытого перечисления
+и не являются встроенными анализаторами ядра.
 
 ## Термины
 
-- **Root** — единственный выбранный корень репозитория.
-- **Source scope** — настроенное множество документов, из которых сканируются
-  ссылки.
-- **Profile** — отдельный machine-readable JSON-вход по
-  `docs/profile-schema.md` в concrete format v1, объявляющий синтаксис ссылок и
-  правила их разрешения.
-- **Reference family** — profile-defined класс ссылок с уникальным identifier,
-  syntax/pattern, target catalog/registry и resolution rules.
-- **Target catalog/registry** — настроенный `records`-набор документов или
-  идентификаторов, относительно которого профиль разрешает candidates.
-- **Unscanned** — распознанный candidate, который не был проверен по однозначно
+- **Корень** — единственный выбранный корень репозитория.
+- **Область исходных документов** — настроенное множество документов, в которых
+  сканируются ссылки.
+- **Профиль** — отдельный машиночитаемый входной JSON-файл по
+  `docs/profile-schema.md` в формате `concrete-profile-format-v1`, объявляющий
+  синтаксис ссылок и правила их разрешения.
+- **Семейство ссылок** — определяемый профилем класс ссылок с уникальным
+  идентификатором, синтаксисом/шаблоном, целевым каталогом/реестром и правилами
+  разрешения.
+- **Целевой каталог/реестр** — настроенный набор документов `records` или
+  идентификаторов, относительно которого профиль разрешает кандидатов.
+- **Не проверен** — распознанный кандидат, который не был проверен по однозначно
   заданному правилу или каталогу и получил определённую `reason`.
-- **Clean** — отсутствие findings только в полностью обработанном объявленном
-  scope и среди явно включённых семейств; это не утверждение о семантической
-  корректности документов.
+- **Чистый результат** — отсутствие результатов только в полностью обработанной
+  объявленной области и среди явно включённых семейств; это не утверждение о
+  семантической корректности документов.
 
 ## Requirements
 
 ### Requirement: machine-readable-profile-input
 
-#### Scenario: Scan uses a separate profile file
+#### Scenario: Для сканирования используется отдельный файл профиля
 
-**WHEN** a `docs.links` scan is requested
+**WHEN** запрошено сканирование `docs.links`
 
-**THEN** it MUST consume a separate machine-readable profile file conforming to
-`docs/profile-schema.md` and `concrete-profile-format-v1`; the profile is part of
-the scan input contract, not runtime code or an implicit set of defaults. The
-profile MUST provide metadata and status, root/source scope, exclusions, and zero
-or more profile-defined family declarations. Family identifiers and syntax MUST
-come from this profile; core MUST NOT recognize a hardcoded family enum or
-default family grammar.
+**THEN** оно MUST использовать отдельный машиночитаемый файл профиля,
+соответствующий `docs/profile-schema.md` и `concrete-profile-format-v1`; профиль
+является частью контракта входных данных сканирования, а не кодом времени
+выполнения или неявным набором значений по умолчанию. Профиль MUST содержать
+метаданные и статус, корень и область исходных документов, исключения и ноль или
+более объявлений семейств, определённых профилем. Идентификаторы и синтаксис
+семейств MUST задаваться этим профилем; ядро MUST NOT распознавать зашитое в
+код перечисление семейств или грамматику по умолчанию.
 
-#### Scenario: Profile validation precedes source scanning
+#### Scenario: Проверка профиля предшествует сканированию исходных файлов
 
-**WHEN** a profile is supplied for scanning
+**WHEN** для сканирования передан профиль
 
-**THEN** the deterministic validator MUST validate the profile structure and
-family/root/scope/catalog configuration before reading source documents. Invalid
-profile data MUST produce `status: error`, an `invalid_profile` or specific
-configuration error, exit code `2`, `scan_complete: false` and an empty
-`findings` array; source scanning MUST NOT begin.
+**THEN** детерминированный валидатор MUST проверить структуру профиля и
+конфигурацию семейств, корня, области и каталогов до чтения исходных документов.
+Некорректные данные профиля MUST приводить к `status: error`, ошибке
+`invalid_profile` или конкретной ошибке конфигурации, коду завершения `2`,
+`scan_complete: false` и пустому массиву `findings`; сканирование исходных
+документов MUST NOT начинаться.
 
-#### Scenario: Draft profile is not approved for scanning
+#### Scenario: Черновой профиль не допускается к сканированию
 
-**WHEN** the profile has `status: draft`, or `status: approved` without a valid
-human approval record
+**WHEN** профиль имеет `status: draft` либо `status: approved` без корректной
+записи об одобрении человеком
 
-**THEN** the profile MAY be schema-validated, but source scanning MUST NOT begin;
-the result MUST report `profile_not_approved`, exit code `2`, `scan_complete:
-false` and no findings. A draft profile MUST NOT produce clean or final delivery
-acceptance. Only a human-reviewed approved profile may be used for a clean or
-portability claim.
+**THEN** профиль MAY пройти проверку по схеме, но сканирование исходных документов
+MUST NOT начинаться; результат MUST сообщать `profile_not_approved`, код
+завершения `2`, `scan_complete: false` и отсутствие результатов. Черновой профиль
+MUST NOT служить основанием для признания результата чистым или для окончательной
+приёмки поставки. Заявлять о чистом результате или переносимости разрешается
+только на основании одобренного профиля, проверенного человеком.
 
-#### Scenario: Approved profile records human approval
+#### Scenario: В одобренном профиле зафиксировано одобрение человека
 
-**WHEN** a profile is accepted for scanning
+**WHEN** профиль принимается для сканирования
 
-**THEN** `status` MUST be `approved`, and its approval record MUST identify a
-human approver, approval date, profile version and reviewed scope. The authoring
-LLM MUST NOT set this status or create that record.
+**THEN** `status` MUST быть `approved`, а запись об одобрении MUST указывать
+одобрившего человека, дату одобрения, версию профиля и проверенную область.
+LLM, подготавливающая профиль, MUST NOT устанавливать этот статус или создавать
+такую запись.
 
-#### Scenario: Approval binding matches the current profile
+#### Scenario: Привязка одобрения соответствует текущему профилю
 
-**WHEN** an approved profile is used for a scan
+**WHEN** для сканирования используется одобренный профиль
 
-**THEN** `approval.profile_version` MUST exactly equal
-`metadata.profile_version`, `approval.scope_binding` MUST equal the normalized
-current root/source scope, and `approval.family_binding` MUST equal the current
-scan-affecting family definitions. A scan-affecting edit includes a change to
-family identifiers, syntax, mode, catalogs/registries, resolution rules, root
-selection, source scope or exclusions.
+**THEN** `approval.profile_version` MUST точно совпадать с
+`metadata.profile_version`, `approval.scope_binding` MUST совпадать с
+нормализованными текущими корнем и областью исходных документов, а
+`approval.family_binding` MUST совпадать с текущими определениями семейств,
+влияющими на сканирование. К таким изменениям относятся изменения
+идентификаторов и синтаксиса семейств, режима, каталогов/реестров, правил
+разрешения, выбора корня, области исходных документов или исключений.
 
-#### Scenario: Approval binding is stale
+#### Scenario: Привязка одобрения устарела
 
-**WHEN** an approved profile has a version, scope binding or family binding that
-does not match the current profile
+**WHEN** версия, привязка области или привязка семейств в одобренном профиле не
+соответствует текущему профилю
 
-**THEN** validation MUST return preflight error `profile_approval_stale` with
-exit code `2`; source scanning MUST NOT begin, `findings` MUST be empty, and the
-result MUST NOT be `clean`. A new human approval is required before scanning.
+**THEN** проверка MUST вернуть предварительную ошибку `profile_approval_stale` с
+кодом завершения `2`; сканирование исходных документов MUST NOT начинаться,
+`findings` MUST быть пустым, а результат MUST NOT иметь статус `clean`. До
+сканирования требуется новое одобрение человека.
 
 ### Requirement: concrete-profile-format-v1
 
@@ -99,11 +107,11 @@ result MUST NOT be `clean`. A new human approval is required before scanning.
 `schema_version`, `metadata`, `status`, `approval`, `root`, `source_scope` и
 `families`.
 
-#### Scenario: Новый профиль использует v1
+#### Scenario: Новый профиль использует формат v1
 
 **WHEN** профиль объявляет `schema_version: "groundwork-profile-v1"`
 
-**THEN** загрузчик MUST принимать его как профиль concrete format v1
+**THEN** загрузчик MUST принимать его как профиль `concrete-profile-format-v1`
 
 **AND** применять правила `template-v1`, `records` и `exact`, определённые
 ниже.
@@ -112,30 +120,30 @@ result MUST NOT be `clean`. A new human approval is required before scanning.
 
 **WHEN** профиль объявляет `schema_version: "groundwork-profile-logical-v1"`
 
-**THEN** загрузчик MUST принимать его без изменения approval bindings
+**THEN** загрузчик MUST принимать его без изменения привязок одобрения
 
-**AND** исполнять syntax expressions по правилам `template-v1`.
+**AND** обрабатывать выражения синтаксиса по правилам `template-v1`.
 
-#### Scenario: Notation не выбирает grammar
+#### Scenario: Обозначение не выбирает грамматику
 
 **WHEN** `syntax.pattern.notation` содержит любое непустое значение
 
 **THEN** оно MUST трактоваться как информационное поле
 
-**AND** grammar MUST определяться этой спецификацией, а не значением
+**AND** грамматика MUST определяться этой спецификацией, а не значением
 `notation`.
 
 ### Requirement: template-v1-reference-syntax
 
-`syntax.pattern.expression` MUST задавать reference syntax в нотации
-`template-v1`: литералы и placeholders `{token}`.
+`syntax.pattern.expression` MUST задавать синтаксис ссылок в нотации
+`template-v1`: литералы и заполнители `{token}`.
 
-#### Scenario: Поддерживаемые tokens
+#### Scenario: Поддерживаемые токены
 
-**WHEN** expression использует token `digits`, `slug`, `word`, `alnum` или
+**WHEN** выражение использует токен `digits`, `slug`, `word`, `alnum` или
 `hex`
 
-**THEN** token MUST соответствовать регулярному выражению:
+**THEN** токен MUST соответствовать регулярному выражению:
 
 - `digits` — `[0-9]+`;
 - `slug` — `[a-z0-9]+(?:-[a-z0-9]+)*`;
@@ -143,417 +151,430 @@ result MUST NOT be `clean`. A new human approval is required before scanning.
 - `alnum` — `[A-Za-z0-9]+`;
 - `hex` — `[0-9A-Fa-f]+`.
 
-#### Scenario: Extraction reference value
+#### Scenario: Извлечение значения ссылки
 
-**WHEN** `syntax.pattern.captures.reference_value` называет token, который
-встречается в expression ровно один раз
+**WHEN** `syntax.pattern.captures.reference_value` указывает на токен, который
+встречается в выражении ровно один раз
 
-**THEN** detector MUST выдавать полный match как `reference.raw`
+**THEN** детектор MUST выдавать полное совпадение как `reference.raw`
 
-**AND** extractor MUST выдавать capture этого token'а как reference value.
+**AND** извлекатель MUST выдавать захват этого токена как значение ссылки.
 
-#### Scenario: Некорректный template
+#### Scenario: Некорректный шаблон
 
-**WHEN** expression пуст, не содержит placeholders, содержит неизвестный
-token, незакрытый `{`, пустой `{}`, literal `}` без пары, два placeholder
-подряд или `captures.reference_value` называет отсутствующий либо
-повторяющийся token
+**WHEN** выражение пусто, не содержит заполнителей, содержит неизвестный
+токен, незакрытый `{`, пустой `{}`, непарный литерал `}`, два заполнителя
+подряд либо `captures.reference_value` указывает на отсутствующий или
+повторяющийся токен
 
 **THEN** компиляция профиля MUST завершиться `invalid_profile`
 
-**AND** scan MUST NOT начинаться.
+**AND** сканирование MUST NOT начинаться.
 
-#### Scenario: Построчное обнаружение
+#### Scenario: Обнаружение выполняется построчно
 
-**WHEN** source содержит несколько matches expression
+**WHEN** в исходном файле встречается несколько совпадений с выражением
 
-**THEN** detector MUST находить все непересекающиеся matches построчно
+**THEN** детектор MUST находить все непересекающиеся совпадения построчно
 
-**AND** match MUST NOT пересекать границу строки
+**AND** совпадение MUST NOT пересекать границу строки
 
-**AND** завершающий `\r` MUST игнорироваться при matching.
+**AND** завершающий `\r` MUST игнорироваться при сопоставлении.
 
 ### Requirement: records-target-catalog-v1
 
-`target_catalog` enabled family MUST описывать JSON-каталог записей.
+Для включённого семейства `target_catalog` MUST описывать JSON-каталог записей.
 
-#### Scenario: Валидный каталог
+#### Scenario: Допустимый каталог
 
 **WHEN** `target_catalog` содержит `source`, `format: "records"` и
 `identifier_field: "id"`
 
-**THEN** `source` MUST быть root-relative путём без `..`, `\` и абсолютного
+**THEN** `source` MUST быть путём относительно корня без `..`, `\` и абсолютного
 префикса
 
 **AND** файл MUST содержать объект с массивом `records`
 
-**AND** каждый record MUST содержать непустой строковый `id`.
+**AND** каждая запись MUST содержать непустой строковый `id`.
 
-#### Scenario: Дубликаты и пустой каталог
+#### Scenario: Повторяющиеся идентификаторы и пустой каталог
 
 **WHEN** каталог содержит повторяющийся `id` или пустой массив `records`
 
 **THEN** повторяющийся `id` MUST сохраняться как отдельная запись
 
-**AND** пустой каталог MUST быть допустим и давать только unresolved
-references.
+**AND** пустой каталог MUST быть допустимым и приводить только к неразрешённым
+ссылкам.
 
 #### Scenario: Ошибки каталога
 
 **WHEN** файл каталога отсутствует или не читается
 
-**THEN** результат MUST содержать `missing_registry`, exit code `2`
+**THEN** результат MUST содержать `missing_registry`, код завершения `2`
 
-**AND** scan MUST NOT начинаться.
+**AND** сканирование MUST NOT начинаться.
 
 **WHEN** JSON каталога некорректен, `records` отсутствует или имеет неверную
 форму, либо `id` пуст
 
-**THEN** результат MUST содержать `invalid_registry`, exit code `2`
+**THEN** результат MUST содержать `invalid_registry`, код завершения `2`
 
-**AND** scan MUST NOT начинаться.
+**AND** сканирование MUST NOT начинаться.
 
 ### Requirement: exact-reference-resolution-v1
 
-`resolution` enabled family MUST использовать точное сравнение извлечённого
-reference value с `record.id`.
+Для включённого семейства `resolution` MUST использовать точное сравнение
+извлечённого значения ссылки с `record.id`.
 
-#### Scenario: Поддерживаемая конфигурация
+#### Scenario: Допустимая конфигурация
 
 **WHEN** `resolution` содержит `reference_value:
 "syntax.pattern.captures.reference_value"`, `target_value:
 "target_catalog.identifier_field"`, `match: "exact"` и `cardinality:
 "exactly_one"`
 
-**THEN** сравнение MUST быть побайтовым, без case folding и Unicode
-normalization.
+**THEN** сравнение MUST выполняться побайтово, без приведения регистра и
+нормализации Unicode.
 
-#### Scenario: Cardinality
+#### Scenario: Количество совпадений
 
-**WHEN** reference value совпадает с нулём записей
+**WHEN** значение ссылки совпадает с нулём записей
 
-**THEN** finding MUST иметь `kind: unresolved_reference` и `status:
+**THEN** результат MUST иметь `kind: unresolved_reference` и `status:
 unresolved`.
 
-**WHEN** reference value совпадает ровно с одной записью
+**WHEN** значение ссылки совпадает ровно с одной записью
 
-**THEN** reference MUST считаться resolved
+**THEN** ссылка MUST считаться разрешённой
 
-**AND** finding MUST NOT создаваться.
+**AND** отдельная запись в результатах MUST NOT создаваться.
 
-**WHEN** reference value совпадает с несколькими записями
+**WHEN** значение ссылки совпадает с несколькими записями
 
-**THEN** finding MUST иметь `kind: ambiguous_reference` и `status:
+**THEN** результат MUST иметь `kind: ambiguous_reference` и `status:
 ambiguous`.
 
-#### Scenario: Неподдерживаемая конфигурация
+#### Scenario: Недопустимая конфигурация
 
 **WHEN** любое поле `resolution` имеет значение, отличное от указанного выше
 
 **THEN** компиляция MUST завершиться `invalid_profile`
 
-**AND** scan MUST NOT начинаться.
+**AND** сканирование MUST NOT начинаться.
 
 ### Requirement: optional-llm-profile-authoring
 
-#### Scenario: LLM-assisted profile authoring is requested
+#### Scenario: Запрошена подготовка профиля с помощью LLM
 
-**WHEN** a separate LLM inspects a target repository to propose a family profile
+**WHEN** отдельная LLM изучает целевой репозиторий, чтобы предложить профиль семейств
 
-**THEN** it MUST return a `draft` profile plus an evidence report, including
-inspected source paths/line ranges, family syntax examples, registry/catalog
-evidence, resolution hypotheses, `observed`/`inferred`/`unknown` classifications,
-and unresolved or ambiguous cases. It MUST NOT invent a registry or claim
-semantic correctness, MUST leave syntax that cannot be established as
-`unknown`/`ambiguous` rather than invent a pattern, MUST NOT set profile approval,
-and MUST NOT write project files without explicit human approval. A
-detection-only family is appropriate only when its syntax is observed/described
-but its resolver or registry remains unknown.
+**THEN** она MUST вернуть профиль со статусом `draft` и отчёт с подтверждающими
+данными, включая проверенные пути исходных файлов и диапазоны строк, примеры
+синтаксиса семейств, сведения о реестрах/каталогах, гипотезы разрешения,
+классификации `observed`/`inferred`/`unknown`, а также неразрешённые и
+неоднозначные случаи. Она MUST NOT выдумывать реестр или заявлять о семантической
+корректности; синтаксис, который нельзя установить, MUST оставлять
+`unknown`/`ambiguous`, а не подменять выдуманным шаблоном; MUST NOT одобрять
+профиль или записывать файлы проекта без явного одобрения человека. Режим
+Режим обнаружения (`detection-only`) подходит только тогда, когда синтаксис
+семейства наблюдался или описан, но средство разрешения или реестр остаётся
+неизвестным.
 
-#### Scenario: Runtime validation is performed
+#### Scenario: Выполняется проверка во время работы
 
-**WHEN** the deterministic `docs.links` core validates or scans a profile
+**WHEN** детерминированный модуль `docs.links` проверяет профиль или выполняет сканирование
 
-**THEN** it MUST NOT invoke an LLM; LLM-assisted authoring remains a separate,
-optional workflow outside runtime behavior.
+**THEN** он MUST NOT вызывать LLM; подготовка профиля с помощью LLM остаётся
+отдельным необязательным процессом вне поведения во время выполнения.
 
 ### Requirement: root-selection
 
-#### Scenario: Явный root запроса имеет высший приоритет
+#### Scenario: Явный корень запроса имеет высший приоритет
 
-**WHEN** текущий запрос задаёт root, а конфигурация задаёт другой root или
-правила discovery
+**WHEN** текущий запрос задаёт корень, а конфигурация — другой корень или
+правила обнаружения
 
-**THEN** проверка MUST использовать root из запроса и MUST игнорировать
-нижестоящие источники; если выбранный root недоступен или некорректен, проверка
-MUST завершиться ошибкой и MUST NOT переключаться на root из конфигурации или
-discovery. Relative root запроса MUST разрешаться от контекста запроса.
+**THEN** проверка MUST использовать корень из запроса и MUST игнорировать
+источники с более низким приоритетом; если выбранный корень недоступен или
+некорректен, проверка MUST завершиться ошибкой и MUST NOT переключаться на
+корень из конфигурации или выполнять обнаружение. Относительный корень запроса
+MUST разрешаться относительно контекста запроса.
 
-#### Scenario: Root из конфигурации имеет приоритет над discovery
+#### Scenario: Корень из конфигурации имеет приоритет над обнаружением
 
-**WHEN** root запроса не задан, но конфигурация содержит явный root и также
-правила discovery
+**WHEN** корень запроса не задан, но конфигурация содержит явный корень и также
+правила обнаружения
 
-**THEN** проверка MUST использовать root из конфигурации; discovery MUST
-использоваться только при отсутствии явного root в запросе и конфигурации.
-Relative root из конфигурации MUST разрешаться от расположения конфигурации.
-Если выбранный config root недоступен или некорректен, проверка MUST
-завершиться ошибкой и MUST NOT переключаться на discovery.
+**THEN** проверка MUST использовать корень из конфигурации; обнаружение MUST
+использоваться только при отсутствии явного корня в запросе и конфигурации.
+Относительный корень из конфигурации MUST разрешаться относительно расположения
+файла конфигурации. Если выбранный корень конфигурации недоступен или
+некорректен, проверка MUST завершиться ошибкой и MUST NOT переключаться на
+обнаружение.
 
-#### Scenario: Discovery находит ровно один root
+#### Scenario: Обнаружен ровно один корень
 
-**WHEN** явные root не заданы, конфигурация задаёт маркеры и search base, а
-discovery находит ровно один каталог, удовлетворяющий всем маркерам
+**WHEN** явные корни не заданы, конфигурация задаёт маркеры и базовый каталог
+поиска, а обнаружение находит ровно один каталог, удовлетворяющий всем маркерам
 
-**THEN** проверка MUST использовать этот каталог; search base MUST быть явно
-задана и relative search base MUST разрешаться от расположения конфигурации.
-Неявный поиск от CWD или по фиксированной глубине родительских каталогов MUST
-NOT выполняться.
+**THEN** проверка MUST использовать этот каталог; базовый каталог поиска MUST
+быть задан явно, а относительный путь к нему MUST разрешаться относительно
+расположения файла конфигурации. Неявный поиск от CWD или на фиксированную
+глубину вверх по родительским каталогам MUST NOT выполняться.
 
-#### Scenario: Относительные пути используют выбранный root
+#### Scenario: Относительные пути используют выбранный корень
 
-**WHEN** root выбран по описанному приоритету
+**WHEN** корень выбран в соответствии с описанным приоритетом
 
-**THEN** все относительные source-scope и target-catalog paths MUST
-интерпретироваться относительно него; core MUST NOT содержать предположений о
-project-specific путях или маркерах.
+**THEN** все относительные пути области исходных документов и целевых каталогов
+MUST интерпретироваться относительно него; ядро MUST NOT содержать предположений
+о путях или маркерах, специфичных для проекта.
 
-#### Scenario: root отсутствует или некорректен
+#### Scenario: Корень отсутствует или некорректен
 
-**WHEN** root не задан и не может быть найден, заданный root недоступен или не
-является каталогом, либо заданная search base отсутствует
+**WHEN** корень не задан и не может быть найден, заданный корень недоступен или
+не является каталогом либо отсутствует заданный базовый каталог поиска
 
 **THEN** результат MUST иметь `status: error`, включать диагностическую запись
-в `errors` и завершаться с кодом `2`; проверка MUST NOT возвращать clean или
-подменять root пустой областью.
+в `errors` и завершаться с кодом `2`; проверка MUST NOT возвращать чистый
+результат или подменять корень пустой областью.
 
-#### Scenario: Discovery находит несколько равноправных roots
+#### Scenario: Обнаружено несколько равноправных корней
 
-**WHEN** настроенные маркеры совпадают более чем с одним root
+**WHEN** настроенные маркеры совпадают более чем с одним корнем
 
 **THEN** результат MUST иметь `status: error`, `errors` MUST содержать
-`root_ambiguous` с отсортированным списком кандидатов, exit code MUST быть `2`,
-и проверка MUST NOT выбирать первый кандидат.
+`root_ambiguous` с отсортированным списком кандидатов, код завершения MUST быть
+`2`, и проверка MUST NOT выбирать первого кандидата.
 
 ### Requirement: configurable-source-scope
 
-#### Scenario: Семантика root-relative selectors
+#### Scenario: Семантика селекторов относительно корня
 
-**WHEN** конфигурация задаёт selector для исходных документов
+**WHEN** конфигурация задаёт селектор исходных документов
 
-**THEN** selector MUST быть точным root-relative path или glob с `/`; matching
-MUST быть регистрозависимым по нормализованным путям; `*` MUST соответствовать
-нулю или более символам, `?` — ровно одному символу, оба только внутри одного
-path-компонента; `**` MUST соответствовать нулю или более path-компонентам.
-Все остальные символы MUST трактоваться буквально. Absolute paths, обратный
-слеш как разделитель и выход за root через `..` MUST завершаться
+**THEN** селектор MUST быть точным путём относительно корня или glob-шаблоном с
+`/`; сопоставление MUST учитывать регистр нормализованных путей; `*` MUST соответствовать
+нулю или более символам, `?` — ровно одному символу, оба — только внутри одного
+компонента пути; `**` MUST соответствовать нулю или более компонентов пути.
+Все остальные символы MUST трактоваться буквально. Абсолютные пути, обратная
+косая черта в качестве разделителя и выход за корень через `..` MUST приводить к
 `invalid_configuration`.
 
-#### Scenario: Include selectors объединяются, exclusions применяются после них
+#### Scenario: Селекторы включения объединяются, исключения применяются после них
 
-**WHEN** конфигурация задаёт включения и исключения относительно root, а после
-их применения остаётся хотя бы один source file
+**WHEN** конфигурация задаёт включения и исключения относительно корня, а после
+их применения остаётся хотя бы один исходный файл
 
-**THEN** include selectors MUST объединяться как множество, совпавшие дубликаты
-путей MUST схлопываться, а union exclude selectors MUST применяться к этому
-множеству после включений; любое совпадение exclusion MUST исключать путь.
-Проверка MUST обработать каждый оставшийся файл либо сообщить input error;
-project-specific filenames и каталоги MUST NOT подразумеваться core.
+**THEN** селекторы включения MUST объединяться в множество, дубликаты совпавших
+путей MUST схлопываться, а объединение селекторов исключения MUST
+применяться к этому множеству после включений; любое совпадение с исключением
+MUST исключать путь. Проверка MUST обработать каждый оставшийся файл либо
+сообщить об ошибке входных данных; ядро MUST NOT подразумевать имена файлов и
+каталоги, специфичные для проекта.
 
-#### Scenario: Отдельный include selector ничего не выбирает
+#### Scenario: Отдельный селектор включения ничего не выбирает
 
-**WHEN** хотя бы один include selector не совпадает ни с одним допустимым
-source file, даже если другие include selectors совпали
-
-**THEN** результат MUST иметь `status: error`, `errors` MUST содержать
-`include_selector_no_match` и исходный selector, а exit code MUST быть `2`;
-scan MUST NOT начинаться.
-
-#### Scenario: Exclusion selector ничего не исключает
-
-**WHEN** заданный exclude selector не совпадает ни с одним файлом из
-объединённого include scope
+**WHEN** хотя бы один селектор включения не совпадает ни с одним допустимым
+исходным файлом, даже если другие селекторы включения совпали
 
 **THEN** результат MUST иметь `status: error`, `errors` MUST содержать
-`exclude_selector_no_match` и исходный selector, а exit code MUST быть `2`.
+`include_selector_no_match` и исходный селектор, а код завершения MUST быть `2`;
+сканирование MUST NOT начинаться.
 
-#### Scenario: Пустой source scope
+#### Scenario: Селектор исключения ничего не исключает
 
-**WHEN** include selectors не заданы либо после применения совпавших
-exclusions не осталось ни одного source file
+**WHEN** заданный селектор исключения не совпадает ни с одним файлом из
+объединённой области включения
 
 **THEN** результат MUST иметь `status: error`, `errors` MUST содержать
-`empty_scope`, exit code MUST быть `2`, и пустой scope MUST NOT трактоваться как
-clean. Если selector сам не совпал, MUST сообщаться selector-specific error,
-а не дублирующий `empty_scope`.
+`exclude_selector_no_match` и исходный селектор, а код завершения MUST быть `2`.
+
+#### Scenario: Пустая область исходных документов
+
+**WHEN** селекторы включения не заданы либо после применения совпавших
+исключений не осталось ни одного исходного файла
+
+**THEN** результат MUST иметь `status: error`, `errors` MUST содержать
+`empty_scope`, код завершения MUST быть `2`, и пустая область MUST NOT
+трактоваться как чистый результат. Если селектор сам не совпал, MUST сообщаться
+специфичная для селектора ошибка, а не дублирующая `empty_scope`.
 
 #### Scenario: Явно исключённый файл
 
-**WHEN** файл исключён настроенным правилом source scope
+**WHEN** файл исключён настроенным правилом области исходных документов
 
-**THEN** он MUST NOT сканироваться как source, MUST быть перечислен в
-`excluded_sources` с относительным путём и совпавшими exclude selectors, а
-`summary` MUST учитывать его в `source_files_excluded`; clean MAY означать
-только clean оставшегося объявленного scope.
+**THEN** он MUST NOT сканироваться как исходный файл, MUST быть перечислен в
+`excluded_sources` с относительным путём и совпавшими селекторами исключения, а
+`summary` MUST учитывать его в `source_files_excluded`; MAY сообщаться чистый
+результат только для оставшейся объявленной области.
 
 #### Scenario: Включённый файл нельзя обработать
 
-**WHEN** файл входит в source scope, но его невозможно прочитать или полностью
+**WHEN** файл входит в область исходных документов, но его невозможно прочитать или полностью
 обработать
 
-**THEN** результат MUST иметь `status: error` и exit code `2`; пропуск файла
-MUST NOT считаться явным исключением или позволять clean.
+**THEN** результат MUST иметь `status: error` и код завершения `2`; пропуск файла
+MUST NOT считаться явным исключением или позволять признать результат чистым.
 
 ### Requirement: profile-defined-family-model
 
-#### Scenario: Profile declares a reference family
+#### Scenario: Профиль объявляет семейство ссылок
 
-**WHEN** profile объявляет family для сканирования
+**WHEN** профиль объявляет семейство для сканирования
 
-**THEN** declaration MUST содержать уникальный в профиле identifier,
-syntax/pattern для detection и validation mode. Enabled family MUST иметь target
-catalog/registry и resolution rules; disabled и detection-only/unconfigured
-families MAY не иметь resolver. `reference.family` MUST сохранять точный
-identifier профиля. Core MUST NOT добавлять встроенные family IDs, syntax или
-domain-specific resolution rules; список identifiers MUST NOT быть закрытым
-enum.
+**THEN** объявление MUST содержать уникальный в профиле идентификатор, синтаксис/
+шаблон обнаружения и режим проверки. Включённое семейство MUST иметь целевой
+каталог/реестр и правила разрешения; отключённые семейства и семейства в режиме
+обнаружения/без настройки (`detection-only`/`unconfigured`) MAY не иметь средства разрешения.
+`reference.family` MUST сохранять точный идентификатор профиля. Ядро MUST NOT
+добавлять встроенные идентификаторы семейств, синтаксис или предметные правила
+разрешения; список идентификаторов MUST NOT быть закрытым перечислением.
 
-#### Scenario: Enabled family lacks required resolution data
+#### Scenario: Для включённого семейства не хватает обязательных данных разрешения
 
-**WHEN** family включён для проверки, но его обязательные resolution rules или
-target catalog/registry отсутствуют, нечитаемы или непригодны
+**WHEN** семейство включено для проверки, но обязательные правила разрешения или
+целевой каталог/реестр отсутствуют, нечитаемы или непригодны
 
-**THEN** результат MUST иметь `status: error`, сообщить configuration/input
-error и завершиться с кодом `2`; неполный enabled family MUST NOT выглядеть как
-clean.
+**THEN** результат MUST иметь `status: error`, сообщить об ошибке конфигурации
+или входных данных и завершиться с кодом `2`; неполное включённое семейство MUST
+NOT выглядеть как чистое.
 
-#### Scenario: Family находится в detection-only/unconfigured mode
+#### Scenario: Семейство работает в режиме обнаружения без настройки
 
-**WHEN** profile явно объявляет identifier и syntax family, но задаёт для него
-detection-only/unconfigured mode без resolution rules или target registry
+**WHEN** профиль явно объявляет идентификатор и синтаксис семейства, но задаёт
+для него режим обнаружения/без настройки (`detection-only`/`unconfigured`) без правил разрешения или целевого
+реестра
 
-**THEN** syntax detection MUST работать, registry lookup MUST NOT выполняться,
-а найденный candidate MUST быть выдан как `unscanned_reference` с
-`reason: family_unconfigured`, source location, `reference.family` из профиля,
-исходным raw reference и `target: null`. Такое состояние MUST NOT давать clean.
+**THEN** обнаружение по синтаксису MUST работать, поиск в реестре MUST NOT
+выполняться, а найденный кандидат MUST выдаваться как `unscanned_reference` с
+`reason: family_unconfigured`, местоположением в исходном файле,
+`reference.family` из профиля, исходной ссылкой `raw` и `target: null`. Такое
+состояние MUST NOT давать чистый результат.
 
-#### Scenario: Проверка family отключена
+#### Scenario: Проверка семейства отключена
 
-**WHEN** проходит допустимое сканирование (в профиле есть хотя бы одна enabled
-family), source соответствует syntax отключённой profile family
+**WHEN** выполняется допустимое сканирование (в профиле есть хотя бы одно
+включённое семейство), а исходный файл соответствует синтаксису отключённого
+семейства из профиля
 
-**THEN** syntax detection MUST оставаться активным, registry disabled family
-MUST NOT запрашиваться, а candidate MUST быть выдан как
-`unscanned_reference` с `reason: family_disabled`, source location,
-`reference.family` из профиля, исходным raw reference и `target: null`.
-При отсутствии input/configuration errors такой finding MUST давать aggregate
-`status: findings` и exit code `1`; `family_disabled` MUST иметь приоритет над
-причиной resolution, которая потребовала бы проверки включённого family.
+**THEN** обнаружение по синтаксису MUST оставаться активным, реестр отключённого
+семейства MUST NOT запрашиваться, а кандидат MUST выдаваться как
+`unscanned_reference` с `reason: family_disabled`, местоположением в исходном
+файле, `reference.family` из профиля, исходной ссылкой `raw` и `target: null`.
+При отсутствии ошибок входных данных или конфигурации такой результат MUST
+приводить к общему `status: findings` и коду завершения `1`; `family_disabled`
+MUST иметь приоритет над причиной разрешения, которая потребовала бы проверки
+включённого семейства.
 
-#### Scenario: Ни одна family не включена
+#### Scenario: Ни одно семейство не включено
 
-**WHEN** profile не содержит ни одной enabled family
+**WHEN** профиль не содержит ни одного включённого семейства
 
 **THEN** результат MUST иметь `status: error`, `errors` MUST содержать
-`no_family_enabled`, exit code MUST быть `2`, сканирование MUST NOT начинаться,
-а `findings` MUST быть пустым. Пустой набор проверок MUST NOT трактоваться как
-clean.
+`no_family_enabled`, код завершения MUST быть `2`, сканирование MUST NOT
+начинаться, а `findings` MUST быть пустым. Пустой набор проверок MUST NOT
+трактоваться как чистый результат.
 
 ### Requirement: profile-defined-reference-resolution
 
-Для каждого candidate core использует identifier и resolution rules именно той
-family, чей профильный syntax его распознал. В concrete format v1 конкретная
-конфигурация ограничена `exact-reference-resolution-v1`; логическая модель
-profile-defined rules сохраняется для будущих resolution modes.
+Для каждого кандидата ядро использует идентификатор и правила разрешения именно
+того семейства, синтаксис которого из профиля распознал этот кандидат. В формате
+формате `concrete-profile-format-v1` конкретная конфигурация ограничена
+`exact-reference-resolution-v1`; логическая модель правил, определяемых
+профилем, сохраняется для будущих режимов разрешения.
 
-#### Scenario: Candidate распознан настроенным family pattern
+#### Scenario: Кандидат распознан шаблоном семейства из профиля
 
-**WHEN** source соответствует syntax/pattern, объявленному для family в профиле
+**WHEN** исходный файл соответствует синтаксису/шаблону, объявленному в профиле для семейства
 
-**THEN** candidate MUST быть отнесён к точному profile identifier этой family;
-исходный `reference.raw` и source location MUST сохраняться. Core MUST NOT
-переименовывать family по содержимому reference или подставлять другой resolver.
+**THEN** кандидат MUST быть отнесён к точному идентификатору семейства из
+профиля; исходные `reference.raw` и местоположение MUST сохраняться. Ядро MUST
+NOT переименовывать семейство по содержимому ссылки или подставлять другое
+средство разрешения.
 
-#### Scenario: Enabled profile rules разрешают ровно один target
+#### Scenario: Правила включённого профиля разрешают ровно одну цель
 
-**WHEN** family включён, его resolution rules применимы и сопоставляют candidate
-ровно с одним target в его настроенном catalog/registry
+**WHEN** семейство включено, его правила разрешения применимы и сопоставляют
+кандидата ровно с одной целью в настроенном для него каталоге/реестре
 
-**THEN** candidate MUST учитываться как resolved согласно этим rules; lookup
-MUST быть ограничен target sources, явно заданными для этой family.
+**THEN** кандидат MUST считаться разрешённым согласно этим правилам; поиск MUST
+быть ограничен целевыми источниками, явно заданными для этого семейства.
 
-#### Scenario: Enabled profile rules не находят target
+#### Scenario: Правила включённого профиля не находят цель
 
-**WHEN** family включён, но заданные resolution rules не находят target
+**WHEN** семейство включено, но заданные правила разрешения не находят цель
 
-**THEN** проверка MUST добавить `unresolved_reference` с source, profile-defined
-`reference.family`, исходным `reference.raw`, `target: null`, `status:
-unresolved`, `reason: null` и диагностическим `message`.
+**THEN** проверка MUST добавить `unresolved_reference` с исходным файлом,
+`reference.family` из профиля, исходным `reference.raw`, `target: null`,
+`status: unresolved`, `reason: null` и диагностическим `message`.
 
-#### Scenario: Profile rules находят несколько targets
+#### Scenario: Правила профиля находят несколько целей
 
-**WHEN** enabled family resolution rules сопоставляют candidate с несколькими
-targets
+**WHEN** правила разрешения включённого семейства сопоставляют кандидата с
+несколькими целями
 
-**THEN** проверка MUST добавить `ambiguous_reference` с source,
-profile-defined `reference.family`, исходным `reference.raw`, `status: ambiguous`
-и `message`; выбирать первый target запрещено.
+**THEN** проверка MUST добавить `ambiguous_reference` с исходным файлом,
+`reference.family` из профиля, исходным `reference.raw`, `status: ambiguous` и
+`message`; выбирать первую цель запрещено.
 
-#### Scenario: Syntax не объявлен в профиле
+#### Scenario: Синтаксис не объявлен в профиле
 
-**WHEN** документ содержит текст, который не соответствует syntax ни одной
-объявленной profile family
+**WHEN** документ содержит текст, который не соответствует синтаксису ни одного
+объявленного в профиле семейства
 
-**THEN** core MUST NOT угадывать family или invent resolver; clean MUST
-ограничиваться синтаксисами, объявленными в profile inventory.
+**THEN** ядро MUST NOT угадывать семейство или изобретать средство разрешения;
+чистый результат MUST ограничиваться синтаксисами, объявленными в перечне
+профиля.
 
 ### Requirement: coverage-accounting
 
-#### Scenario: Распознанный reference не разрешён или не проверен
+#### Scenario: Распознанная ссылка не разрешена или не проверена
 
-**WHEN** распознанный candidate отсутствует в registry, неоднозначен или не
+**WHEN** распознанный кандидат отсутствует в реестре, неоднозначен или не
 проверен
 
-**THEN** он MUST попасть в findings как unresolved, ambiguous или unscanned;
-`summary` MUST учитывать его, а `status: clean` MUST быть запрещён.
+**THEN** он MUST попасть в `findings` со статусом `unresolved`, `ambiguous` или
+`unscanned`; `summary` MUST учитывать его, а `status: clean` MUST быть запрещён.
 
-#### Scenario: Все распознанные references в scope разрешены
+#### Scenario: Все распознанные ссылки в области проверки разрешены
 
-**WHEN** root, входы и registries валидны, source scope непуст и полностью
-обработан, а все распознанные references разрешены однозначно
+**WHEN** корень, входные данные и реестры корректны, область исходных документов
+непуста и полностью обработана, а все распознанные ссылки однозначно разрешены
 
-**THEN** результат MUST иметь `status: clean` и exit code `0`; clean MUST
-относиться только к объявленному scope и включённым семействам.
+**THEN** результат MUST иметь `status: clean` и код завершения `0`; чистый
+результат MUST относиться только к объявленной области и включённым семействам.
 
 ### Requirement: stable-json-result
 
-#### Scenario: JSON запрошен для любого исхода проверки
+#### Scenario: JSON запрошен для любого результата проверки
 
-**WHEN** результат выдаётся в машинном JSON-режиме, включая findings и
-input/configuration errors
+**WHEN** результат выдаётся в машиночитаемом JSON-режиме, включая результаты и
+ошибки входных данных/конфигурации
 
-**THEN** он MUST содержать `schema_version`, top-level `status`, `families`,
-`findings`, `errors`, `excluded_sources` и `summary`; каждый finding MUST
+**THEN** он MUST содержать `schema_version`, верхнеуровневый `status`, `families`,
+`findings`, `errors`, `excluded_sources` и `summary`; каждая запись в `findings` MUST
 содержать `kind`, `source`, `reference`, `target`, `status`, `reason` и
 `message`; `kind` MUST быть одним из `unresolved_reference`,
-`ambiguous_reference` или `unscanned_reference`, а finding `status` — одним из
+`ambiguous_reference` или `unscanned_reference`, а `status` записи — одним из
 `unresolved`, `ambiguous` или `unscanned`. Для `unresolved_reference` и
 `ambiguous_reference` `reason` MUST быть `null`; для `unscanned_reference` он
-MUST быть непустым стабильным reason identifier: core reasons включают
-`family_disabled` и `family_unconfigured`, профиль MAY объявить дополнительные
-reasons. `reference.family` MUST быть точным identifier family из активного
-profile; множество таких identifiers открыто и определяется конфигурацией, а не
-core enum. Имена вроде `requirement`, `decision` или `invariant` являются только
-примерами profile IDs. `families` MUST перечислять только profile families, чьи
-проверки включены. `source` MUST иметь поля `path` и `line`, `reference` —
+MUST быть непустым стабильным идентификатором причины: стандартные причины ядра
+включают `family_disabled` и `family_unconfigured`, профиль MAY объявить
+дополнительные причины. `reference.family` MUST быть точным идентификатором
+семейства из активного профиля; множество таких идентификаторов открыто и
+определяется конфигурацией, а не закрытым перечислением ядра. Имена вроде
+`requirement`, `decision` или `invariant` — только примеры идентификаторов
+профиля. `families` MUST перечислять только семейства профиля с включёнными проверками.
+`source` MUST иметь поля `path` и `line`, `reference` —
 `family` и `raw`; `target` MUST быть `null` либо объектом с `path` и `id`. Все
-поля findings MUST присутствовать; отсутствующие значения кодируются `null`, а
-не исключением поля. Top-level `status` MUST быть одним из `clean`, `findings`
-или `error`: наличие хотя бы одной ошибки требует `error`; без ошибок хотя бы
-один finding требует `findings`; `clean` допускается только при полном
-сканировании и отсутствии findings/errors.
+поля записи MUST присутствовать; отсутствующие значения кодируются `null`, а
+не исключением поля. Верхнеуровневый `status` MUST быть одним из `clean`, `findings`
+или `error`: наличие хотя бы одной ошибки требует `error`; при отсутствии ошибок
+хотя бы одна запись в `findings` требует `findings`; `clean` допускается только при полном
+сканировании и отсутствии результатов и ошибок.
 
-#### Scenario: Структура JSON errors
+#### Scenario: Структура ошибок JSON
 
 **WHEN** проверка возвращает одну или несколько ошибок входа/конфигурации
 
@@ -561,15 +582,15 @@ core enum. Имена вроде `requirement`, `decision` или `invariant` я
 `selector`, `family`, `candidates` и `message`; неприменимые `path`, `selector`
 и `family` MUST быть `null`, `candidates` MUST всегда быть массивом, а
 `message` MUST быть детерминированным. `path` MUST быть относительно выбранного
-root; для неоднозначного root `path` MUST быть `null`, а `candidates` MUST
-содержать пути относительно search base. Допустимые значения `kind`:
+корня; для неоднозначного корня `path` MUST быть `null`, а `candidates` MUST
+содержать пути относительно базового каталога поиска. Допустимые значения `kind`:
 `root_missing`, `root_invalid`, `root_ambiguous`, `include_selector_no_match`,
 `exclude_selector_no_match`, `empty_scope`, `no_family_enabled`,
 `missing_registry`, `invalid_registry`, `invalid_profile`,
 `profile_not_approved`, `profile_approval_stale`, `input_unreadable` и
 `invalid_configuration`.
 
-#### Scenario: JSON summary и exclusions имеют фиксированную форму
+#### Scenario: Сводка JSON и исключения имеют фиксированную форму
 
 **WHEN** формируется JSON-результат, в том числе с нулевыми счётчиками
 
@@ -578,83 +599,84 @@ root; для неоднозначного root `path` MUST быть `null`, а `
 `references_unresolved`, `references_ambiguous`, `references_unscanned`,
 `finding_count` и `error_count`; все поля MUST присутствовать. Каждый элемент
 `excluded_sources` MUST содержать `path` и `selectors`, где `selectors` —
-отсортированный массив совпавших exclude selectors.
+отсортированный массив совпавших селекторов исключения.
 
-#### Scenario: Summary counts соответствуют результату
+#### Scenario: Счётчики сводки соответствуют результату
 
-**WHEN** формируется summary полностью или частично выполненного сканирования
+**WHEN** формируется сводка полностью или частично выполненного сканирования
 
 **THEN** `finding_count` MUST совпадать с количеством элементов `findings`,
 `error_count` — с количеством элементов `errors`, а `references_detected` MUST
 равняться сумме `references_resolved`, `references_unresolved`,
 `references_ambiguous` и `references_unscanned`. Все счётчики MUST учитывать
-только полностью обработанные source files. `scan_complete` MUST быть `true`
-ровно тогда, когда каждый source file эффективного scope полностью обработан и
-input errors отсутствуют; во всех остальных случаях `scan_complete` MUST быть
+только полностью обработанные исходные файлы. `scan_complete` MUST быть `true`
+ровно тогда, когда каждый исходный файл эффективной области полностью обработан и
+ошибки входных данных отсутствуют; во всех остальных случаях `scan_complete` MUST быть
 `false`.
 
-#### Scenario: Одинаковые входы проверяются повторно
+#### Scenario: Повторная проверка одинаковых входных данных
 
-**WHEN** нормализованные inputs и configuration не изменились
+**WHEN** нормализованные входные данные и конфигурация не изменились
 
 **THEN** JSON MUST быть эквивалентным между запусками, а порядок массивов MUST
-быть детерминированным: `families` — по identifier; `findings` — по
+быть детерминированным: `families` — по идентификатору; `findings` — по
 `source.path`, `source.line`, `reference.family`, `reference.raw`, `kind`;
 `excluded_sources` — по `path`, а `selectors` внутри — лексикографически;
 `errors` — по `kind`, `path`, `selector`, `family`, `candidates`, `message`.
-Для сортировки `null` предшествует строке, строки сравниваются по нормализованной
+При сортировке `null` предшествует строке, строки сравниваются по нормализованной
 форме, а элементы `candidates` сортируются лексикографически. Пути MUST быть
-root-relative и использовать `/`; timestamps и machine-specific absolute paths
-MUST NOT менять результат.
+относительными к корню и использовать `/`; временные метки и абсолютные пути,
+зависящие от машины, MUST NOT менять результат.
 
-#### Scenario: Ошибка preflight до сканирования
+#### Scenario: Ошибка предварительной проверки до сканирования
 
-**WHEN** обнаружена ошибка profile/status, root, конфигурации, selector или
-target catalog до обработки source files
+**WHEN** до обработки исходных файлов обнаружена ошибка профиля/статуса, корня,
+конфигурации, селектора или целевого каталога
 
 **THEN** сканирование MUST NOT начинаться, `findings` MUST быть пустым,
-`summary.scan_complete` MUST быть `false`, все обнаруженные preflight errors MUST
-быть перечислены в `errors`, а top-level `status` MUST быть `error`.
+`summary.scan_complete` MUST быть `false`, все обнаруженные предварительные
+ошибки MUST быть перечислены в `errors`, а верхнеуровневый `status` MUST быть `error`.
 
-#### Scenario: Input error во время сканирования сохраняет частичные findings
+#### Scenario: Ошибка входных данных при сканировании сохраняет частичные результаты
 
-**WHEN** один из source files невозможно прочитать или обработать во время
+**WHEN** один из исходных файлов невозможно прочитать или обработать во время
 сканирования
 
-**THEN** этот source file MUST быть пропущен целиком с error `input_unreadable`,
-обработка остальных source files MUST продолжиться, а findings от полностью
+**THEN** этот исходный файл MUST быть пропущен целиком с ошибкой `input_unreadable`,
+обработка остальных исходных файлов MUST продолжиться, а результаты полностью
 обработанных файлов MUST остаться в JSON. Счётчики MUST учитывать только
 полностью обработанные файлы, `summary.scan_complete` MUST быть `false`,
-top-level `status` MUST быть `error`, а exit code MUST быть `2` независимо от
-наличия частичных findings.
+верхнеуровневый `status` MUST быть `error`, а код завершения MUST быть `2` независимо от
+наличия частичных результатов.
 
 ### Requirement: exit-codes
 
-#### Scenario: Проверка чиста
+#### Scenario: Проверка не выявила проблем
 
-**WHEN** соблюдены все условия clean и findings/errors отсутствуют
+**WHEN** соблюдены все условия чистого результата и результаты/ошибки отсутствуют
 
 **THEN** процесс MUST завершиться с кодом `0`.
 
-#### Scenario: Найдены проблемы ссылок или unscanned candidates
+#### Scenario: Найдены проблемы со ссылками или непроверенные кандидаты
 
-**WHEN** проверка полностью обработала вход, но есть unresolved, ambiguous или
-unscanned findings и input/configuration errors отсутствуют
+**WHEN** проверка полностью обработала входные данные, но имеются результаты со
+статусами `unresolved`, `ambiguous` или `unscanned`, а ошибки входных данных и
+конфигурации отсутствуют
 
 **THEN** процесс MUST завершиться с кодом `1`.
 
-#### Scenario: Ошибка входа или конфигурации
+#### Scenario: Ошибка входных данных или конфигурации
 
-**WHEN** root, source scope, registry, файл или конфигурация не позволяют
-выполнить полную проверку
+**WHEN** корень, область исходных документов, реестр, файл или конфигурация не
+позволяют выполнить полную проверку
 
-**THEN** процесс MUST завершиться с кодом `2`; при одновременных findings код
+**THEN** процесс MUST завершиться с кодом `2`; при одновременном наличии `findings` код
 `2` имеет приоритет над кодом `1`.
 
 ### Requirement: docs-links-cli-contract
 
 `groundwork` MUST предоставлять команду `docs.links`. Результат MUST
-соответствовать `stable-json-result`, а exit code — `exit-codes`.
+соответствовать `stable-json-result`, а код завершения — `exit-codes`.
 
 #### Scenario: Успешный запуск
 
@@ -662,128 +684,132 @@ unscanned findings и input/configuration errors отсутствуют
 `groundwork docs.links --profile <path> [--root <path>] [--output <path>]
 [--pretty]`
 
-**THEN** результат MUST записываться как contract JSON
+**THEN** результат MUST записываться в формате JSON согласно контракту
 
-**AND** exit code MUST быть `0` для clean, `1` для findings и `2` для error.
+**AND** код завершения MUST быть `0` для чистого результата, `1` при наличии
+результатов и `2` при ошибке.
 
-#### Scenario: Вывод
+#### Scenario: Вывод результата
 
 **WHEN** `--output` не задан
 
-**THEN** компактный JSON с завершающим `\n` MUST писаться в stdout.
+**THEN** компактный JSON с завершающим `\n` MUST записываться в стандартный вывод.
 
 **WHEN** задан `--output`
 
-**THEN** тот же JSON MUST писаться в файл
+**THEN** тот же JSON MUST записываться в файл
 
-**AND** stdout MUST оставаться пустым.
+**AND** стандартный вывод MUST оставаться пустым.
 
 **WHEN** задан `--pretty`
 
-**THEN** JSON MUST быть отформатирован с отступом в два пробела.
+**THEN** JSON MUST форматироваться с отступом в два пробела.
 
-#### Scenario: Root precedence
+#### Scenario: Приоритет корня
 
 **WHEN** задан `--root`
 
-**THEN** он MUST использоваться как request root и иметь приоритет над
-configured root и discovery.
+**THEN** он MUST использоваться как корень запроса и иметь приоритет над
+корнем из конфигурации и обнаружением.
 
-Relative `--root` MUST разрешаться от текущей директории как контекста запроса.
+Относительный `--root` MUST разрешаться относительно текущей директории,
+выступающей контекстом запроса.
 
 #### Scenario: Обязательный профиль
 
 **WHEN** `--profile` отсутствует
 
-**THEN** команда MUST напечатать usage в stderr
+**THEN** команда MUST напечатать справку по использованию в стандартный поток ошибок
 
-**AND** завершиться exit code `2` без JSON.
+**AND** завершиться с кодом `2` без JSON.
 
 #### Scenario: Служебные команды
 
 **WHEN** пользователь выполняет `groundwork version`
 
-**THEN** версия MUST печататься в stdout и exit code MUST быть `0`.
+**THEN** версия MUST печататься в стандартный вывод, а код завершения MUST быть `0`.
 
 **WHEN** пользователь выполняет `groundwork help` или
 `groundwork docs.links --help`
 
-**THEN** usage MUST печататься и exit code MUST быть `0`.
+**THEN** справка по использованию MUST печататься, а код завершения MUST быть `0`.
 
 ### Requirement: docs-links-io-error-mapping
 
-Ожидаемые ошибки ввода/конфигурации MUST становиться contract errors, а не
-panic или необработанной Go-ошибкой CLI. Форма результата MUST соответствовать
+Ожидаемые ошибки ввода/конфигурации MUST представляться как контрактные ошибки,
+а не паника или необработанная ошибка Go в CLI. Форма результата MUST соответствовать
 `stable-json-result`.
 
 #### Scenario: Ошибка профиля
 
-**WHEN** profile file не читается
+**WHEN** файл профиля не читается
 
-**THEN** результат MUST содержать `input_unreadable`, exit code `2`
+**THEN** результат MUST содержать `input_unreadable`, код завершения `2`
 
-**AND** scan MUST NOT начинаться.
+**AND** сканирование MUST NOT начинаться.
 
 #### Scenario: Ошибка источника
 
-**WHEN** выбранный source file не читается
+**WHEN** выбранный исходный файл не читается
 
-**THEN** результат MUST содержать `input_unreadable` с path этого файла
+**THEN** результат MUST содержать `input_unreadable` с путём этого файла
 
-**AND** остальные source files MUST сканироваться
+**AND** остальные исходные файлы MUST сканироваться
 
 **AND** `summary.scan_complete` MUST быть `false`.
 
-#### Scenario: Незавершённый прогон
+#### Scenario: Незавершённая проверка
 
-**WHEN** результат содержит input/configuration error или engine error
+**WHEN** результат содержит ошибку входных данных/конфигурации или ошибку ядра
 
 **THEN** `status` MUST быть `error`
 
-**AND** exit code MUST быть `2`
+**AND** код завершения MUST быть `2`
 
-**AND** результат MUST NOT трактоваться как clean.
+**AND** результат MUST NOT трактоваться как чистый.
 
 ### Requirement: semantic-limits-and-portability
 
-#### Scenario: Первый синтетический fixture для v0.1
+#### Scenario: Первая синтетическая фикстура для v0.1
 
 **WHEN** принимается реализация первого среза `docs.links`
 
-**THEN** synthetic fixture MUST использовать минимум две нейтральные
-profile-defined families с разными configured patterns и registries/catalogs;
-минимум одна family MUST быть disabled, и минимум одна проверка MUST показать
-unresolved или ambiguous resolution. Profile для fixture scan MUST иметь
-`status: approved` и human approval record; отдельный draft profile case MUST
-подтверждать preflight block. Fixture MUST проверять family IDs из профиля и
-MUST NOT требовать project-specific syntax, paths или identifiers как core
-defaults.
+**THEN** синтетическая фикстура MUST использовать как минимум два нейтральных
+семейства, определённых профилем, с разными настроенными шаблонами и
+реестрами/каталогами; как минимум одно семейство MUST быть отключено, а как
+минимум одна проверка MUST показывать неразрешённую или неоднозначную ссылку.
+Профиль для сканирования фикстуры MUST иметь `status: approved` и запись об
+одобрении человеком; отдельный случай с черновым профилем MUST подтверждать
+блокировку на предварительной проверке. Фикстура MUST проверять идентификаторы
+семейств из профиля и MUST NOT требовать синтаксис, пути или идентификаторы,
+специфичные для проекта, в качестве значений по умолчанию ядра.
 
 #### Scenario: Структурная ссылка указывает на существующую цель
 
-**WHEN** target существует и структурно разрешается
+**WHEN** цель существует и структурно разрешается
 
 **THEN** результат MUST NOT утверждать, что цель семантически соответствует
-смыслу prose или авторскому намерению.
+смыслу текста или авторскому замыслу.
 
 #### Scenario: Заявляется переносимость
 
 **WHEN** предлагается заявить переносимость `docs.links`
 
-**THEN** evidence MUST включать синтетическую фикстуру и результаты минимум на
-двух несвязанных внешних репозиториях с **различающимися family
-configurations** (разные family IDs и/или syntax patterns/registries), clean
-controls и искусственно внесёнными дефектами; validation MUST NOT
-ограничиваться одинаковой project-specific грамматикой в обоих репозиториях.
-Отчёт MUST фиксировать false positives, false negatives, повторяемость,
-стоимость настройки и человеческую приёмку/триаж. До такой evidence
+**THEN** подтверждающие данные MUST включать синтетическую фикстуру и результаты
+как минимум на двух несвязанных внешних репозиториях с **различающимися
+конфигурациями семейств** (разные идентификаторы семейств и/или шаблоны
+синтаксиса/реестры), контрольными случаями без дефектов и искусственно внесёнными
+дефектами; проверка MUST NOT ограничиваться одинаковой грамматикой,
+специфичной для проекта, в обоих репозиториях. Отчёт MUST фиксировать ложные
+срабатывания, пропуски дефектов, повторяемость, стоимость настройки и человеческую
+приёмку и разбор результатов. До сбора таких подтверждающих данных
 переносимость MUST NOT заявляться.
 
-#### Scenario: Запрашивается поведение вне scope
+#### Scenario: Запрашивается поведение вне области действия
 
-**WHEN** речь идёт о внешних URL, `file.py:line`, consistency/freshness, ADR
-status, instrument checks, LLM judging, project-specific доменах или harness
-workflow
+**WHEN** речь идёт о внешних URL, `file.py:line`, согласованности/актуальности,
+статусе ADR, проверках инструментов, оценке с помощью LLM, доменах,
+специфичных для проекта или процессе работы среды
 
 **THEN** оно MUST оставаться за пределами контракта v0.1 и MUST NOT
 представляться как реализуемое требование `docs.links`.
