@@ -1,0 +1,32 @@
+# Задачи: self-check
+
+Все пункты требуют фактической проверки. Локальные Go-команды не запускаются;
+компиляция и тесты выполняются в GitHub Actions.
+
+## Документационное ревью
+
+- [ ] 1. Провести review proposal, design, delta spec и tasks; принять решение
+  по output self-check, форме assertions и минимальному manifest scope.
+- [ ] 2. Зафиксировать отдельное contract acceptance пользователя до реализации.
+- [ ] 3. Подтвердить границу: self-check потребляет checks core, но core не
+  зависит от self-check; обычный `docs.links` scan не меняется.
+
+## Реализация
+
+- [ ] 4. Добавить и валидировать self-check manifest contract с root-relative
+  paths, unique case IDs и deterministic ordering.
+- [ ] 5. Реализовать явную команду `groundwork self-check` без автоматического
+  запуска из `docs.links`.
+- [ ] 6. Реализовать сравнение expected exit/status/result fields и optional
+  reference expectations без изменения пользовательского result schema.
+- [ ] 7. Добавить positive cases для существующих repository-owned fixtures.
+- [ ] 8. Добавить deliberately broken case и проверить детерминированный failure;
+  self-check не должен менять files.
+- [ ] 9. Добавить unit/manifest tests и documentation for profile/fixture authors.
+- [ ] 10. Добавить self-check job в GitHub Actions и записать успешный run.
+
+## Приёмка и архивирование
+
+- [ ] 11. Провести implementation review и получить отдельную human acceptance.
+- [ ] 12. Свести delta с canonical spec и архивировать bundle только после
+  финальной приёмки.
