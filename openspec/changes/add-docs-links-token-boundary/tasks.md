@@ -18,7 +18,9 @@
   `docs/llm-profile-authoring.md` с выбором параметров, ограничениями и approval.
 - [x] 8. Создать OpenSpec proposal/design/spec delta и оставить README portability
   claim без изменений.
-- [ ] 9. Проверить в CI `gofmt`, `go test ./...`, `go vet ./...`, build и
-  кросс-сборки. В этой среде Go-команды запрещены; результаты ожидаются от CI.
+- [x] 9. Проверить в CI `gofmt`, `go test ./...`, `go vet ./...`, build и
+  кросс-сборки. В этой среде Go-команды запрещены; результаты получены в
+  GitHub Actions run `49263793955` для commit
+  `12b9924e6854e6acf4a43f40c24be56f93bd7347`: все jobs завершились успешно.
 - [ ] 10. Провести финальное human acceptance и только после неё архивировать
   bundle/сводить delta в канонический spec.
