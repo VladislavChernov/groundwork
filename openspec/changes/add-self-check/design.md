@@ -53,10 +53,16 @@ CI запускает self-check на repository-owned manifest и fixtures. Fai
 блокирует merge. Human/LLM authoring guide может рекомендовать добавлять case для
 нового profile/fixture, но core не вызывает LLM и не создаёт case автоматически.
 
-## Неопределённости для документационного ревью
+## Решения для первого среза
 
-- Нужен ли отдельный JSON output self-check или достаточно стабильного текста и
-  exit code в первом срезе.
-- Должен ли manifest поддерживать только JSON expected result или также
-  компактные assertions по полям.
-- Какой минимальный набор existing cases обязательно включить в первый manifest.
+- Self-check пишет стабильный JSON-результат в stdout; человекочитаемая
+  диагностика может дублироваться в stderr. JSON self-check является отдельным
+  контрактом и не изменяет `docs.links` result schema.
+- Manifest cases используют полные expected JSON и optional
+  `expected_references`; компактные assertions не входят в первый срез.
+- Первый repository-owned manifest покрывает существующие docs.links fixture
+  cases: clean, findings, invalid/preflight и approval cases. Внешние
+  portability profiles и сетевые источники не включаются.
+
+Эти решения являются частью предлагаемого контракта и требуют contract
+acceptance до реализации.

@@ -48,3 +48,13 @@ Self-check должен обнаруживать рассогласование 
 пройти на положительных cases, а намеренно нарушенный expected value должен дать
 детерминированное failure без изменения tracked files. Финальная приёмка требует
 отдельного решения пользователя; после неё delta сводится с канонической spec.
+
+## Предлагаемые решения открытых вопросов
+
+- Self-check выдаёт стабильный machine-readable JSON в stdout; короткое
+  человекочитаемое описание допускается в stderr. Это позволяет CI и будущему
+  harness разбирать failure без scraping текста.
+- Первый срез использует полные expected JSON для cases и optional
+  `expected_references`; компактные assertions остаются последующим расширением.
+- Первый manifest включает существующие repository-owned docs.links fixture cases,
+  включая clean, findings и preflight/approval cases, но не внешние репозитории.

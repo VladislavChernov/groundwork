@@ -60,6 +60,30 @@ Self-check MUST сравнивать ожидаемый exit/status и конт�
 **THEN** self-check MUST завершиться ненулевым кодом, назвать case и показать
 детерминированное различие, не исправляя expected files.
 
+### Requirement: self-check-json-result
+
+Self-check MUST выдавать отдельный стабильный JSON-результат в stdout. Этот
+результат MUST описывать status, cases, failing cases и diagnostics, но MUST NOT
+изменять result schema пользовательской команды `docs.links`.
+
+#### Scenario: Self-check result is machine-readable
+
+**WHEN** self-check завершается после выполнения manifest
+
+**THEN** stdout MUST содержать валидный JSON с детерминированным порядком cases
+и diagnostics
+
+**AND** каждый case MUST содержать identifier, expected outcome, actual outcome и
+status.
+
+#### Scenario: Human-readable diagnostics
+
+**WHEN** self-check сообщает mismatch
+
+**THEN** stderr MAY содержать краткое описание для человека
+
+**AND** machine-readable result MUST оставаться доступным в stdout.
+
 ### Requirement: self-check-deterministic-and-isolated
 
 Self-check MUST выполнять cases детерминированно и MUST NOT записывать в profile,
