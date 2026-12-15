@@ -1,0 +1,17 @@
+---
+name: ci-watcher
+description: Deterministically monitor the verify workflow for the current PR commit
+---
+
+# CI watcher
+
+After pushing a branch with an open PR, obtain the pushed SHA and run
+`/ci-watch --Repository owner/name --PullRequest <number> --Sha <sha>` before
+claiming CI success or attempting merge.
+
+The command selects the `pull_request` run for the exact SHA and waits for all
+jobs declared by `scripts/ci-watch.ps1`. A missing run, missing job, timeout,
+cancellation or non-success conclusion is a failure state. Failed job logs may
+be downloaded only to the explicitly supplied log directory.
+
+Never print or commit the GitHub credential. Never merge as part of the watcher.
