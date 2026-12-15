@@ -15,6 +15,8 @@ approval record.
 
 - `repository_root` или доступный read-only checkout;
 - предполагаемый source scope (include/exclude selectors), если он известен;
+- предполагаемые типы документов (`plain`/`markdown`) и selectors для них,
+  если профиль должен исключать Markdown code regions;
 - известные catalogs/registries или места, где их искать;
 - ограничения и ожидаемую область проверки.
 
@@ -27,9 +29,15 @@ approval record.
 LLM возвращает в ответе, не записывая в repository, два артефакта:
 
 1. **Profile draft** по формату из [`profile-schema.md`](profile-schema.md):
-   `metadata.profile_version`, `status: draft`, `approval: null`, root/source scope
-   и profile-defined families. Syntax — `template-v1`, каталоги — `records`,
-   resolution — `exact`/`exactly_one`.
+    `metadata.profile_version`, `status: draft`, `approval: null`, root/source scope
+    и profile-defined families. Syntax — `template-v1`, каталоги — `records`,
+    resolution — `exact`/`exactly_one`.
+
+При объявлении `source_scope.source_types` LLM должна привести evidence для
+границ документов и явно указать, какие файлы остаются `plain`. Человек должен
+проверить last-match-wins, исключения effective scope и то, что fenced/inline
+code filtering соответствует ожиданиям. Добавление или изменение непустого
+`source_types` требует новой версии профиля и повторного approval.
 2. **Evidence report** в Markdown со следующими разделами:
    - repository/scope inspected, exclusions и файлы, которые не удалось осмотреть;
    - таблица family: предложенный identifier, наблюдаемый syntax, реальные примеры,

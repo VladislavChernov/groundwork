@@ -254,6 +254,22 @@ Exit codes:
 При input/configuration error top-level JSON status — `error`, и exit code `2`
 имеет приоритет: частичные findings не превращают результат в clean.
 
+### Типы исходных документов и Markdown-фильтр
+
+`source_scope.source_types` — optional массив записей `{selector, type}` с
+типом `plain` или `markdown`. Тип задаётся только профилем, а не расширением
+файла. Последняя совпавшая запись имеет приоритет; файлы без записи остаются
+`plain`. Для `markdown` detection дополнительно исключает fenced code blocks и
+same-line inline code spans. `plain`, отсутствие поля и пустой массив сохраняют
+прежнее поведение.
+
+Непустое объявление является scan-affecting изменением: оно входит в
+`scope_binding` и требует новой версии профиля и повторного human approval.
+Невалидная форма объявления даёт `invalid_profile`, а selector, не совпавший с
+effective scope, — `invalid_configuration` с полем `selector`; ошибки области
+имеют приоритет. Поддерживаемый subset и намеренно отложенные Markdown-конструкции
+описаны в [`profile-schema.md`](profile-schema.md) и design bundle.
+
 ## Ошибки входа
 
 Ожидаемые ошибки ввода/конфигурации становятся contract errors, а не panic или
