@@ -5,8 +5,12 @@ fixtures проекта. Он запускается только явно и н
 пользовательской команды `groundwork docs.links`.
 
 ```sh
-groundwork self-check --manifest internal/testdata/selfcheck/manifest.json
+groundwork self-check --manifest path/to/self-check-manifest.json
 ```
+
+Путь к manifest всегда передаёт владелец конкретного репозитория. Путь
+`internal/testdata/selfcheck/manifest.json` используется только в CI самого
+`groundwork` и не является CLI default или встроенным repository path.
 
 Manifest содержит cases с root-relative путями к profile и expected JSON.
 Self-check сравнивает exit code, status, полный result JSON и optional reference
