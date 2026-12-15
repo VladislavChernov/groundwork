@@ -17,6 +17,9 @@ import (
 type Profile struct {
 	Contract contract.Profile
 	Families []Family
+
+	sourceTypesPresent bool
+	sourceTypesError   error
 }
 
 // Family is one decoded profile-defined reference family.
@@ -40,7 +43,7 @@ type document struct {
 	Status        contract.ProfileStatus   `json:"status"`
 	Approval      *contract.Approval       `json:"approval"`
 	Root          contract.RootSelection   `json:"root"`
-	SourceScope   contract.SourceScope     `json:"source_scope"`
+	SourceScope   json.RawMessage          `json:"source_scope"`
 	Families      []familyDocument         `json:"families"`
 }
 
@@ -77,6 +80,11 @@ func decode(r io.Reader) (*Profile, error) {
 		return nil, err
 	}
 
+	sourceScope, sourceTypesPresent, sourceTypesError, err := decodeSourceScope(doc.SourceScope)
+	if err != nil {
+		return nil, err
+	}
+
 	families := make([]Family, len(doc.Families))
 	declarations := make([]contract.FamilyDeclaration, len(doc.Families))
 	for i, item := range doc.Families {
@@ -100,11 +108,69 @@ func decode(r io.Reader) (*Profile, error) {
 			Status:        doc.Status,
 			Approval:      doc.Approval,
 			Root:          doc.Root,
-			SourceScope:   doc.SourceScope,
+			SourceScope:   sourceScope,
 			Families:      declarations,
 		},
 		Families: families,
+		sourceTypesPresent: sourceTypesPresent,
+		sourceTypesError: sourceTypesError,
 	}, nil
+}
+
+type sourceScopeDocument struct {
+	IncludeSelectors []string                   `json:"include_selectors"`
+	ExcludeSelectors []contract.ExcludeSelector `json:"exclude_selectors"`
+	SourceTypes      json.RawMessage            `json:"source_types"`
+}
+
+func decodeSourceScope(raw json.RawMessage) (contract.SourceScope, bool, error, error) {
+	trimmed := bytes.TrimSpace(raw)
+	if len(trimmed) == 0 || bytes.Equal(trimmed, []byte("null")) {
+		return contract.SourceScope{}, false, nil, nil
+	}
+	var doc sourceScopeDocument
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return contract.SourceScope{}, false, nil, fmt.Errorf("decode source_scope: %w", err)
+	}
+	present := doc.SourceTypes != nil
+	scope := contract.SourceScope{IncludeSelectors: doc.IncludeSelectors, ExcludeSelectors: doc.ExcludeSelectors}
+	if !present {
+		return scope, false, nil, nil
+	}
+	if bytes.Equal(bytes.TrimSpace(doc.SourceTypes), []byte("null")) {
+		return scope, true, fmt.Errorf("source_scope.source_types must be an array"), nil
+	}
+	var values []json.RawMessage
+	if err := json.Unmarshal(doc.SourceTypes, &values); err != nil {
+		return scope, true, fmt.Errorf("source_scope.source_types must be an array: %w", err), nil
+	}
+	scope.SourceTypes = make([]contract.SourceType, len(values))
+	for i, value := range values {
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(value, &fields); err != nil || fields == nil {
+			return scope, true, fmt.Errorf("source_scope.source_types[%d] must be an object", i), nil
+		}
+		for key := range fields {
+			if key != "selector" && key != "type" {
+				return scope, true, fmt.Errorf("source_scope.source_types[%d] has unknown member %q", i, key), nil
+			}
+		}
+		selector, selectorOK := fields["selector"]
+		typeValue, typeOK := fields["type"]
+		if !selectorOK || bytes.Equal(bytes.TrimSpace(selector), []byte("null")) {
+			return scope, true, fmt.Errorf("source_scope.source_types[%d].selector is required", i), nil
+		}
+		if !typeOK || bytes.Equal(bytes.TrimSpace(typeValue), []byte("null")) {
+			return scope, true, fmt.Errorf("source_scope.source_types[%d].type is required", i), nil
+		}
+		if err := json.Unmarshal(selector, &scope.SourceTypes[i].Selector); err != nil {
+			return scope, true, fmt.Errorf("source_scope.source_types[%d].selector must be a string", i), nil
+		}
+		if err := json.Unmarshal(typeValue, &scope.SourceTypes[i].Type); err != nil {
+			return scope, true, fmt.Errorf("source_scope.source_types[%d].type must be a string", i), nil
+		}
+	}
+	return scope, true, nil, nil
 }
 
 // Load decodes and validates a profile.

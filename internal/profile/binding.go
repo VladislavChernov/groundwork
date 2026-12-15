@@ -76,11 +76,35 @@ func NormalizeScopeBinding(root contract.RootSelection, scope contract.SourceSco
 	excludes, excludeErrs := normalizeExcludeSelectors(scope.ExcludeSelectors)
 	errs = append(errs, excludeErrs...)
 
+	sourceTypes, sourceTypeErrs := normalizeSourceTypes(scope.SourceTypes)
+	errs = append(errs, sourceTypeErrs...)
+
 	return contract.ScopeBinding{
 		Root:             normalizedRoot,
 		IncludeSelectors: includes,
 		ExcludeSelectors: excludes,
+		SourceTypes:      sourceTypes,
 	}, errs
+}
+
+func normalizeSourceTypes(values []contract.SourceType) ([]contract.SourceType, []contract.Error) {
+	var errs []contract.Error
+	result := make([]contract.SourceType, 0, len(values))
+	seen := make(map[contract.SourceType]struct{}, len(values))
+	for _, value := range values {
+		normalized, err := NormalizeSelector(value.Selector)
+		if err != nil {
+			errs = append(errs, selectorError(value.Selector, err))
+			continue
+		}
+		value.Selector = normalized
+		if _, exists := seen[value]; exists {
+			continue
+		}
+		seen[value] = struct{}{}
+		result = append(result, value)
+	}
+	return result, errs
 }
 
 // FamilyBindings returns the scan-affecting fingerprints of every family,

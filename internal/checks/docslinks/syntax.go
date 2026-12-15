@@ -361,6 +361,11 @@ func (s *compiledSyntax) detect(source links.Source) []links.Candidate {
 	for index, line := range lines {
 		line = strings.TrimSuffix(line, "\r")
 		for _, match := range s.pattern.FindAllStringIndex(line, -1) {
+			start := lineOffset(source.Content, index) + match[0]
+			end := lineOffset(source.Content, index) + match[1]
+			if intersectsSkippedRanges(start, end, source.SkippedRanges) {
+				continue
+			}
 			if match[0] > 0 && (s.beforeWord && isWordByte(line[match[0]-1]) ||
 				strings.IndexByte(s.beforeChars, line[match[0]-1]) >= 0) {
 				continue
@@ -378,6 +383,34 @@ func (s *compiledSyntax) detect(source links.Source) []links.Candidate {
 		}
 	}
 	return candidates
+}
+
+func lineOffset(content []byte, line int) int {
+	current := 0
+	for i, value := range content {
+		if value == '\n' {
+			if current == line {
+				return i + 1
+			}
+			current++
+		}
+	}
+	if current == line {
+		return len(content)
+	}
+	return len(content)
+}
+
+func intersectsSkippedRanges(start, end int, ranges []links.ByteRange) bool {
+	for _, skipped := range ranges {
+		if skipped.Start >= end {
+			return false
+		}
+		if start < skipped.End && skipped.Start < end {
+			return true
+		}
+	}
+	return false
 }
 
 func isWordByte(value byte) bool {

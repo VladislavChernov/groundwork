@@ -7,8 +7,15 @@ import "github.com/VladislavChernov/groundwork/internal/contract"
 // Path is the normalized root-relative logical path. Content is the complete
 // document content; line numbers in candidates are one-based.
 type Source struct {
-	Path    string
-	Content []byte
+	Path          string
+	Content       []byte
+	SkippedRanges []ByteRange
+}
+
+// ByteRange is a half-open byte interval in Source.Content.
+type ByteRange struct {
+	Start int
+	End   int
 }
 
 // Candidate is one reference occurrence detected in a source document.
