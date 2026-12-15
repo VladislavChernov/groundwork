@@ -91,6 +91,7 @@ scan-affecting определениям семейств. Правка этих 
   profiles и fixtures в CI.
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
   варианты использования только нужной части проекта.
+- [`docs/decisions/`](docs/decisions/) — история архитектурных решений.
 
 ## Проверка на внешних репозиториях
 
