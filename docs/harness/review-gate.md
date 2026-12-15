@@ -43,6 +43,16 @@ review/YYYY-MM-DD_gate-reviewer_review-NN_<scope>.md
 категорию (`planned`, `silent-debt` или `doc-lie`), точное свидетельство
 `file:line` или переданные результаты команды и рекомендацию.
 
+## Архитектурный контекст
+
+Перед review bundle должен явно указать `Architecture context: unchanged` либо
+сослаться на `docs/architecture.md` и релевантный ADR из `docs/decisions/`, если
+он меняет компонент, слой, dependency boundary или способ независимого
+использования. Reviewer не принимает архитектурное решение, но отмечает
+отсутствующий контекст или противоречие SSOT как finding
+`architecture-context-recorded`. Прочитанные architecture SSOT/ADR входят в
+staleness inputs.
+
 Незавершённые задачи `[ ]` сами по себе не являются дефектами. Запланированная
 работа отделяется от нераскрытого долга и фактических утверждений, опровергнутых
 свидетельствами. Reviewer не выполняет команды, поэтому не может утверждать,

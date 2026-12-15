@@ -1,0 +1,21 @@
+# Задачи: architecture-aware review gate
+
+## Контракт и документация
+
+- [ ] 1. Провести review proposal, design, delta spec и tasks относительно
+  `docs/architecture.md`, `docs/decisions/` и `openspec/project.md`.
+- [ ] 2. Получить отдельное contract acceptance пользователя.
+- [ ] 3. Добавить `architecture-context-recorded` в checklist review-gate.
+- [ ] 4. Обновить `docs/harness/review-gate.md` и report guidance: architecture
+  context, `unchanged`, SSOT и staleness inputs.
+- [ ] 5. Добавить regression fixtures для broken и clean architecture context.
+
+## Проверка и приёмка
+
+- [ ] 6. Провести реальные review-gate прогоны на broken и clean fixtures и
+  сохранить reports в локальном ignored `review/`.
+- [ ] 7. Проверить, что существующие корректные bundles не получают ложный
+  blocker только за отсутствие ADR при `architecture unchanged`.
+- [ ] 8. Провести implementation review и получить отдельную human acceptance.
+- [ ] 9. Свести delta с canonical review-gate spec и архивировать bundle после
+  финальной приёмки.

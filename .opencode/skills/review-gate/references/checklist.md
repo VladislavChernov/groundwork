@@ -21,6 +21,7 @@ checklist is stale.
 | `public-doc-provenance` | Do public documents avoid private process notes and unrelated provenance? |
 | `config-fields-documented` | Are OpenCode V2 frontmatter fields and permission actions documented and used with their documented meanings? |
 | `open-questions-explicit` | Are unknowns, assumptions, and unresolved decisions stated rather than guessed? |
+| `architecture-context-recorded` | Does the bundle state `Architecture context: unchanged` or reference the architecture SSOT and relevant ADRs, and does it agree with them? |
 
 ## Classification rules
 
@@ -41,3 +42,12 @@ path of supplied command evidence. Recommend a concrete next action.
 Do not run commands, inspect the network, review implementation code, or
 interpret a report with no findings as approval. Record all inaccessible or
 unread inputs and all verification boundaries.
+
+## Architecture context
+
+Read `docs/architecture.md` as the current architecture SSOT. If the bundle
+changes a component, layer, dependency boundary or independent usage mode, also
+read the relevant `docs/decisions/*.md`. A bundle that does not change
+architecture must explicitly say `Architecture context: unchanged`; absence of
+an ADR is not a finding in that case. Missing context or contradiction with the
+SSOT is a finding under `architecture-context-recorded`.
