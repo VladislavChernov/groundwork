@@ -52,9 +52,9 @@ if (-not $pullRequestData.head.sha.StartsWith($Sha, [System.StringComparison]::O
 }
 $Sha = $pullRequestData.head.sha
 
-$deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+$discoveryDeadline = (Get-Date).AddMinutes($TimeoutMinutes)
 $run = $null
-while ((Get-Date) -lt $deadline -and -not $run) {
+while ((Get-Date) -lt $discoveryDeadline -and -not $run) {
     $runs = Invoke-GitHubGet "/actions/runs?per_page=100"
     $run = @($runs.workflow_runs | Where-Object {
         $_.name -eq $Workflow -and $_.head_sha -eq $Sha -and
@@ -70,8 +70,9 @@ if (-not $run) {
 }
 
 $run = $run[0]
+$jobsDeadline = (Get-Date).AddMinutes($TimeoutMinutes)
 $jobs = @()
-while ((Get-Date) -lt $deadline) {
+while ((Get-Date) -lt $jobsDeadline) {
     $jobs = @(Invoke-GitHubGet "/actions/runs/$($run.id)/jobs?per_page=100").jobs
     $missing = @($requiredJobs | Where-Object { $_ -notin @($jobs.name) })
     if ($missing.Count -eq 0) { break }
