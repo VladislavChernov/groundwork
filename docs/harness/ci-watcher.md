@@ -1,0 +1,154 @@
+# Детерминированный watcher GitHub Actions
+
+**Статус:** план harness-интеграции; реализация не входит в этот документ.
+
+## Цель
+
+После `git commit` и `git push` harness должен детерминированно найти CI для
+конкретного commit SHA, дождаться обязательных jobs и передать агенту
+структурированный результат. При ошибке агент получает логи только упавших
+jobs, а не произвольный снимок GitHub Actions.
+
+Watcher является процессным компонентом harness/OpenCode. Он не является
+runtime-зависимостью `groundwork` и не добавляется в production binary.
+
+## Контракт запуска
+
+До push harness получает SHA:
+
+```text
+git rev-parse HEAD
+```
+
+После успешного push watcher получает:
+
+- repository;
+- branch;
+- commit SHA;
+- PR number, если он уже известен;
+- workflow name `verify`.
+
+`git push` сам по себе не возвращает GitHub Actions `run_id`, поэтому run
+находится через GitHub API по `head_sha` после push. Создание run может быть
+отложено; discovery имеет отдельный bounded timeout.
+
+## Выбор запуска
+
+В репозитории workflow `verify` запускается событиями `push`, `pull_request` и
+`workflow_dispatch`. При открытом PR один push может создать два запуска.
+
+Для merge gate watcher выбирает запуск с:
+
+```text
+workflow = verify
+head_sha = ожидаемый SHA
+event = pull_request
+```
+
+Push-run не смешивается с PR-run. Если PR отсутствует, harness может использовать
+push-run только в явно выбранном fallback-режиме.
+
+## Обязательные jobs
+
+Список нормализуется из `.github/workflows/verify.yml` и является частью
+конфигурации watcher:
+
+- `gofmt`;
+- `build, vet, test`;
+- `self-check`;
+- `cross-compile linux/amd64`;
+- `cross-compile linux/arm64`;
+- `cross-compile windows/amd64`;
+- `cross-compile darwin/arm64`.
+
+Matrix jobs считаются отдельными обязательными jobs. Изменение workflow должно
+обновлять этот список и соответствующий watcher contract.
+
+## Состояния и таймауты
+
+```text
+discovering -> run_found -> waiting_jobs -> running
+running -> success | failure | cancelled | timeout
+```
+
+Рекомендуемый polling interval — 15–20 секунд. Discovery и ожидание jobs имеют
+отдельные bounded timeouts; watcher не должен ждать бесконечно и не должен
+считать отсутствующий run успешным.
+
+Повторный запуск для того же SHA идемпотентен: завершённый run читается без
+создания нового CI и выдаёт тот же итог.
+
+## Результат
+
+Watcher возвращает структурированный отчёт:
+
+- repository, PR, branch и commit SHA;
+- workflow run ID, event и URL;
+- состояние каждого обязательного job;
+- общий итог `success`, `failure`, `cancelled` или `timeout`;
+- ссылки и краткие сообщения failed jobs.
+
+При `failure` harness загружает logs только failed jobs и выделяет строки
+ошибок тестов, форматирования или self-check. Token GitHub не включается в
+отчёт.
+
+## Режимы интеграции
+
+### Автоматический режим
+
+Harness запускает watcher после успешного push в ветку с PR. После успешного CI
+он может перейти к merge workflow; merge остаётся отдельной явно разрешённой
+операцией.
+
+### Ручной fallback
+
+Должна существовать команда вида:
+
+```text
+/ci-watch --pr <number> --sha <sha>
+```
+
+Она нужна для повторного чтения уже завершённого run и для случаев, когда
+автоматический запуск был пропущен.
+
+## План работ
+
+1. **Контракт и конфигурация.** Зафиксировать API-входы, обязательные jobs,
+   event selection, состояния, таймауты и формат отчёта.
+2. **GitHub API client.** Реализовать discovery workflow run по SHA, выбор
+   `pull_request` run и получение jobs без вывода credentials.
+3. **Детерминированный state machine.** Добавить bounded polling, обработку
+   delayed run, matrix jobs, cancellation, timeout и повторный запуск.
+4. **Log extraction.** Загружать logs failed jobs и формировать безопасный
+   краткий отчёт с URL и ключевыми ошибками.
+5. **Harness integration.** Подключить watcher после успешного push и добавить
+   ручную команду `/ci-watch`.
+6. **Тестирование.** Покрыть push/PR duplicate runs, delayed discovery,
+   matrix jobs, failure, cancellation, timeout, повторный запуск и redaction.
+7. **Документация и acceptance.** Обновить harness docs, зафиксировать CI
+   evidence и отдельно принять автоматический merge policy.
+
+## Ограничения безопасности
+
+- credentials берутся из credential manager или environment;
+- Authorization header не записывается в logs и отчёты;
+- watcher не редактирует репозиторий;
+- watcher не выполняет merge без отдельного разрешения;
+- сетевые ошибки, отсутствие run и timeout отличаются от CI failure.
+
+## Приёмочные сценарии
+
+1. После push найден правильный `pull_request` run по SHA.
+2. Два запуска (`push` и `pull_request`) не смешиваются.
+3. Все matrix jobs дождались завершения.
+4. Failed job выдаёт ссылку и сокращённый log excerpt.
+5. Cancelled run не считается success.
+6. Отсутствующий run завершается timeout с понятной диагностикой.
+7. Повторный watcher для завершённого SHA не создаёт новый run.
+8. Token отсутствует в любом сохранённом отчёте.
+
+## Граница текущего изменения
+
+Этот файл фиксирует целевой контракт и план. Реализация watcher требует
+отдельного harness-изменения: выбора места хранения skill/command, API-клиента,
+автоматического hook после push и тестового набора.

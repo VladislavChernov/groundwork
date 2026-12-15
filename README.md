@@ -87,6 +87,8 @@ scan-affecting определениям семейств. Правка этих 
   Runtime никогда не вызывает LLM и не меняет профиль сам.
 - [`docs/harness/review-gate.md`](docs/harness/review-gate.md) — явное advisory-ревью
   OpenSpec change bundle.
+- [`docs/harness/ci-watcher.md`](docs/harness/ci-watcher.md) — план
+  детерминированного watcher для GitHub Actions после commit/push.
 - [`docs/self-check.md`](docs/self-check.md) — явная проверка собственных
   profiles и fixtures в CI.
 - [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
