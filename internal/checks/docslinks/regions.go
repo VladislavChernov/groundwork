@@ -133,12 +133,16 @@ func onlySpaceTab(value []byte) bool {
 }
 
 func newlineLength(content []byte, end int) int {
-	if end < len(content) && content[end] == '\n' { return 1 }
+	if end < len(content) && content[end] == '\n' {
+		return 1
+	}
 	return 0
 }
 
 func carriageReturn(content []byte, start, end int) int {
-	if end > start && content[end-1] == '\r' { return 1 }
+	if end > start && content[end-1] == '\r' {
+		return 1
+	}
 	return 0
 }
 
