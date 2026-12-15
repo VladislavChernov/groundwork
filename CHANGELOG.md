@@ -15,3 +15,4 @@
   [CI run 49263001432](https://github.com/VladislavChernov/groundwork/actions/runs/49263001432).
 - Архивирован принятый docs.links token-boundary bundle; delta сведена в openspec/specs/docs-links/spec.md.
 - Архивирован принятый self-check bundle; canonical spec добавлена в `openspec/specs/self-check/spec.md`.
+- Архивирован architecture-aware review bundle; review-gate получил правило `architecture-context-recorded`.
