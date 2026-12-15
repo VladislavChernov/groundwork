@@ -265,6 +265,16 @@ Exit codes:
 - отсутствующий каталог — `missing_registry`;
 - некорректный каталог — `invalid_registry`.
 
+## Стабильность error kinds
+
+Список `kind` — часть стабильного JSON-контракта и закрыт требованием
+`stable-json-result` в `openspec/specs/docs-links/spec.md`. Новый kind нельзя
+добавить только в коде: это изменение контракта, требующее `MODIFIED`-редакции,
+проверки совместимости потребителей и отдельного human acceptance.
+
+Политика эволюции, плюсы и минусы текущего решения и отложенные расширения —
+в [`error-kinds.md`](error-kinds.md).
+
 ## Границы v0.1
 
 Срез касается только profile-defined structural document links: root/scope,
