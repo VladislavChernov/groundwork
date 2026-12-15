@@ -15,7 +15,8 @@
 Не изменяются: CLI и его flags, форма и схема JSON-результата, exit codes,
 `template-v1` grammar, `boundary`/`case_folding`, `records`-каталоги и
 `exact`-resolution, family modes, top-level поля профиля и его
-`schema_version`, набор error kinds, harness и self-check. Канонический
+`schema_version`, набор error kinds, harness и self-check как runtime-компоненты
+(repository-owned manifest self-check получает новый fixture case). Канонический
 контракт capability остаётся в `openspec/specs/docs-links/spec.md`; этот
 документ описывает предлагаемое поведение и не заменяет его до принятия.
 
@@ -50,13 +51,16 @@
 
 **Фильтрация**
 
+- regex-поиск остаётся построчным и не меняется: detector находит те же
+  matches, что и для `plain`-источника; разбор регионов только исключает часть
+  matches из числа candidates;
 - match любых семейств, пересекающий пропущенный range хотя одним байтом,
   не становится candidate: он не попадает в findings, counters и ни в один
   family mode;
-- фильтрация выполняется на этапе detection, до обработки mode, поэтому
-  отброшенный кандидат не создаёт `unscanned_reference` для disabled и
-  detection-only семейств — зеркало требования
-  `token-boundary-mode-independent-detection`;
+- фильтр применяется к потоку matches внутри detection-стадии после
+  regex/boundary и до создания candidate, поэтому отброшенный кандидат не
+  создаёт `unscanned_reference` для disabled и detection-only семейств —
+  зеркало требования `token-boundary-mode-independent-detection`;
 - оставшиеся candidates сохраняют `reference.raw`, `source.line`,
   boundary/case-folding результат и порядок; перенумерация строк не
   выполняется;
@@ -100,13 +104,16 @@ subset, а не ошибки разбора; перечень зафиксиро
 
 | Условие | Kind | Стадия |
 |---|---|---|
-| `source_types` не массив; запись не объект; отсутствует `selector`/`type`; присутствует неизвестный member; `null`/неверные типы | `invalid_profile` | profile preflight |
+| `source_types` не массив; запись не объект; отсутствует `selector`/`type`; присутствует неизвестный member; `selector`/`type` равен `null` или имеет неверный JSON-тип | `invalid_profile` | profile preflight |
 | `type` отличается от `plain`/`markdown` | `invalid_profile` | profile preflight |
-| Форма selector (абсолютный путь, `..`, `\`, пустой) | `invalid_configuration` | profile preflight |
+| Форма selector (абсолютный путь, `..`, `\`, пустой, некорректный glob) | `invalid_configuration` | profile preflight |
 | Selector не совпал ни с одним файлом effective scope | `invalid_configuration` с полем `selector` | после scope selection, до чтения sources |
 
 Во всех случаях: exit code `2`, `findings` пусты, `scan_complete: false`,
-сканирование исходных документов не начинается. Использование уже
+сканирование исходных документов не начинается. Если effective scope пуста
+или уже содержит ошибку области (`empty_scope`, `include_selector_no_match`,
+`exclude_selector_no_match`), сообщается эта ошибка области: проверка
+`source_types` не подменяет и не дублирует её. Использование уже
 существующего `invalid_configuration` для несовпавшего selector согласуется с
 существующей таксономией ошибок selectors (абсолютный/`..` selector уже даёт
 `invalid_configuration`) и не расширяет закрытый список kinds в
@@ -119,6 +126,9 @@ subset, а не ошибки разбора; перечень зафиксиро
   `concrete-profile-format-v1` не меняется: `schema_version` остаётся
   `groundwork-profile-v1`, существующие загрузчики и authoring-документы не
   ломаются.
+- Строгая проверка members действует только на записи `source_types`; общее
+  поведение decoder'а для неизвестных members в других местах профиля не
+  меняется, чтобы slice не превращался в общий schema-hardening.
 - Defaults существуют только в runtime-представлении. Загрузчик MUST NOT
   дописывать `source_types` в authored JSON и MUST NOT материализовать его в
   approval record профиля, у которого поля нет.
@@ -211,5 +221,9 @@ subset, а не ошибки разбора; перечень зафиксиро
 - разбор выполняется на байтах Content без Unicode-нормализации; UTF-8
   multi-byte последовательности не могут быть backtick/fence символами, но
   ведущие пробелы opener считаются по байтам;
+- UTF-8 BOM перед первой строкой не снимается: fence opener в первой строке
+  может не распознаться, и его содержимое будет сканироваться как текст; это
+  согласуется с текущим байтовым matching, но должно быть известно автору
+  профиля;
 - классификация действует на весь файл целиком: per-region или per-family
   переключение типа в v1 отсутствует.

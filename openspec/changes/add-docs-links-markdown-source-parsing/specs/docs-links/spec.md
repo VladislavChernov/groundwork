@@ -34,18 +34,19 @@ effective scope после исключений. Ядро MUST NOT выводи�
 
 **THEN** все источники MUST иметь тип `plain`
 
-**AND** detection, результат, счётчики, exit codes и нормализованный
-`scope_binding` MUST оставаться побайтово эквивалентными сканированию без
-этого поля
+**AND** detection MUST выполняться без пропущенных регионов, а результат,
+счётчики, exit codes и нормализованный `scope_binding` MUST оставаться
+побайтово эквивалентными сканированию без этого поля
 
 **AND** loader MUST NOT добавлять default-записи в authored profile JSON или
 в approval record.
 
 #### Scenario: Некорректное объявление типа источника
 
-**WHEN** `source_types` не является массивом объектов, запись не содержит
-`selector` либо `type`, содержит неизвестный member или `null`/неверный тип,
-либо `type` отличается от `plain` и `markdown`
+**WHEN** `source_types` не является массивом объектов, запись не является
+объектом, не содержит `selector` либо `type`, содержит неизвестный member,
+`selector`/`type` равен `null` или имеет неверный JSON-тип, либо `type`
+отличается от `plain` и `markdown`
 
 **THEN** preflight MUST вернуть `invalid_profile` с кодом завершения `2`
 
@@ -53,8 +54,8 @@ effective scope после исключений. Ядро MUST NOT выводи�
 
 #### Scenario: Некорректная форма selector типа
 
-**WHEN** `selector` записи пуст, абсолютен, содержит `..` или обратную косую
-черту
+**WHEN** `selector` записи пуст, абсолютен, содержит `..`, обратную косую
+черту или некорректный glob
 
 **THEN** preflight MUST вернуть `invalid_configuration` с кодом завершения `2`
 
@@ -67,7 +68,11 @@ scope после применения исключений
 
 **THEN** результат MUST содержать `invalid_configuration` с этим selector в
 поле `selector` ошибки, код завершения MUST быть `2`, `findings` MUST быть
-пустым, а source scanning MUST NOT начинаться.
+пустым, а source scanning MUST NOT начинаться
+
+**AND** если effective scope пуста либо уже содержит `empty_scope`,
+`include_selector_no_match` или `exclude_selector_no_match`, MUST сообщаться
+эта ошибка области, а не ошибка типа источника.
 
 #### Scenario: source_types входит в привязку области одобрения
 
@@ -103,11 +108,14 @@ approval.
 
 ### Requirement: markdown-region-detection-filter
 
-Для источника типа `markdown` detection MUST игнорировать регионы fenced code
-blocks и inline code spans, определённые детерминированным subset-разбором
-`markdown`-документа. Разбор MUST применяться только к источникам этого типа,
-MUST всегда завершаться успешно и MUST NOT добавлять error kinds для
-нераспознанных структур.
+Для источника типа `markdown` поток matches MUST фильтроваться: match,
+пересекающий регион fenced code block или inline code span, определённый
+детерминированным subset-разбором `markdown`-документа, MUST NOT становиться
+candidate. Regex-matching остаётся построчным: разбор регионов не меняет
+множество matches и запрет пересечения границ строк, а только исключает часть
+candidates. Разбор MUST применяться только к источникам этого типа, MUST
+всегда завершаться успешно и MUST NOT добавлять error kinds для нераспознанных
+структур.
 
 #### Scenario: Пропускается fenced code block
 

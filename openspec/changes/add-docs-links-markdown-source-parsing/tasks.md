@@ -14,7 +14,8 @@ toolchain в рабочей среде не используется.
   inline code span только в пределах строки.
 - [ ] 2. Расширить profile surface: optional `source_types` в
   `contract.SourceScope` и `contract.ScopeBinding` (`omitempty`), strict
-  decode/validation в `internal/profile` (shape, `type`, форма selector) и
+  decode/validation в `internal/profile` (shape, `type`, форма selector,
+  различение отсутствующего поля и explicit `null` через raw decode) и
   нормализация в `internal/profile/binding.go` с сохранением authored
   порядка; round-trip `source_types` в `normalizeApprovalScope`; unit tests
   на валидные/невалидные записи и на неизменность `scope_binding` профиля

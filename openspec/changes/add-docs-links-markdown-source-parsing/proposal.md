@@ -96,12 +96,16 @@ top-level поля профиля не меняются, набор error kinds 
 - сторонние Markdown-зависимости и AST-парсеры (goldmark, commonmark и т.п.);
 - полный CommonMark/GFM: indented code blocks, HTML comments, YAML front
   matter, многострочные code spans, link destinations и reference definitions;
+- интерпретация Markdown link syntax (inline/reference/autolink/images):
+  detection остаётся profile-defined text matching, slice фильтрует code
+  regions, а не парсит ссылки;
 - парсинг не-Markdown форматов (`.rst`, `.asciidoc`, `.txt`);
 - новые finding kinds, counters, result schema, CLI flags или exit codes;
 - автоматическое определение типа по расширению/пути/имени файла (core
   defaults запрещены `openspec/project.md`);
 - per-family флаги парсинга: тип — свойство источника, а не семейства;
-- изменение resolution, approval-механизма, harness/self-check и portability
-  claim в README.
+- новый binding-механизм или отдельный approval-блок: `source_types` входит
+  в существующий `scope_binding`;
+- изменение resolution, harness/self-check и portability claim в README.
 
 README portability claim остаётся без изменений.
