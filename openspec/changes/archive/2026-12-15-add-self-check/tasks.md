@@ -32,6 +32,10 @@
 
 ## Приёмка и архивирование
 
-- [ ] 11. Провести implementation review и получить отдельную human acceptance.
-- [ ] 12. Свести delta с canonical spec и архивировать bundle только после
-  финальной приёмки.
+- [x] 11. Провести implementation review и получить отдельную human acceptance.
+  Implementation review выполнен после зелёного CI; acceptance подтверждена
+  пользователем 2026-12-15.
+- [x] 12. Свести delta с canonical spec и архивировать bundle только после
+  финальной приёмки. Выполнено 2026-12-15: canonical spec создана в
+  `openspec/specs/self-check/spec.md`, bundle перенесён в
+  `openspec/changes/archive/2026-12-15-add-self-check/`.
