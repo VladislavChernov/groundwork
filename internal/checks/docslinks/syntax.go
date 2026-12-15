@@ -387,18 +387,17 @@ func (s *compiledSyntax) detect(source links.Source) []links.Candidate {
 
 func lineOffset(content []byte, line int) int {
 	current := 0
+	start := 0
 	for i, value := range content {
 		if value == '\n' {
 			if current == line {
-				return i + 1
+				return start
 			}
 			current++
+			start = i + 1
 		}
 	}
-	if current == line {
-		return len(content)
-	}
-	return len(content)
+	return start
 }
 
 func intersectsSkippedRanges(start, end int, ranges []links.ByteRange) bool {
