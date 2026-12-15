@@ -15,6 +15,7 @@ catalogs and resolution rules use the frozen v1 formats described in
 | `clean/` | Approved profile and a clean control. Only resolvable references inside the declared scope. |
 | `findings/` | Approved profile whose complete scan produces unresolved, ambiguous, disabled and detection-only findings. |
 | `token-boundary/` | Approved opt-in boundary/case-folding profile covering enabled, disabled and detection-only families. |
+| `markdown-source-types/` | Approved profile proving that fenced and same-line inline code regions are skipped for `markdown` sources. |
 | `cases/` | Preflight cases: draft, invalid profiles, missing approval, stale bindings and re-approval after edit. |
 | `manifest.json` | Index of every case and the expected result file used by fixture tests. |
 
@@ -55,6 +56,10 @@ without relying on any project-specific syntax, paths or identifiers.
 | `approval_stale_scope` | 2 | `error` | `profile_approval_stale`. |
 | `approval_stale_family` | 2 | `error` | `profile_approval_stale`. |
 | `reapproved_after_edit` | 0 | `clean` | New version and bindings are consistent, so scanning is allowed. |
+| `markdown_source_types` | 0 | `clean` | Candidates inside fenced and inline code are filtered before family mode processing. |
+| `invalid_source_type` | 2 | `error` | Explicit `null` source_types is `invalid_profile`. |
+| `source_type_no_match` | 2 | `error` | An unmatched source type selector is `invalid_configuration` with its selector. |
+| `source_type_stale_approval` | 2 | `error` | Adding source_types without refreshed approval is `profile_approval_stale`. |
 
 ## Fixture-local conventions
 

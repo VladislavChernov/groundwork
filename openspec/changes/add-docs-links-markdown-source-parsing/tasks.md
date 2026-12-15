@@ -47,7 +47,7 @@ toolchain в рабочей среде не используется.
   (`invalid_profile`), несовпавший selector (`invalid_configuration`),
   добавление `source_types` без reapproval (`profile_approval_stale`) —
   каждый с `expected.json` и записями в оба manifest.
-- [ ] 8. Проверить регрессию старого режима: существующие cases (`clean`,
+- [x] 8. Проверить регрессию старого режима: существующие cases (`clean`,
   `findings`, `token-boundary`, `cases/*`) дают побайтово прежние
   `expected.json` и прежние approval bindings; ни одно существующее
   требование канонической спеки не модифицировано.
@@ -56,11 +56,13 @@ toolchain в рабочей среде не используется.
   (`source_scope`, `scope_binding`), `docs/llm-profile-authoring.md`
   (когда объявлять тип и что проверять human reviewer),
   `internal/testdata/docslinks/README.md` (новые cases и ожидания).
-- [ ] 10. Выполнить verification только в CI: jobs `gofmt`, `build, vet,
+- [x] 10. Выполнить verification только в CI: jobs `gofmt`, `build, vet,
   test` (`go build ./...`, `go vet ./...`, `go test ./... -count=1`),
   `self-check` и `cross-compile` в GitHub Actions workflow `verify`; зафиксировать
   в этом файле успешный run (jobs и commit) как evidence; локальные
-  `go`-команды не выполнять и не считать их заменой CI.
+  `go`-команды не выполнять и не считать их заменой CI. Evidence: commit
+  `79d1bc6b80c0e6cbcc4540628121c96abcbcb9d9`, verify runs
+  `49567768102` и `49567756298`, все jobs зелёные.
 - [ ] 11. Отдельные human решения: принятие документационного контракта и
   затем приёмка поставки по `tasks.md` и CI evidence. Только после явной
   приёмки свести delta в `openspec/specs/docs-links/spec.md` и перенести
