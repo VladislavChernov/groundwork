@@ -1,9 +1,9 @@
 # Релиз v0.2.0
 
-**Статус:** подготовка
+**Статус:** проверено в CI; ожидает создания tag и GitHub Release
 **Версия CLI:** `0.2.0`
 **Tag:** будет создан после merge release PR
-**Коммит:** будет записан после merge
+**Коммит:** `a0698b3f0e6f9714d467aae467aa10982af1f6c5`
 
 ## Состав
 
@@ -14,18 +14,19 @@
 
 ## CI evidence
 
-Будут записаны workflow run, результаты `gofmt`, build, vet, test и cross-compile,
-а также smoke-проверка `version`.
+GitHub Actions run `49484367162` успешно выполнил `gofmt`, build, vet, test,
+self-check и cross-compile для Linux amd64/arm64, Windows amd64 и macOS arm64.
+Windows smoke: `groundwork 0.2.0`, exit `0`.
 
 ## Артефакты
 
 | Файл | Размер | SHA-256 |
 |---|---:|---|
-| `groundwork-linux-amd64` | после CI | после CI |
-| `groundwork-linux-arm64` | после CI | после CI |
-| `groundwork-windows-amd64.exe` | после CI | после CI |
-| `groundwork-darwin-arm64` | после CI | после CI |
-| `SHA256SUMS` | после CI | — |
+| `groundwork-linux-amd64` | 4120497 | `49c42526f1f567d6a1595b094d22b7bf984e7962bcebe53c5226cc8c92695b3f` |
+| `groundwork-linux-arm64` | 3912060 | `596a3ec8eb617b9610fda04f367705f13dac0d210f52392d2338a91591336f7a` |
+| `groundwork-windows-amd64.exe` | 4238336 | `91f3dac9d282a2068667836a9ecb911261f81d357896c9a15b22adbec2cc8e26` |
+| `groundwork-darwin-arm64` | 3976962 | `dbc72e0ccebbc652a049521725c835414b1962a9d8ebe7ea8da2be60a7048ad3` |
+| `SHA256SUMS` | 367 | создаётся из таблицы перед публикацией |
 
 ## Границы
 
