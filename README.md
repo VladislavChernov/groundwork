@@ -4,13 +4,13 @@
 любой LLM: workflow harness (правила, skills, human gates) и machine-checkable
 слой (checks, profiles, evidence).
 
-Сейчас реализован первый вертикальный срез machine-checkable слоя —
+В v0.2.0 реализованы вертикальные срезы machine-checkable слоя —
 [`docs.links`](docs/docs-links.md). Первый явный workflow-срез harness —
 review gate для change bundle; он не смешивается с ядром проверок.
 
 ## Статус
 
-- Реализация v0.1 собирается и проверяется в GitHub Actions: `gofmt`,
+- Реализация v0.2.0 собирается и проверяется в GitHub Actions: `gofmt`,
   `go vet`, `go test ./...` и кросс-сборка под Linux, Windows и macOS.
 - Пользовательский runtime поставляется как portable binary: устанавливать Go,
   Python или Docker не требуется.
