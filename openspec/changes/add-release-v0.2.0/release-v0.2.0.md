@@ -1,9 +1,9 @@
 # Релиз v0.2.0
 
-**Статус:** проверено в CI; ожидает создания tag и GitHub Release
+**Статус:** опубликован
 **Версия CLI:** `0.2.0`
-**Tag:** будет создан после merge release PR
-**Коммит:** `a0698b3f0e6f9714d467aae467aa10982af1f6c5`
+**Tag:** [`v0.2.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.2.0)
+**Коммит:** `dc47c3a0c82996a4e0e9a96316b6b6195578f152`
 
 ## Состав
 
@@ -33,3 +33,7 @@ Windows smoke: `groundwork 0.2.0`, exit `0`.
 Релиз не расширяет ограниченное portability claim: evidence остаётся привязанным
 к проверенным профилям и репозиториям. Harness и self-check не являются
 runtime-зависимостью пользовательского `docs.links` scan.
+
+## GitHub Release
+
+Release опубликован: https://github.com/VladislavChernov/groundwork/releases/tag/v0.2.0
