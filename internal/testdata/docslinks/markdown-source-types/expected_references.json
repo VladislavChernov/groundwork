@@ -1,0 +1,14 @@
+{
+    "schema_version":  "docslinks-reference-expectations-v1",
+    "references":  [
+
+                   ],
+    "excluded":  [
+                     {
+                         "path":  "docs/archive/old.md",
+                         "selectors":  [
+                                           "docs/archive/**"
+                                       ]
+                     }
+                 ]
+}

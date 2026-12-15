@@ -1,0 +1,11 @@
+{
+  "schema_version": "1",
+  "status": "error",
+  "families": [],
+  "findings": [],
+  "errors": [
+    {"kind":"invalid_configuration","path":null,"selector":"docs/missing.md","family":null,"candidates":[],"message":"source type selector \"docs/missing.md\" matched no source document"}
+  ],
+  "excluded_sources": [{"path":"docs/archive/old.md","selectors":["docs/archive/**"]}],
+  "summary": {"scan_complete":false,"source_files_scanned":0,"source_files_excluded":1,"references_detected":0,"references_resolved":0,"references_unresolved":0,"references_ambiguous":0,"references_unscanned":0,"finding_count":0,"error_count":1}
+}

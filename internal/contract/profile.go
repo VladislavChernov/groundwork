@@ -50,6 +50,7 @@ type ScopeBinding struct {
 	Root             RootSelection `json:"root"`
 	IncludeSelectors []string      `json:"include_selectors"`
 	ExcludeSelectors []string      `json:"exclude_selectors"`
+	SourceTypes      []SourceType  `json:"source_types,omitempty"`
 }
 
 // FamilyBinding is the scan-affecting fingerprint of one profile-defined
@@ -87,6 +88,14 @@ type RootDiscovery struct {
 type SourceScope struct {
 	IncludeSelectors []string          `json:"include_selectors"`
 	ExcludeSelectors []ExcludeSelector `json:"exclude_selectors"`
+	SourceTypes      []SourceType      `json:"source_types,omitempty"`
+}
+
+// SourceType declares the matching and parsing mode for source documents.
+// Authored order is semantic: the last matching declaration wins.
+type SourceType struct {
+	Selector string `json:"selector"`
+	Type     string `json:"type"`
 }
 
 // ExcludeSelector is a root-relative selector plus the human-readable reason it

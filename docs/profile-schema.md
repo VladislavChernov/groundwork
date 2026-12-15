@@ -124,6 +124,31 @@ selector обязан совпасть хотя бы с одним допуст�
 объясняет намеренное исключение. Отсутствие совпадений, пустая область и ошибки
 selectors описаны в `openspec/specs/docs-links/spec.md`.
 
+Профиль может дополнительно объявить типы документов:
+
+```json
+{
+  "include_selectors": ["docs/**/*.md"],
+  "source_types": [
+    {"selector": "docs/**/*.md", "type": "markdown"},
+    {"selector": "docs/generated/**", "type": "plain"}
+  ]
+}
+```
+
+Допустимы типы `plain` и `markdown`; при пересечении селекторов действует
+последняя запись. `plain` сохраняет прежний построчный detection, а `markdown`
+исключает candidates внутри fenced code blocks и same-line inline code spans.
+Файл без совпавшей записи имеет тип `plain`. Непустой `source_types` влияет на
+сканирование, входит в `scope_binding` и требует новой версии профиля и
+повторного human approval. Отсутствующее или пустое поле не материализуется в
+profile JSON и сохраняет старое поведение.
+
+В v1 не разбираются indented code blocks, HTML comments, front matter,
+многострочные spans, link destinations и reference definitions. Подробный
+контракт subset и приоритет ошибок находится в
+`openspec/changes/add-docs-links-markdown-source-parsing/design.md`.
+
 ## Reference families
 
 `families` — открытый список деклараций, а не enum. Для каждой family:

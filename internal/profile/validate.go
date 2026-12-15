@@ -22,6 +22,10 @@ func (p *Profile) Validate() []contract.Error {
 	var errs []contract.Error
 
 	errs = append(errs, p.validateSchemaAndMetadata()...)
+	if p.sourceTypesError != nil {
+		errs = append(errs, invalidProfileError(p.sourceTypesError.Error()))
+	}
+	errs = append(errs, p.validateSourceTypes()...)
 
 	scopeBinding, scopeErrs := p.ScopeBinding()
 	errs = append(errs, scopeErrs...)
@@ -36,6 +40,20 @@ func (p *Profile) Validate() []contract.Error {
 		familyBindings, len(familyErrs) == 0,
 	)...)
 
+	return errs
+}
+
+func (p *Profile) validateSourceTypes() []contract.Error {
+	if !p.sourceTypesPresent {
+		return nil
+	}
+	var errs []contract.Error
+	for i, item := range p.Contract.SourceScope.SourceTypes {
+		if item.Type != "plain" && item.Type != "markdown" {
+			errs = append(errs, invalidProfileError(fmt.Sprintf(
+				"source_scope.source_types[%d].type %q must be plain or markdown", i, item.Type)))
+		}
+	}
 	return errs
 }
 
@@ -233,6 +251,7 @@ func normalizeApprovalScope(binding contract.ScopeBinding) (contract.ScopeBindin
 	scope := contract.SourceScope{
 		IncludeSelectors: binding.IncludeSelectors,
 		ExcludeSelectors: make([]contract.ExcludeSelector, len(binding.ExcludeSelectors)),
+		SourceTypes:      append([]contract.SourceType(nil), binding.SourceTypes...),
 	}
 	for i, selector := range binding.ExcludeSelectors {
 		scope.ExcludeSelectors[i] = contract.ExcludeSelector{Selector: selector}
@@ -284,7 +303,8 @@ func normalizeApprovalFamilyBindings(bindings []contract.FamilyBinding) ([]contr
 func equalScopeBinding(a, b contract.ScopeBinding) bool {
 	return equalRootSelection(a.Root, b.Root) &&
 		slices.Equal(a.IncludeSelectors, b.IncludeSelectors) &&
-		slices.Equal(a.ExcludeSelectors, b.ExcludeSelectors)
+		slices.Equal(a.ExcludeSelectors, b.ExcludeSelectors) &&
+		slices.Equal(a.SourceTypes, b.SourceTypes)
 }
 
 func equalRootSelection(a, b contract.RootSelection) bool {

@@ -1,0 +1,217 @@
+{
+    "schema_version":  "groundwork-profile-logical-v1",
+    "metadata":  {
+                     "id":  "neutral-fixture-clean",
+                     "name":  "Neutral clean-control fixture profile",
+                     "profile_version":  "1.0.0",
+                     "description":  "Synthetic clean-control profile. Family identifiers, syntax forms and catalogs are fixture data, not core defaults."
+                 },
+    "status":  "approved",
+    "approval":  {
+                     "approver":  "Fixture Human Reviewer",
+                     "approved_at":  "2026-12-10",
+                     "profile_id":  "neutral-fixture-clean",
+                     "profile_version":  "1.0.0",
+                     "scope_binding":  {
+                                           "root":  {
+                                                        "configured_path":  ".",
+                                                        "discovery":  null
+                                                    },
+                                           "include_selectors":  [
+                                                                     "README.md",
+                                                                     "docs/**/*.md"
+                                                                 ],
+                                           "exclude_selectors":  [
+                                                                     "docs/archive/**"
+                                                                 ]
+                                       },
+                     "family_binding":  [
+                                            {
+                                                "id":  "appendix",
+                                                "mode":  "disabled",
+                                                "syntax":  "{\"description\":\"Literal APP- prefix followed by decimal digits.\",\"pattern\":{\"captures\":{\"reference_value\":\"digits\"},\"expression\":\"APP-{digits}\",\"notation\":\"illustrative-only\"}}",
+                                                "target_catalog":  "",
+                                                "resolution":  ""
+                                            },
+                                            {
+                                                "id":  "decision",
+                                                "mode":  "enabled",
+                                                "syntax":  "{\"description\":\"Literal RFC- prefix followed by decimal digits.\",\"pattern\":{\"captures\":{\"reference_value\":\"digits\"},\"expression\":\"RFC-{digits}\",\"notation\":\"illustrative-only\"}}",
+                                                "target_catalog":  "{\"format\":\"records\",\"identifier_field\":\"id\",\"source\":\"docs/decisions/catalog.json\"}",
+                                                "resolution":  "{\"cardinality\":\"exactly_one\",\"match\":\"exact\",\"reference_value\":\"syntax.pattern.captures.reference_value\",\"target_value\":\"target_catalog.identifier_field\"}"
+                                            },
+                                            {
+                                                "id":  "glossary",
+                                                "mode":  "detection_only",
+                                                "syntax":  "{\"description\":\"Literal TERM- prefix followed by a lowercase slug.\",\"pattern\":{\"captures\":{\"reference_value\":\"slug\"},\"expression\":\"TERM-{slug}\",\"notation\":\"illustrative-only\"}}",
+                                                "target_catalog":  "",
+                                                "resolution":  ""
+                                            },
+                                            {
+                                                "id":  "requirement",
+                                                "mode":  "enabled",
+                                                "syntax":  "{\"description\":\"Literal REQ- prefix followed by decimal digits.\",\"pattern\":{\"captures\":{\"reference_value\":\"digits\"},\"expression\":\"REQ-{digits}\",\"notation\":\"illustrative-only\"}}",
+                                                "target_catalog":  "{\"format\":\"records\",\"identifier_field\":\"id\",\"source\":\"docs/requirements/catalog.json\"}",
+                                                "resolution":  "{\"cardinality\":\"exactly_one\",\"match\":\"exact\",\"reference_value\":\"syntax.pattern.captures.reference_value\",\"target_value\":\"target_catalog.identifier_field\"}"
+                                            }
+                                        ]
+                 },
+    "root":  {
+                 "configured_path":  ".",
+                 "discovery":  null
+             },
+    "source_scope":  {
+                         "include_selectors":  [
+                                                   "README.md",
+                                                   "docs/**/*.md"
+                                               ],
+                         "exclude_selectors":  [
+                                                   {
+                                                       "selector":  "docs/archive/**",
+                                                       "reason":  "Archived snapshots are outside the live documentation scope."
+                                                   }
+                                               ],
+                         "source_types":  null
+                     },
+    "families":  [
+                     {
+                         "id":  "appendix",
+                         "mode":  "disabled",
+                         "syntax":  {
+                                        "description":  "Literal APP- prefix followed by decimal digits.",
+                                        "pattern":  {
+                                                        "notation":  "illustrative-only",
+                                                        "expression":  "APP-{digits}",
+                                                        "captures":  {
+                                                                         "reference_value":  "digits"
+                                                                     }
+                                                    }
+                                    },
+                         "evidence":  [
+                                          {
+                                              "source":  "docs/overview.md",
+                                              "line_start":  1,
+                                              "line_end":  5,
+                                              "claim":  "Clean control intentionally contains no disabled-family candidates.",
+                                              "state":  "observed"
+                                          }
+                                      ]
+                     },
+                     {
+                         "id":  "decision",
+                         "mode":  "enabled",
+                         "syntax":  {
+                                        "description":  "Literal RFC- prefix followed by decimal digits.",
+                                        "pattern":  {
+                                                        "notation":  "illustrative-only",
+                                                        "expression":  "RFC-{digits}",
+                                                        "captures":  {
+                                                                         "reference_value":  "digits"
+                                                                     }
+                                                    }
+                                    },
+                         "target_catalog":  {
+                                                "source":  "docs/decisions/catalog.json",
+                                                "format":  "records",
+                                                "identifier_field":  "id"
+                                            },
+                         "resolution":  {
+                                            "reference_value":  "syntax.pattern.captures.reference_value",
+                                            "target_value":  "target_catalog.identifier_field",
+                                            "match":  "exact",
+                                            "cardinality":  "exactly_one"
+                                        },
+                         "examples":  [
+                                          {
+                                              "source":  "docs/overview.md",
+                                              "line":  5,
+                                              "raw":  "RFC-7",
+                                              "expected_status":  "resolved",
+                                              "target_id":  "7"
+                                          }
+                                      ],
+                         "evidence":  [
+                                          {
+                                              "source":  "docs/overview.md",
+                                              "line_start":  5,
+                                              "line_end":  5,
+                                              "claim":  "Clean control contains one resolvable decision candidate.",
+                                              "state":  "observed"
+                                          }
+                                      ]
+                     },
+                     {
+                         "id":  "glossary",
+                         "mode":  "detection_only",
+                         "syntax":  {
+                                        "description":  "Literal TERM- prefix followed by a lowercase slug.",
+                                        "pattern":  {
+                                                        "notation":  "illustrative-only",
+                                                        "expression":  "TERM-{slug}",
+                                                        "captures":  {
+                                                                         "reference_value":  "slug"
+                                                                     }
+                                                    }
+                                    },
+                         "evidence":  [
+                                          {
+                                              "source":  "docs/overview.md",
+                                              "line_start":  1,
+                                              "line_end":  5,
+                                              "claim":  "Clean control intentionally contains no detection-only family candidates.",
+                                              "state":  "observed"
+                                          }
+                                      ]
+                     },
+                     {
+                         "id":  "requirement",
+                         "mode":  "enabled",
+                         "syntax":  {
+                                        "description":  "Literal REQ- prefix followed by decimal digits.",
+                                        "pattern":  {
+                                                        "notation":  "illustrative-only",
+                                                        "expression":  "REQ-{digits}",
+                                                        "captures":  {
+                                                                         "reference_value":  "digits"
+                                                                     }
+                                                    }
+                                    },
+                         "target_catalog":  {
+                                                "source":  "docs/requirements/catalog.json",
+                                                "format":  "records",
+                                                "identifier_field":  "id"
+                                            },
+                         "resolution":  {
+                                            "reference_value":  "syntax.pattern.captures.reference_value",
+                                            "target_value":  "target_catalog.identifier_field",
+                                            "match":  "exact",
+                                            "cardinality":  "exactly_one"
+                                        },
+                         "examples":  [
+                                          {
+                                              "source":  "README.md",
+                                              "line":  3,
+                                              "raw":  "REQ-100",
+                                              "expected_status":  "resolved",
+                                              "target_id":  "100"
+                                          },
+                                          {
+                                              "source":  "docs/overview.md",
+                                              "line":  3,
+                                              "raw":  "REQ-200",
+                                              "expected_status":  "resolved",
+                                              "target_id":  "200"
+                                          }
+                                      ],
+                         "evidence":  [
+                                          {
+                                              "source":  "docs/overview.md",
+                                              "line_start":  3,
+                                              "line_end":  3,
+                                              "claim":  "Clean control contains one resolvable requirement candidate.",
+                                              "state":  "observed"
+                                          }
+                                      ]
+                     }
+                 ]
+}

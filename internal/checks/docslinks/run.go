@@ -113,6 +113,11 @@ func Run(options Options) (contract.Result, error) {
 		return resultFromErrors(selectionErrs, selection.Excluded), nil
 	}
 
+	sourceTypes, sourceTypeErrs := classifySources(selection.Files, prof.Contract.SourceScope.SourceTypes)
+	if len(sourceTypeErrs) > 0 {
+		return resultFromErrors(sourceTypeErrs, selection.Excluded), nil
+	}
+
 	families, compileErrs := compileFamilies(rootDir, prof.Families)
 	if len(compileErrs) > 0 {
 		return resultFromErrors(compileErrs, selection.Excluded), nil
@@ -123,7 +128,7 @@ func Run(options Options) (contract.Result, error) {
 		return resultFromErrors(engineErrs, selection.Excluded), nil
 	}
 
-	sources, readErrs := readSources(rootDir, selection.Files)
+	sources, readErrs := readSources(rootDir, selection.Files, sourceTypes)
 	scan := engine.Scan(sources)
 
 	result := contract.NewResult()
@@ -198,7 +203,35 @@ func compileErrorToContract(familyID string, err error) contract.Error {
 	return item
 }
 
-func readSources(rootDir string, files []string) ([]links.Source, []contract.Error) {
+func classifySources(files []string, declarations []contract.SourceType) (map[string]string, []contract.Error) {
+	types := make(map[string]string, len(files))
+	for _, file := range files {
+		types[file] = "plain"
+	}
+	for _, declaration := range declarations {
+		selector, err := scope.CompileSelector(declaration.Selector)
+		if err != nil {
+			item := contract.NewError(contract.ErrorKindInvalidConfiguration, fmt.Sprintf("invalid source type selector %q: %v", declaration.Selector, err))
+			item.Selector = contract.StringPtr(declaration.Selector)
+			return nil, []contract.Error{item}
+		}
+		matched := false
+		for _, file := range files {
+			if selector.MatchNormalized(file) {
+				matched = true
+				types[file] = declaration.Type
+			}
+		}
+		if !matched {
+			item := contract.NewError(contract.ErrorKindInvalidConfiguration, fmt.Sprintf("source type selector %q matched no source document", declaration.Selector))
+			item.Selector = contract.StringPtr(declaration.Selector)
+			return nil, []contract.Error{item}
+		}
+	}
+	return types, nil
+}
+
+func readSources(rootDir string, files []string, sourceTypes map[string]string) ([]links.Source, []contract.Error) {
 	sources := make([]links.Source, 0, len(files))
 	var errs []contract.Error
 
@@ -213,7 +246,11 @@ func readSources(rootDir string, files []string) ([]links.Source, []contract.Err
 			errs = append(errs, item)
 			continue
 		}
-		sources = append(sources, links.Source{Path: rel, Content: data})
+		source := links.Source{Path: rel, Content: data}
+		if sourceTypes[rel] == "markdown" {
+			source.SkippedRanges = markdownSkippedRanges(data)
+		}
+		sources = append(sources, source)
 	}
 
 	return sources, errs
