@@ -5,9 +5,10 @@ description: Deterministically monitor the verify workflow for the current PR co
 
 # CI watcher
 
-After pushing a branch with an open PR, obtain the pushed SHA and run
-`/ci-watch --Repository owner/name --PullRequest <number> --Sha <sha>` before
-claiming CI success or attempting merge.
+Whenever a task, decision, merge or delivery depends on CI, this skill is
+mandatory. After pushing a branch with an open PR, obtain the pushed SHA and
+run `/ci-watch --Repository owner/name --PullRequest <number> --Sha <sha>`
+before claiming CI success or attempting merge.
 
 The command selects the `pull_request` run for the exact SHA and waits for all
 jobs declared by `scripts/ci-watch.ps1`. A missing run, missing job, timeout,
