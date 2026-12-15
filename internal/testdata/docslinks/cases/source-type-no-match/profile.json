@@ -14,7 +14,7 @@
                      "profile_version":  "1.1.0",
                      "scope_binding":  {
                                            "root":  {
-                                                        "configured_path":  ".",
+                                                        "configured_path":  "../../clean",
                                                         "discovery":  null
                                                     },
                                            "include_selectors":  [
@@ -63,7 +63,7 @@
                                         ]
                  },
     "root":  {
-                 "configured_path":  ".",
+                 "configured_path":  "../../clean",
                  "discovery":  null
              },
     "source_scope":  {
