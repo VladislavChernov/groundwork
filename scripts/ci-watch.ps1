@@ -44,9 +44,13 @@ $requiredJobs = @(
 )
 
 $pullRequestData = Invoke-GitHubGet "/pulls/$PullRequest"
-if ($pullRequestData.head.sha -ne $Sha) {
+if ($Sha -notmatch "^[0-9a-fA-F]{7,40}$") {
+    throw "SHA must be a hexadecimal commit prefix of at least 7 characters"
+}
+if (-not $pullRequestData.head.sha.StartsWith($Sha, [System.StringComparison]::OrdinalIgnoreCase)) {
     throw "pull request head $($pullRequestData.head.sha) does not match requested SHA $Sha"
 }
+$Sha = $pullRequestData.head.sha
 
 $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
 $run = $null
