@@ -1,8 +1,6 @@
-# Neutral clean fixture
+# Markdown source type fixture
 
-Overview reference: REQ-100.
-
-Inline code: `REQ-998` and prose REQ-100 remains visible.
+Inline: `REQ-998`.
 
 ```text
 REQ-997 APP-998 TERM-hidden

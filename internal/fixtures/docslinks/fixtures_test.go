@@ -521,6 +521,31 @@ func profileShapeProblem(document map[string]any) string {
 			}
 		}
 	}
+	sourceScope, ok := docObject(document, "source_scope")
+	if !ok {
+		return "source_scope must be an object"
+	}
+	if rawTypes, present := sourceScope["source_types"]; present {
+		if rawTypes == nil {
+			return "source_scope.source_types must be an array"
+		}
+		types, ok := rawTypes.([]any)
+		if !ok {
+			return "source_scope.source_types must be an array"
+		}
+		for index, rawType := range types {
+			item, ok := asObject(rawType)
+			if !ok {
+				return fmt.Sprintf("source_scope.source_types[%d] must be an object", index)
+			}
+			if strings.TrimSpace(docString(item, "selector")) == "" {
+				return fmt.Sprintf("source_scope.source_types[%d].selector is required", index)
+			}
+			if itemType := docString(item, "type"); itemType != "plain" && itemType != "markdown" {
+				return fmt.Sprintf("source_scope.source_types[%d].type must be plain or markdown", index)
+			}
+		}
+	}
 
 	families, ok := docArray(document, "families")
 	if !ok || len(families) == 0 {

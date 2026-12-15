@@ -1,37 +1,14 @@
 {
-  "schema_version": "docslinks-reference-expectations-v1",
-  "references": [
-    {
-      "path": "README.md",
-      "line": 3,
-      "family": "requirement",
-      "raw": "REQ-100",
-      "status": "resolved",
-      "target_id": "100"
-    },
-    {
-      "path": "docs/overview.md",
-      "line": 3,
-      "family": "requirement",
-      "raw": "REQ-200",
-      "status": "resolved",
-      "target_id": "200"
-    },
-    {
-      "path": "docs/overview.md",
-      "line": 5,
-      "family": "decision",
-      "raw": "RFC-7",
-      "status": "resolved",
-      "target_id": "7"
-    }
-  ],
-  "excluded": [
-    {
-      "path": "docs/archive/old.md",
-      "selectors": [
-        "docs/archive/**"
-      ]
-    }
-  ]
+    "schema_version":  "docslinks-reference-expectations-v1",
+    "references":  [
+
+                   ],
+    "excluded":  [
+                     {
+                         "path":  "docs/archive/old.md",
+                         "selectors":  [
+                                           "docs/archive/**"
+                                       ]
+                     }
+                 ]
 }

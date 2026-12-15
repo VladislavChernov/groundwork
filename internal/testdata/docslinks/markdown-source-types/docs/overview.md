@@ -1,8 +1,4 @@
-# Clean overview
-
-- Requirement resolved: REQ-200
-
-- Decision resolved: RFC-7
+# Markdown source type fixture
 
 ```markdown
 RFC-998 REQ-997
