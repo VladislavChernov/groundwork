@@ -63,13 +63,27 @@ acceptance. Рекомендуемый default уже отражён в `design.
 
 - **Варианты:** (a) существующий `invalid_configuration` с полем `selector`;
   (b) новый kind `source_type_selector_no_match`.
-- **Рекомендуемый default: (a).** Согласуется с текущей таксономией
+- **Решение (принято): (a).** Согласуется с текущей таксономией
   (абсолютный/`..` selector уже даёт `invalid_configuration`) и не трогает
   закрытый список kinds в требовании `stable-json-result`.
-- **Цена (a):** менее специфичная машинная причина; диагностика — через
-  `message` и поле `selector`.
-- **Чтобы поменять:** (b) требует MODIFIED-редакции `stable-json-result`
-  (полный обновлённый текст требования) и правки scenario в delta.
+- **Отложено: (b).** Записанная точка расширения, не часть текущего контракта.
+- **Плюсы A:** не расширяет `stable-json-result`; нет риска для строгих
+  потребителей; `selector` даёт значение; минимальная поверхность изменений.
+- **Ограничения A:** catch-all kind; класс объявления понятен только из
+  контекста и `message`; нет подкода/reason-поля.
+- **Плюсы B:** программная различимость; симметрия с include/exclude
+  selector kinds; стабильные assertions без парсинга `message`.
+- **Цена B:** `MODIFIED stable-json-result`; риск для потребителей с закрытым
+  enum; изменения enum/validator/tests/fixtures/self-check/docs; рост списка
+  kinds.
+- **Условия пересмотра:** потребителю нужна программная различимость; у
+  `source_types` появились другие специфичные ошибки; открыто окно изменения
+  контракта.
+- **Чеклист B:** новый kind в `contract.ErrorKind` и `Valid`; `MODIFIED
+  stable-json-result` с обязательным `selector`; `Error.Validate`, тесты,
+  fixtures, self-check, docs, release note.
+- **Где записано:** `docs/error-kinds.md` (полные плюсы/минусы и чеклист),
+  `contract-acceptance.md` (граница принятого решения).
 
 ## 6. Разрешение пересекающихся selector'ов
 

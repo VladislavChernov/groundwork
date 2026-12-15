@@ -4,14 +4,16 @@
 выполняются только в CI (`.github/workflows/verify.yml`); локальный Go
 toolchain в рабочей среде не используется.
 
-- [ ] 1. Зафиксировать документационный контракт: `proposal.md`, `design.md`,
+- [x] 1. Зафиксировать документационный контракт: `proposal.md`, `design.md`,
   `reconnaissance.md`, `options.md` и delta `specs/docs-links/spec.md`
   (ADDED-требования `source-type-boundary` и
   `markdown-region-detection-filter`); принять или явно отложить решения из
   `options.md`, рекомендуемые default'ы: поле
   `source_scope.source_types`, собственный subset-парсер без зависимостей,
   `invalid_configuration` для несовпавшего selector, last-match-wins,
-  inline code span только в пределах строки.
+  inline code span только в пределах строки. Контракт принят 2026-12-15;
+  вариант B для kind ошибки отложен. См. `contract-acceptance.md` и
+  `docs/error-kinds.md`.
 - [ ] 2. Расширить profile surface: optional `source_types` в
   `contract.SourceScope` и `contract.ScopeBinding` (`omitempty`), strict
   decode/validation в `internal/profile` (shape, `type`, форма selector,

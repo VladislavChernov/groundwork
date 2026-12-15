@@ -89,6 +89,8 @@ scan-affecting определениям семейств. Правка этих 
   OpenSpec change bundle.
 - [`docs/self-check.md`](docs/self-check.md) — явная проверка собственных
   profiles и fixtures в CI.
+- [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
+  плюсы и минусы решений и отложенные расширения.
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
   варианты использования только нужной части проекта.
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений.
