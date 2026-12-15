@@ -3,6 +3,40 @@
 `groundwork` состоит из нескольких независимых по назначению частей. Не каждый
 потребитель обязан использовать весь проект.
 
+## Архитектурный SSOT
+
+Этот файл является **текущим SSOT архитектуры**: здесь зафиксированы состав
+компонентов, границы слоёв и варианты независимого использования. История
+почему решения были приняты хранится в [`decisions/`](decisions/).
+
+Если описание в README, отдельной инструкции или change bundle расходится с
+этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
+производные документы. Канонический контракт поведения при этом хранится не
+здесь, а в `openspec/specs/<capability>/spec.md`.
+
+## Жизненный цикл архитектурного решения
+
+```text
+reconnaissance → architecture SSOT/ADR → OpenSpec bundle → contract acceptance
+→ implementation → delivery acceptance → canonical spec/archive
+```
+
+Архитектурное решение не требуется писать до того, как проблема стала понятна,
+но оно MUST быть зафиксировано до создания OpenSpec bundle, который выбирает
+новую архитектурную границу или dependency. Если OpenSpec review обнаружил
+изменение архитектуры, сначала обновляются SSOT/ADR, затем delta bundle.
+
+## Иерархия источников истины
+
+| Вопрос | SSOT | Что не является SSOT |
+|---|---|---|
+| Текущий состав и границы компонентов | `docs/architecture.md` | README, примеры, старые bundle |
+| История архитектурных решений | `docs/decisions/*.md` | commit message без ADR |
+| Принятый machine-checkable contract | `openspec/specs/<capability>/spec.md` | active delta и proposal |
+| Предлагаемое изменение | `openspec/changes/<slug>/` | код до contract acceptance |
+| Фактическое реализованное поведение | код и CI evidence | design/proposal без evidence |
+| Публичное объяснение для пользователя | `README.md` и `docs/` | внутренние notes и ignored `review/` |
+
 ## Карта компонентов
 
 ```text
