@@ -52,8 +52,8 @@
 ## Принятые решения (предложены к contract acceptance)
 
 1. Объявление — `source_scope.source_types`, а не top-level или per-family
-   поле: тип относится к документу и автоматически входит в существующий
-   `scope_binding`.
+   поле: тип относится к документу и входит в существующий `scope_binding` без
+   нового binding-механизма.
 2. Парсер — собственный детерминированный subset без новых зависимостей;
    AST-dependency вынесена в отдельное архитектурное решение.
 3. В v1 разбираются fenced code blocks и same-line inline code spans;

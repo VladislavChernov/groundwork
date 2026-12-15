@@ -26,17 +26,17 @@ matches построчно и не различает prose и структур�
   закрыл частичные токены (`PEP 30XZ` → `PEP 30`), но не структурные регионы.
 
 У профиля должен быть declarative opt-in способ объявить, что конкретный набор
-документов разбирается как Markdown и что detection игнорирует fenced code
-blocks и inline code spans. Объявление обязано быть approval-bound, а
+документов разбирается как Markdown и что matches в fenced code blocks и inline
+code spans не становятся candidates. Объявление обязано быть approval-bound, а
 отсутствие объявления — побайтово сохранять прежнее поведение.
 
 ## Решение (кратко)
 
 1. В `source_scope` добавляется optional поле `source_types` — массив записей
    `{selector, type}`, где `type` принимает `plain` (default) или `markdown`.
-2. Для источника типа `markdown` detection пропускает регионы fenced code
-   blocks и inline code spans; match, пересекающий пропущенный регион, не
-   становится candidate.
+2. Для источника типа `markdown` match, пересекающий регион fenced code block
+   или inline code span, не становится candidate; regex-matching остаётся
+   построчным.
 3. Разбор — детерминированный line/range subset внутри
    `internal/checks/docslinks`, без сторонних Markdown-парсеров, без AST и без
    новых зависимостей в `go.mod`.
@@ -47,11 +47,11 @@ blocks и inline code spans. Объявление обязано быть approv
 
 ## Гипотеза
 
-**H1:** опти-ин классификация источника `markdown` и пропуск fenced/inline-code
-регионов устраняют candidates в примерах кода, не меняя `reference.raw`,
-`source.line`, порядок находок, boundary/case-folding semantics, resolution и
-счётчики оставшихся references — и не меняя ни одного результата для профилей,
-не объявивших `source_types`.
+**H1:** opt-in классификация источника `markdown` и фильтрация matches в
+fenced/inline-code регионах устраняют candidates в примерах кода, не меняя
+`reference.raw`, `source.line`, порядок находок, boundary/case-folding
+semantics, resolution и счётчики references вне пропущенных регионов — и не
+меняя ни одного результата для профилей, не объявивших `source_types`.
 
 **H2 (негативная проверка):** введение `source_types` не ломает существующий
 contract surface: `schema_version` профиля остаётся `groundwork-profile-v1`,
@@ -87,7 +87,7 @@ top-level поля профиля не меняются, набор error kinds 
 - unit tests, manifest fixture, preflight/stale cases, regression на
   существующих expected.json;
 - обновление `docs/docs-links.md`, `docs/profile-schema.md`,
-  `docs/llm-profile-authoring.md`, README fixture-дерева;
+  `docs/llm-profile-authoring.md`, `internal/testdata/docslinks/README.md`;
 - delta в `specs/docs-links/spec.md` и рабочие решения в `options.md`;
 - `reconnaissance.md` с фактами текущего pipeline и ответами на риски аудита.
 
@@ -106,6 +106,7 @@ top-level поля профиля не меняются, набор error kinds 
 - per-family флаги парсинга: тип — свойство источника, а не семейства;
 - новый binding-механизм или отдельный approval-блок: `source_types` входит
   в существующий `scope_binding`;
-- изменение resolution, harness/self-check и portability claim в README.
+- изменение поведения resolution, harness/self-check и portability claim в
+  README.
 
 README portability claim остаётся без изменений.

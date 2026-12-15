@@ -128,6 +128,9 @@ candidates. Разбор MUST применяться только к источ�
 пропущены, а в отсутствие closing-строки пропуск MUST продолжаться до конца
 файла
 
+**AND** завершающий `\r` строки MUST игнорироваться при проверке opener и
+closer так же, как в текущем построчном matching
+
 **AND** matches в этих строках MUST NOT становиться candidates.
 
 #### Scenario: Пропускается inline code span

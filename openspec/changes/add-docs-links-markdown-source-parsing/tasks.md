@@ -17,9 +17,9 @@ toolchain в рабочей среде не используется.
   decode/validation в `internal/profile` (shape, `type`, форма selector,
   различение отсутствующего поля и explicit `null` через raw decode) и
   нормализация в `internal/profile/binding.go` с сохранением authored
-  порядка; round-trip `source_types` в `normalizeApprovalScope`; unit tests
-  на валидные/невалидные записи и на неизменность `scope_binding` профиля
-  без поля.
+  порядка; round-trip `source_types` в `normalizeApprovalScope` и сравнение в
+  `equalScopeBinding`; unit tests на валидные/невалидные записи и на
+  неизменность `scope_binding` профиля без поля.
 - [ ] 3. Реализовать subset-разбор в `internal/checks/docslinks/regions.go`:
   fences (opener/closer, незакрытый fence до EOF, CRLF) и inline code spans
   (same-line pairing, непарный run literal); выход — отсортированные
@@ -28,8 +28,9 @@ toolchain в рабочей среде не используется.
   `SkippedRanges []ByteRange` (пустое значение = без фильтрации) и
   классификацию источников в `internal/checks/docslinks/run.go` после scope
   selection: last-match-wins, ошибка `invalid_configuration` с полем
-  `selector` для несовпавшей записи, вычисление ranges только для
-  `markdown`-файлов; tests на классификацию и ошибки до чтения sources.
+  `selector` для несовпавшей записи, вычисление ranges для
+  `markdown`-файлов при чтении sources; tests на классификацию, ranges и
+  ошибки до чтения sources.
 - [ ] 5. Применить фильтр в `compiledSyntax.detect`: отбрасывать matches,
   пересекающие skipped ranges, сохраняя boundary/case_folding, `raw`,
   `source.line` и порядок; tests: enabled/disabled/detection-only, частичное
