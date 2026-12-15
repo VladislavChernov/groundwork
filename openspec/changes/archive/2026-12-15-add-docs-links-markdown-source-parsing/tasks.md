@@ -63,8 +63,10 @@ toolchain в рабочей среде не используется.
   `go`-команды не выполнять и не считать их заменой CI. Evidence: commit
   `79d1bc6b80c0e6cbcc4540628121c96abcbcb9d9`, verify runs
   `49567768102` и `49567756298`, все jobs зелёные.
-- [ ] 11. Отдельные human решения: принятие документационного контракта и
+ - [x] 11. Отдельные human решения: принятие документационного контракта и
   затем приёмка поставки по `tasks.md` и CI evidence. Только после явной
   приёмки свести delta в `openspec/specs/docs-links/spec.md` и перенести
   bundle в `openspec/changes/archive/YYYY-MM-DD-<slug>/`; без выполненных
-  пунктов и evidence bundle не архивируется.
+  пунктов и evidence bundle не архивируется. Delivery acceptance получена
+  2026-12-15; delta сведена с канонической спецификацией, bundle перенесён в
+  архив.
