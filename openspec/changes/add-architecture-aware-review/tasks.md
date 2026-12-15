@@ -12,10 +12,11 @@
 
 ## Проверка и приёмка
 
-- [ ] 6. Провести реальные review-gate прогоны на broken и clean fixtures и
-  сохранить reports в локальном ignored `review/`.
-- [ ] 7. Проверить, что существующие корректные bundles не получают ложный
-  blocker только за отсутствие ADR при `architecture unchanged`.
+- [x] 6. Провести реальные review-gate прогоны на broken и clean fixtures и
+  сохранить reports в локальном ignored `review/`: runs 06 и 07.
+- [x] 7. Проверить, что существующие корректные bundles не получают ложный
+  blocker только за отсутствие ADR при `architecture unchanged`. Unchanged
+  fixture не получил finding по `architecture-context-recorded`.
 - [ ] 8. Провести implementation review и получить отдельную human acceptance.
 - [ ] 9. Свести delta с canonical review-gate spec и архивировать bundle после
   финальной приёмки.
