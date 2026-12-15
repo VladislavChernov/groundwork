@@ -111,9 +111,9 @@ func decode(r io.Reader) (*Profile, error) {
 			SourceScope:   sourceScope,
 			Families:      declarations,
 		},
-		Families: families,
+		Families:           families,
 		sourceTypesPresent: sourceTypesPresent,
-		sourceTypesError: sourceTypesError,
+		sourceTypesError:   sourceTypesError,
 	}, nil
 }
 
