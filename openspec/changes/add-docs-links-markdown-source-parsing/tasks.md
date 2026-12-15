@@ -14,7 +14,7 @@ toolchain в рабочей среде не используется.
   inline code span только в пределах строки. Контракт принят 2026-12-15;
   вариант B для kind ошибки отложен. См. `contract-acceptance.md` и
   `docs/error-kinds.md`.
-- [ ] 2. Расширить profile surface: optional `source_types` в
+- [x] 2. Расширить profile surface: optional `source_types` в
   `contract.SourceScope` и `contract.ScopeBinding` (`omitempty`), strict
   decode/validation в `internal/profile` (shape, `type`, форма selector,
   различение отсутствующего поля и explicit `null` через raw decode) и
@@ -22,28 +22,28 @@ toolchain в рабочей среде не используется.
   порядка; round-trip `source_types` в `normalizeApprovalScope` и сравнение в
   `equalScopeBinding`; unit tests на валидные/невалидные записи и на
   неизменность `scope_binding` профиля без поля.
-- [ ] 3. Реализовать subset-разбор в `internal/checks/docslinks/regions.go`:
+- [x] 3. Реализовать subset-разбор в `internal/checks/docslinks/regions.go`:
   fences (opener/closer, незакрытый fence до EOF, CRLF) и inline code spans
   (same-line pairing, непарный run literal); выход — отсортированные
   непересекающиеся byte ranges; unit tests на edge cases из design.md.
-- [ ] 4. Добавить в `internal/links.Source` нейтральное поле
+- [x] 4. Добавить в `internal/links.Source` нейтральное поле
   `SkippedRanges []ByteRange` (пустое значение = без фильтрации) и
   классификацию источников в `internal/checks/docslinks/run.go` после scope
   selection: last-match-wins, ошибка `invalid_configuration` с полем
   `selector` для несовпавшей записи, вычисление ranges для
   `markdown`-файлов при чтении sources; tests на классификацию, ranges и
   ошибки до чтения sources.
-- [ ] 5. Применить фильтр в `compiledSyntax.detect`: отбрасывать matches,
+- [x] 5. Применить фильтр в `compiledSyntax.detect`: отбрасывать matches,
   пересекающие skipped ranges, сохраняя boundary/case_folding, `raw`,
   `source.line` и порядок; tests: enabled/disabled/detection-only, частичное
   пересечение, отсутствие ranges (побайтовая идентичность старому пути).
-- [ ] 6. Добавить manifest fixture `internal/testdata/docslinks/markdown-source-types/`:
+- [x] 6. Добавить manifest fixture `internal/testdata/docslinks/markdown-source-types/`:
   approved profile с `source_types`, prose-resolved ссылка, фейки в fence и
   inline code, `plain`-файл без записи, disabled/detection-only в коде;
   `expected.json` и `expected_references.json`; зарегистрировать case в
   `internal/testdata/docslinks/manifest.json` и
   `internal/testdata/selfcheck/manifest.json`.
-- [ ] 7. Добавить preflight cases: неверный `type`/форма записи
+- [x] 7. Добавить preflight cases: неверный `type`/форма записи
   (`invalid_profile`), несовпавший selector (`invalid_configuration`),
   добавление `source_types` без reapproval (`profile_approval_stale`) —
   каждый с `expected.json` и записями в оба manifest.
@@ -51,7 +51,7 @@ toolchain в рабочей среде не используется.
   `findings`, `token-boundary`, `cases/*`) дают побайтово прежние
   `expected.json` и прежние approval bindings; ни одно существующее
   требование канонической спеки не модифицировано.
-- [ ] 9. Обновить документацию: `docs/docs-links.md` (раздел про
+- [x] 9. Обновить документацию: `docs/docs-links.md` (раздел про
   `source_types` и subset-ограничения), `docs/profile-schema.md`
   (`source_scope`, `scope_binding`), `docs/llm-profile-authoring.md`
   (когда объявлять тип и что проверять human reviewer),

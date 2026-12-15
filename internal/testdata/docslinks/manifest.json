@@ -57,6 +57,13 @@
       "expected_exit": 1,
       "description": "Opt-in boundary and ASCII case folding filter detection in enabled, disabled and detection-only families without changing raw values or exact resolution."
     },
+    "markdown_source_types": {
+      "profile": "markdown-source-types/profile.json",
+      "result": "markdown-source-types/expected.json",
+      "references": "markdown-source-types/expected_references.json",
+      "expected_exit": 0,
+      "description": "Markdown source types suppress references inside fenced and same-line inline code while preserving the existing clean result."
+    },
     "invalid_duplicate_family": {
       "profile": "cases/invalid-duplicate-family/profile.json",
       "result": "cases/invalid-duplicate-family/expected.json",
@@ -70,6 +77,27 @@
       "expected_exit": 2,
       "expected_error": "invalid_profile",
       "description": "An enabled family must declare a usable target catalog and resolution rules."
+    },
+    "invalid_source_type": {
+      "profile": "cases/invalid-source-type/profile.json",
+      "result": "cases/invalid-source-type/expected.json",
+      "expected_exit": 2,
+      "expected_error": "invalid_profile",
+      "description": "Explicit null source_types is invalid profile configuration."
+    },
+    "source_type_no_match": {
+      "profile": "cases/source-type-no-match/profile.json",
+      "result": "cases/source-type-no-match/expected.json",
+      "expected_exit": 2,
+      "expected_error": "invalid_configuration",
+      "description": "A source type selector that misses the effective scope fails before source scanning."
+    },
+    "source_type_stale_approval": {
+      "profile": "cases/source-type-stale-approval/profile.json",
+      "result": "cases/source-type-stale-approval/expected.json",
+      "expected_exit": 2,
+      "expected_error": "profile_approval_stale",
+      "description": "Adding source_types without updating approval binding is stale."
     },
     "reapproved_after_edit": {
       "profile": "cases/reapproved-after-edit/profile.json",
