@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)] [string] $Sha,
     [string] $Workflow = "verify",
     [int] $PollSeconds = 20,
-    [int] $TimeoutMinutes = 30,
+    [int] $TimeoutMinutes = 60,
     [string] $LogDirectory
 )
 

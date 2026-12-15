@@ -72,7 +72,7 @@ running -> success | failure | cancelled | timeout
 ```
 
 Рекомендуемый polling interval — 15–20 секунд. Discovery и ожидание jobs имеют
-отдельные bounded timeouts; watcher не должен ждать бесконечно и не должен
+отдельные bounded timeouts; default budget составляет 60 минут. Watcher не должен ждать бесконечно и не должен
 считать отсутствующий run успешным.
 
 Повторный запуск для того же SHA идемпотентен: завершённый run читается без
