@@ -17,6 +17,7 @@
 - [x] 7. Проверить, что существующие корректные bundles не получают ложный
   blocker только за отсутствие ADR при `architecture unchanged`. Unchanged
   fixture не получил finding по `architecture-context-recorded`.
-- [ ] 8. Провести implementation review и получить отдельную human acceptance.
-- [ ] 9. Свести delta с canonical review-gate spec и архивировать bundle после
-  финальной приёмки.
+- [x] 8. Провести implementation review и получить отдельную human acceptance. Acceptance подтверждена пользователем 2026-12-15.
+- [x] 9. Свести delta с canonical review-gate spec и архивировать bundle после
+  финальной приёмки. Выполнено 2026-12-15: canonical review-gate spec обновлена,
+  bundle перенесён в `openspec/changes/archive/2026-12-15-add-architecture-aware-review/`.
