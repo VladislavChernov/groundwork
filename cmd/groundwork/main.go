@@ -16,7 +16,7 @@ import (
 
 // version is the reported build version. Release builds may override it with
 // -ldflags "-X main.version=<value>".
-var version = "0.2.0"
+var version = "0.3.0"
 
 const rootUsage = `groundwork - portable machine-checkable practices
 
