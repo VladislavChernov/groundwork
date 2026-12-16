@@ -131,6 +131,7 @@ $report = [pscustomobject]@{
     state = $state
     repository = $Repository
     pull_request = $PullRequest
+    branch = $pullRequestData.head.ref
     sha = $Sha
     workflow = $Workflow
     event = $run.event
