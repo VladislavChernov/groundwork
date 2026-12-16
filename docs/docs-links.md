@@ -1,7 +1,7 @@
 # `docs.links`
 
 > **Статус: реализовано.** Production pipeline и CLI `groundwork docs.links`
-> входят в v0.1; проверка выполняется в CI.
+> входят в machine-checkable слой с v0.1; проверка выполняется в CI.
 
 `docs.links` структурно проверяет ссылки, которые проект явно описал в своём
 профиле. Это не библиотека готовых синтаксических семейств для отдельных
@@ -291,7 +291,7 @@ effective scope, — `invalid_configuration` с полем `selector`; ошиб�
 Политика эволюции, плюсы и минусы текущего решения и отложенные расширения —
 в [`error-kinds.md`](error-kinds.md).
 
-## Границы v0.1
+## Границы `docs.links`
 
 Срез касается только profile-defined structural document links: root/scope,
 syntax detection, catalog resolution, стабильного JSON и exit codes.
