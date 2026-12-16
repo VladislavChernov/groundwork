@@ -4,13 +4,14 @@
 любой LLM: workflow harness (правила, skills, human gates) и machine-checkable
 слой (checks, profiles, evidence).
 
-В v0.2.0 реализованы вертикальные срезы machine-checkable слоя —
-[`docs.links`](docs/docs-links.md). Первый явный workflow-срез harness —
+В v0.3.0 реализованы вертикальные срезы machine-checkable слоя —
+[`docs.links`](docs/docs-links.md), включая Markdown-aware
+`source_scope.source_types`. Первый явный workflow-срез harness —
 review gate для change bundle; он не смешивается с ядром проверок.
 
 ## Статус
 
-- Реализация v0.2.0 собирается и проверяется в GitHub Actions: `gofmt`,
+- Реализация v0.3.0 собирается и проверяется в GitHub Actions: `gofmt`,
   `go vet`, `go test ./...` и кросс-сборка под Linux, Windows и macOS.
 - Пользовательский runtime поставляется как portable binary: устанавливать Go,
   Python или Docker не требуется.
@@ -87,8 +88,8 @@ scan-affecting определениям семейств. Правка этих 
   Runtime никогда не вызывает LLM и не меняет профиль сам.
 - [`docs/harness/review-gate.md`](docs/harness/review-gate.md) — явное advisory-ревью
   OpenSpec change bundle.
-- [`docs/harness/ci-watcher.md`](docs/harness/ci-watcher.md) — план
-  детерминированного watcher для GitHub Actions после commit/push.
+- [`docs/harness/ci-watcher.md`](docs/harness/ci-watcher.md) — детерминированный
+  watcher GitHub Actions после push и его обязательное правило.
 - [`docs/self-check.md`](docs/self-check.md) — явная проверка собственных
   profiles и fixtures в CI.
 - [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
@@ -110,7 +111,7 @@ scan-affecting определениям семейств. Правка этих 
 Это evidence для проверенных профилей, а не заявление о поддержке
 произвольных синтаксисов ссылок.
 
-## Вне scope v0.1
+## Вне scope `docs.links`
 
 - семантическая правильность прозы и того, что ссылка ведёт к нужному по смыслу
   месту;
