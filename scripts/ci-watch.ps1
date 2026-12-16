@@ -92,9 +92,17 @@ $run = $run[0]
 $jobsDeadline = (Get-Date).AddMinutes($TimeoutMinutes)
 $jobs = @()
 while ((Get-Date) -lt $jobsDeadline) {
+    $currentRun = Invoke-GitHubGet "/actions/runs/$($run.id)"
     $jobs = @(Invoke-GitHubGet "/actions/runs/$($run.id)/jobs?per_page=100").jobs
-    $missing = @($requiredJobs | Where-Object { $_ -notin @($jobs.name) })
-    if ($missing.Count -eq 0) { break }
+    if ($currentRun.status -eq "completed") {
+        $run = $currentRun
+        break
+    }
+    $pending = @($requiredJobs | Where-Object {
+        $job = $jobs | Where-Object name -eq $_ | Select-Object -First 1
+        -not $job -or $job.status -ne "completed"
+    })
+    if ($pending.Count -eq 0) { break }
     Start-Sleep -Seconds $PollSeconds
 }
 
@@ -109,7 +117,7 @@ $jobResults = @($requiredJobs | ForEach-Object {
 
 $unfinished = @($jobResults | Where-Object { $_.status -ne "completed" })
 $failed = @($jobResults | Where-Object { $_.conclusion -ne "success" })
-$state = if ($unfinished.Count -gt 0) { "timeout" } elseif ($failed.Count -gt 0) { "failure" } else { "success" }
+$state = if ($run.conclusion -eq "cancelled") { "cancelled" } elseif ($unfinished.Count -gt 0) { "timeout" } elseif ($failed.Count -gt 0) { "failure" } else { "success" }
 
 if ($LogDirectory -and $failed.Count -gt 0) {
     New-Item -ItemType Directory -Force -Path $LogDirectory | Out-Null
