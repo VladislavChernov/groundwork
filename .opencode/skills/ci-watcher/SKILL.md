@@ -15,4 +15,8 @@ jobs declared by `scripts/ci-watch.ps1`. A missing run, missing job, timeout,
 cancellation or non-success conclusion is a failure state. Failed job logs may
 be downloaded only to the explicitly supplied log directory.
 
+The optional pre-push hook starts the same watcher in the background and writes
+reports to `.git/ci-watch/`. It cannot gate `git push`, so always run `/ci-watch`
+synchronously before claiming success or merging.
+
 Never print or commit the GitHub credential. Never merge as part of the watcher.

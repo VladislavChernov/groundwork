@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+# Git runs this hook before sending the pack, so CI cannot exist yet.
+# Start the watcher detached: it will wait for the new PR head and then
+# follow the pull_request verify run without blocking the push.
+case "${GROUNDWORK_CI_WATCH:-auto}" in
+  never) cat >/dev/null; exit 0 ;;
+  auto|always) ;;
+  *) echo "GROUNDWORK_CI_WATCH must be auto, always or never" >&2; exit 2 ;;
+esac
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+git_dir=$(git rev-parse --git-dir)
+report_dir="$git_dir/ci-watch"
+mkdir -p "$report_dir"
+
+refs_file=$(mktemp "${TMPDIR:-/tmp}/groundwork-ci-watch.XXXXXX")
+cat > "$refs_file"
+
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+log="$report_dir/push-$stamp.log"
+
+if command -v pwsh >/dev/null 2>&1; then
+  shell=pwsh
+else
+  shell=powershell
+fi
+
+"$shell" -NoProfile -ExecutionPolicy Bypass -File "$script_dir/pre-push-ci-watch.ps1" \
+  "$1" "$refs_file" "$report_dir" >"$log" 2>&1 </dev/null &
+
+echo "CI watcher started in background; log: $log" >&2
+exit 0
