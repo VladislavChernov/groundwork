@@ -6,15 +6,17 @@ param(
     [string] $Workflow = "verify",
     [int] $PollSeconds = 20,
     [int] $TimeoutMinutes = 60,
-    [string] $LogDirectory
+    [int] $WaitForHeadSeconds = 0,
+    [string] $LogDirectory,
+    [string] $ReportPath
 )
 
 $ErrorActionPreference = "Stop"
 $apiRoot = "https://api.github.com/repos/$Repository"
 
 function Get-GitHubToken {
-    $input = "protocol=https`nhost=github.com`n`n"
-    $credential = $input | git credential fill
+    $credentialInput = "protocol=https`nhost=github.com`n`n"
+    $credential = $credentialInput | git credential fill
     $line = $credential | Where-Object { $_ -like "password=*" } | Select-Object -First 1
     if (-not $line) {
         throw "GitHub credential is unavailable"
@@ -33,6 +35,17 @@ function Invoke-GitHubGet([string] $Path) {
     return Invoke-RestMethod -Uri "$apiRoot$Path" -Headers $headers
 }
 
+function Out-Report($Report, [int] $ExitCode) {
+    $json = $Report | ConvertTo-Json -Depth 6
+    if ($ReportPath) {
+        $reportDirectory = Split-Path -Parent $ReportPath
+        if ($reportDirectory) { New-Item -ItemType Directory -Force -Path $reportDirectory | Out-Null }
+        [IO.File]::WriteAllText($ReportPath, $json + "`n", (New-Object Text.UTF8Encoding($false)))
+    }
+    $json
+    exit $ExitCode
+}
+
 $requiredJobs = @(
     "gofmt",
     "build, vet, test",
@@ -43,14 +56,21 @@ $requiredJobs = @(
     "cross-compile darwin/arm64"
 )
 
-$pullRequestData = Invoke-GitHubGet "/pulls/$PullRequest"
 if ($Sha -notmatch "^[0-9a-fA-F]{7,40}$") {
     throw "SHA must be a hexadecimal commit prefix of at least 7 characters"
 }
-if (-not $pullRequestData.head.sha.StartsWith($Sha, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "pull request head $($pullRequestData.head.sha) does not match requested SHA $Sha"
+$headDeadline = (Get-Date).AddSeconds($WaitForHeadSeconds)
+while ($true) {
+    $pullRequestData = Invoke-GitHubGet "/pulls/$PullRequest"
+    if ($pullRequestData.head.sha.StartsWith($Sha, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $Sha = $pullRequestData.head.sha
+        break
+    }
+    if ((Get-Date) -ge $headDeadline) {
+        throw "pull request head $($pullRequestData.head.sha) does not match requested SHA $Sha"
+    }
+    Start-Sleep -Seconds $PollSeconds
 }
-$Sha = $pullRequestData.head.sha
 
 $discoveryDeadline = (Get-Date).AddMinutes($TimeoutMinutes)
 $run = $null
@@ -65,8 +85,7 @@ while ((Get-Date) -lt $discoveryDeadline -and -not $run) {
     }
 }
 if (-not $run) {
-    [pscustomobject]@{ state = "timeout"; sha = $Sha; workflow = $Workflow; message = "pull_request workflow run was not discovered before timeout" } | ConvertTo-Json -Depth 5
-    exit 2
+    Out-Report ([pscustomobject]@{ state = "timeout"; sha = $Sha; workflow = $Workflow; message = "pull_request workflow run was not discovered before timeout" }) 2
 }
 
 $run = $run[0]
@@ -100,7 +119,7 @@ if ($LogDirectory -and $failed.Count -gt 0) {
     }
 }
 
-[pscustomobject]@{
+$report = [pscustomobject]@{
     state = $state
     repository = $Repository
     pull_request = $PullRequest
@@ -110,6 +129,7 @@ if ($LogDirectory -and $failed.Count -gt 0) {
     run_id = $run.id
     run_url = $run.html_url
     jobs = $jobResults
-} | ConvertTo-Json -Depth 6
+}
 
-if ($state -ne "success") { exit 1 }
+if ($state -ne "success") { Out-Report $report 1 }
+Out-Report $report 0

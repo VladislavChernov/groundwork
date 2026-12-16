@@ -107,9 +107,29 @@ jobs и не являются достаточным CI evidence.
 
 ### Автоматический режим
 
-Harness запускает watcher после успешного push в ветку с PR. После успешного CI
-он может перейти к merge workflow; merge остаётся отдельной явно разрешённой
-операцией.
+Установи repository hook командой:
+
+```text
+powershell -NoProfile -File scripts/install-hooks.ps1
+```
+
+Хук — `.githooks/pre-push`: он срабатывает до отправки pack, поэтому CI для нового
+коммита ещё не существует. Хук запускает watcher отсоединённым фоновым
+процессом и сразу возвращает управление, не задерживая push. Фоновый watcher
+ждёт, пока PR head станет равен отправленному SHA, находит `pull_request` run и
+пишет JSON-отчёт в `.git/ci-watch/<pr>-<sha12>.json`; полный вывод пишется в
+`.git/ci-watch/push-<stamp>.log`.
+
+Если открытого PR нет, хук ничего не запускает и печатает подсказку. Фоновый
+режим не блокирует push и не заменяет обязательную проверку перед merge: gate
+остаётся за `/ci-watch`, потому что фоновый процесс не влияет на код возврата
+`git push`.
+
+Для разового отключения:
+
+```text
+GROUNDWORK_CI_WATCH=never git push
+```
 
 ### Ручной fallback
 
@@ -132,8 +152,8 @@ Harness запускает watcher после успешного push в вет�
    delayed run, matrix jobs, cancellation, timeout и повторный запуск.
 4. **Log extraction.** Загружать logs failed jobs и формировать безопасный
    краткий отчёт с URL и ключевыми ошибками.
-5. **Harness integration.** Подключить watcher после успешного push и добавить
-   ручную команду `/ci-watch`.
+5. **Harness integration.** Подключить watcher после успешного push (фоновый
+   запуск из `pre-push` hook) и добавить ручную команду `/ci-watch`.
 6. **Тестирование.** Покрыть push/PR duplicate runs, delayed discovery,
    matrix jobs, failure, cancellation, timeout, повторный запуск и redaction.
 7. **Документация и acceptance.** Обновить harness docs, зафиксировать CI
@@ -161,6 +181,12 @@ Harness запускает watcher после успешного push в вет�
 ## Граница текущего изменения
 
 Реализация первой версии находится в `scripts/ci-watch.ps1`, command — в
-`.opencode/commands/ci-watch.md`, а правило автоматического использования — в
-`.opencode/skills/ci-watcher/SKILL.md`. Отдельное улучшение может добавить
-постоянный webhook/service вместо запуска watcher из текущей harness-сессии.
+`.opencode/commands/ci-watch.md`, правило обязательного использования — в
+`.opencode/skills/ci-watcher/SKILL.md`, автоматический запуск — в
+`.githooks/pre-push` и `scripts/install-hooks.ps1`.
+
+Git не предоставляет клиентский `post-push` hook, поэтому выбран `pre-push`:
+он получает remote, branch и SHA до отправки pack и запускает watcher
+отсоединённым процессом. Синхронная проверка перед merge всё равно выполняется
+через `/ci-watch`. Отдельное улучшение может добавить постоянный webhook/service
+вместо запуска watcher из текущей harness-сессии.
