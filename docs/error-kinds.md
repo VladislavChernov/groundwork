@@ -1,10 +1,7 @@
 # Error kinds: стабильность и эволюция
 
-**Статус:** политика проекта. Контракт `add-docs-links-markdown-source-parsing`
-принят; реализация ещё не выполнялась.
-
-**Обновить при реализации:** после поставки обновить статус и раздел
-«Текущее решение», если поведение или состав kinds изменились.
+**Статус:** политика проекта. Принятый вариант A реализован, проверен в CI и
+входит в поставку v0.3.0.
 
 ## Источник истины
 
@@ -14,9 +11,8 @@
   расширения. Он не заменяет каноническую спецификацию и не является вторым
   контрактом.
 - Конкретное решение по текущему bundle — в
-  `openspec/changes/add-docs-links-markdown-source-parsing/contract-acceptance.md`
-  и `options.md`. После архивации bundle путь меняется на
-  `openspec/changes/archive/YYYY-MM-DD-add-docs-links-markdown-source-parsing/`.
+  `openspec/changes/archive/2026-12-15-add-docs-links-markdown-source-parsing/contract-acceptance.md`
+  и `options.md`.
 
 ## Правило эволюции
 
@@ -135,7 +131,7 @@ B стоит рассматривать, если:
   ошибки входа;
 - `openspec/specs/docs-links/spec.md` — канонический контракт, включая
   `stable-json-result`;
-- `openspec/changes/add-docs-links-markdown-source-parsing/options.md` —
-  bundle-local варианты и решения;
-- `openspec/changes/add-docs-links-markdown-source-parsing/contract-acceptance.md`
+- `openspec/changes/archive/2026-12-15-add-docs-links-markdown-source-parsing/options.md`
+  — bundle-local варианты и решения;
+- `openspec/changes/archive/2026-12-15-add-docs-links-markdown-source-parsing/contract-acceptance.md`
   — формальное принятие контракта и граница отложенного расширения.

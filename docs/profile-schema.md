@@ -147,7 +147,7 @@ profile JSON и сохраняет старое поведение.
 В v1 не разбираются indented code blocks, HTML comments, front matter,
 многострочные spans, link destinations и reference definitions. Подробный
 контракт subset и приоритет ошибок находится в
-`openspec/changes/add-docs-links-markdown-source-parsing/design.md`.
+`openspec/changes/archive/2026-12-15-add-docs-links-markdown-source-parsing/design.md`.
 
 ## Reference families
 
