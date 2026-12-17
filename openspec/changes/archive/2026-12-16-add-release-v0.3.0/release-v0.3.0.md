@@ -1,9 +1,13 @@
 # Релиз v0.3.0
 
-**Статус:** проверено в CI; ожидает создания tag и GitHub Release
+**Статус:** опубликован
 **Версия CLI:** `0.3.0`
-**Tag:** `v0.3.0` (создаётся после merge release PR)
-**Коммит:** `30a05211445bbb4759b7b3ba9c703a2c51921ac2`
+**Tag:** [`v0.3.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.3.0)
+**Коммит tag:** `84953948dda304587bb15781d433126822e151fe`
+**Коммит сборки:** `30a05211445bbb4759b7b3ba9c703a2c51921ac2`
+
+Tag указывает на merge коммит evidence-PR; binaries собраны из `30a0521`, а
+разница между коммитами — только release record, evidence и документация.
 
 ## Состав
 
@@ -33,7 +37,10 @@ self-check на 15 cases: `status: passed`, exit `0`.
 | `groundwork-linux-arm64` | 3920420 | `556cc4b720ab5d00ef373ec1464630c3409577a01195564c0fc091f3f7584b90` |
 | `groundwork-windows-amd64.exe` | 4273664 | `4b00e005ea73b66e5105fb5ae944e70d5423c236ced60ddec2da91a38835e867` |
 | `groundwork-darwin-arm64` | 4027922 | `c91d6c8d35900e614c187618cdc8ce476df263f3a635e066621634f2ac8f2795` |
-| `SHA256SUMS` | 367 | создаётся из таблицы перед публикацией |
+| `SHA256SUMS` | 367 | содержит четыре строки таблицы выше |
+
+Опубликованный `SHA256SUMS` совпадает с локальным файлом; скачанный
+`groundwork-linux-amd64` имеет зафиксированный SHA-256.
 
 ## Границы
 
@@ -44,4 +51,7 @@ self-check на 15 cases: `status: passed`, exit `0`.
 
 ## GitHub Release
 
-Release создаётся после merge release PR.
+Release опубликован 2026-12-16:
+https://github.com/VladislavChernov/groundwork/releases/tag/v0.3.0.
+
+Загружены четыре binary asset и `SHA256SUMS`; размеры совпадают с таблицей.

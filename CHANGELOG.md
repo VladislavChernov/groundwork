@@ -2,6 +2,9 @@
 
 ## 0.3.0 — 2026-12-16
 
+Релиз опубликован:
+https://github.com/VladislavChernov/groundwork/releases/tag/v0.3.0.
+
 ### 2026-12-16
 
 - Реализован детерминированный CI watcher: выбор `pull_request` run по
