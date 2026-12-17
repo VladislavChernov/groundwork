@@ -10,4 +10,6 @@
   `release-v0.3.0.md`.
 - [x] 5. Провести отдельную human acceptance release record и assets. Evidence:
   пользователь явно поручил выпуск v0.3.0 2026-12-16.
-- [ ] 6. Создать tag `v0.3.0` и GitHub Release после merge release PR.
+- [x] 6. Создать tag `v0.3.0` и GitHub Release после merge release PR. Evidence:
+  tag `v0.3.0` указывает на `8495394`, release опубликован 2026-12-16:
+  https://github.com/VladislavChernov/groundwork/releases/tag/v0.3.0.
