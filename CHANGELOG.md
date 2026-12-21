@@ -2,12 +2,17 @@
 
 ## 0.4.0 — 2026-12-21
 
-Релиз v0.4.0 подготовлен: verify CI run `50764742446` для PR #42 (commit
-`2fb2db0`) и push run `50765203732` в `main` (merge-коммит `a4621ab`, PR #42)
-прошли все 14 jobs, включая `release-package`, `release-verify` и
-bootstrap-матрицу Linux/Windows/macOS. Публикация tag/GitHub Release и
-финальная запись о delivery acceptance будут добавлены после явной приёмки
-пользователем.
+Релиз опубликован:
+https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0.
+
+Tag `v0.4.0` указывает на `f4d132b` (merge evidence-PR #43); ассеты собраны
+push-run `50765203732` из `a4621ab` (merge PR #42), разница — только release
+record, evidence и документация. Verify CI прошёл все 14 jobs, включая
+`release-package`, `release-verify` и bootstrap-матрицу Linux/Windows/macOS.
+Опубликованы 6 архивов и `SHA256SUMS`; скачанные ассеты сверены с
+контрольными суммами (6/6). Финальная приёмка поставки получена 2026-12-21:
+delta specs сведены в канонические `openspec/specs/`, bundle перенесён в
+`openspec/changes/archive/2026-12-21-add-portable-harness/`.
 
 ### 2026-12-21
 
@@ -59,12 +64,16 @@ bootstrap-матрицу Linux/Windows/macOS. Публикация tag/GitHub Re
   [`50763689122`](https://github.com/VladislavChernov/groundwork/actions/runs/50763689122)
   (commit `9aa99bf`),
   [`50764742446`](https://github.com/VladislavChernov/groundwork/actions/runs/50764742446)
-  (commit `2fb2db0`) и push run
+  (commit `2fb2db0`), push run
   [`50765203732`](https://github.com/VladislavChernov/groundwork/actions/runs/50765203732)
-  после merge PR #42 (merge-коммит `a4621ab`, `main`); все 14 jobs зелёные,
-  watcher подтвердил `success`. Локально на Go 1.26.0: `gofmt`,
-  `go build ./...`, `go vet ./...`, `go test ./... -count=1`, self-check,
-  валидатор каталога и POSIX `sh` проверки прошли.
+  после merge PR #42 (merge-коммит `a4621ab`, `main`), PR #43 verify run
+  [`50766039114`](https://github.com/VladislavChernov/groundwork/actions/runs/50766039114)
+  и push run
+  [`50766606622`](https://github.com/VladislavChernov/groundwork/actions/runs/50766606622)
+  (merge-коммит `f4d132b`, `main`); все 14 jobs зелёные, watcher подтвердил
+  `success`. Локально на Go 1.26.0: `gofmt`, `go build ./...`, `go vet ./...`,
+  `go test ./... -count=1`, self-check, валидатор каталога и POSIX `sh`
+  проверки прошли.
 
 ## 0.3.0 — 2026-12-16
 

@@ -1,14 +1,15 @@
 # Релиз v0.4.0
 
-**Статус:** подготовлен, ожидает явной финальной приёмки и публикации
+**Статус:** опубликован; финальная приёмка поставки получена 2026-12-21
 **Версия:** `0.4.0` (из `VERSION`)
-**Tag:** будет создан после финальной приёмки
+**Tag:** [`v0.4.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0)
+**Коммит tag:** `f4d132b762c2df997a220efe8161644a2d5ed615`
 **Коммит сборки (release push run):** `a4621ab7f6201dea0823b1cc6fb1fb680833e698`
 
-Финальные релизные ассеты собраны push-run в `main` для merge-коммита PR #42
-(`a4621ab`). Предварительный PR run и его `release-dist` сохраняются ниже как
-часть истории CI evidence; tag будет указывать на merge-коммит этого evidence-PR,
-а разница с `a4621ab` — только release record, evidence и документация.
+Tag указывает на merge-коммит evidence-PR #43; финальные релизные ассеты
+собраны push-run в `main` для merge-коммита PR #42 (`a4621ab`). Разница между
+коммитами — только release record, evidence и документация. Предварительный PR
+run и его `release-dist` сохраняются ниже как часть истории CI evidence.
 
 ## Состав
 
@@ -135,9 +136,23 @@ Tar-список Unix-архивов подтверждает режим `755` �
 | `groundwork-0.4.0-darwin-arm64.tar.gz` | 7371960 | `4e0e9f14643dcb66ae7c69e616b49225f8cc85d1e82757cb4d78dd2fc5e1c8a7` |
 | `SHA256SUMS` | 612 | содержит шесть строк выше |
 
-## Ожидает выполнения
+## Публикация, приёмка и архивирование
 
-- явная финальная приёмка пользователя;
-- tag `v0.4.0`, публикация GitHub Release с 6 архивами и `SHA256SUMS`,
-  проверка скачивания из GitHub Releases;
-- сведение delta specs и архивирование bundle `add-portable-harness`.
+- GitHub Release `groundwork v0.4.0` опубликован 2026-12-21:
+  https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0.
+- Загружены 7 ассетов: 6 архивов и `SHA256SUMS`; размеры и SHA-256 совпадают
+  с таблицей release push run `50765203732`.
+- Все ассеты скачаны по `browser_download_url`; контрольные суммы 6/6 совпали
+  с опубликованным `SHA256SUMS`. Распакованный Windows-архив прошёл
+  `groundwork.exe version` (`groundwork 0.4.0`) и `verify-standalone.sh`
+  (`windows binaries work without installed harness`, exit `0`).
+- Watcher-confirmed CI: PR #42 runs `50763689122`/`50764742446`; push run
+  `50765203732` (`a4621ab`); PR #43 run `50766039114`; push run `50766606622`
+  (`f4d132b`) — все 14 jobs зелёные.
+- Явная финальная приёмка поставки пользователем получена 2026-12-21.
+- Delta specs сведены в `openspec/specs/harness-bootstrap/spec.md`,
+  `harness-docs-links-setup/spec.md`, `ci-watcher/spec.md`,
+  `harness-release/spec.md`; MODIFIED-требование `docs-links-cli-contract`
+  сведено в `openspec/specs/docs-links/spec.md`.
+- Bundle перенесён в
+  `openspec/changes/archive/2026-12-21-add-portable-harness/`.

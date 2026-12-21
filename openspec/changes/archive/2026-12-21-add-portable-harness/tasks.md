@@ -71,16 +71,18 @@ bootstrap-матрица выполняются в GitHub Actions; локаль�
   `scripts/harness-post-check.sh`; сценарии minimal/extended, neutral/opencode,
   managed block, merge/refuse, повторный запуск и пост-проверка выполняются в
   CI job `build, vet, test` и bootstrap-матрице run `50763689122`.
-- [ ] 10. Проверить preflight/получение бинарников: локально из архива,
+- [x] 10. Проверить preflight/получение бинарников: локально из архива,
   скачивание из GitHub Releases при отсутствии в `PATH` с проверкой
   `SHA256SUMS`, offline-инструкция; отсутствие сети/credentials не блокирует
-  установку без `ci-watcher`; `git`/`sh` проверяются всегда. Evidence
-  (частично): `BOOTSTRAP.md` §1/§4 фиксирует preflight, локальный архив,
-  GitHub Releases с `SHA256SUMS`, offline-инструкцию и независимость установки
-  без `ci-watcher` от сети/credentials; CI bootstrap jobs run `50763689122`
-  проверяют распаковку локального релизного архива, standalone-бинарники и
-  bootstrap/пост-проверку. Скачивание из опубликованного GitHub Releases с
-  проверкой `SHA256SUMS` остаётся проверить после публикации `v0.4.0`.
+  установку без `ci-watcher`; `git`/`sh` проверяются всегда. Evidence:
+  `BOOTSTRAP.md` §1/§4 фиксирует preflight, локальный архив, GitHub Releases с
+  `SHA256SUMS`, offline-инструкцию и независимость установки без `ci-watcher`
+  от сети/credentials; CI bootstrap jobs run `50763689122` проверяют
+  распаковку локального релизного архива, standalone-бинарники и
+  bootstrap/пост-проверку; после публикации скачаны все ассеты
+  https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0,
+  `SHA256SUMS` совпал 6/6, Windows-архив прошёл `verify-standalone.sh`
+  (`groundwork 0.4.0`, exit `0`).
 - [x] 11. Удалить/заменить PowerShell-скрипты и PS-hook harness
   (`scripts/ci-watch.ps1`, `scripts/install-hooks.ps1`,
   `.githooks/pre-push-ci-watch.ps1` и т.п.); hooks перевести на POSIX `sh`
@@ -172,16 +174,24 @@ bootstrap-матрица выполняются в GitHub Actions; локаль�
 
 ## Приёмка и архивирование
 
-- [ ] 23. Выпустить единый релиз после работ 1+2 (version/tag — по решению
+- [x] 23. Выпустить единый релиз после работ 1+2 (version/tag — по решению
   release acceptance): релизные ассеты, `SHA256SUMS`, release record с
   evidence CI-матрицы и проверки установки; провести delivery acceptance с
-  watcher. Evidence (в работе): version `0.4.0`; PR #42 verify runs
+  watcher. Evidence: version `0.4.0`; PR #42 verify runs
   `50763689122`/`50764742446` зелёные; PR #42 merged в `main` (`a4621ab`),
-  push run `50765203732` зелёный, watcher подтвердил `success`; финальный
-  `release-dist` (6 архивов + `SHA256SUMS`) скачан и сверен локально,
-  `release-v0.4.0.md` содержит run ID, размеры и SHA-256. Публикация
-  tag/GitHub Release и явная финальная приёмка пользователем ещё впереди.
-- [ ] 24. После явной финальной приёмки пользователем: свести delta specs
+  push run `50765203732` зелёный, watcher подтвердил `success`; tag `v0.4.0`
+  указывает на evidence-merge `f4d132b`; GitHub Release опубликован
+  2026-12-21: https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0
+  — 6 архивов и `SHA256SUMS`, скачанные ассеты сверены с `SHA256SUMS` (6/6);
+  явная финальная приёмка пользователем получена 2026-12-21 (команда «делай»
+  после предъявления delivery evidence); подробности в `release-v0.4.0.md`.
+- [x] 24. После явной финальной приёмки пользователем: свести delta specs
   `harness-bootstrap`, `harness-docs-links-setup`, `ci-watcher`,
   `harness-release` в `openspec/specs/<capability>/spec.md` и перенести bundle
-  в `openspec/changes/archive/YYYY-MM-DD-add-portable-harness/`.
+  в `openspec/changes/archive/YYYY-MM-DD-add-portable-harness/`. Evidence:
+  созданы `openspec/specs/harness-bootstrap/spec.md`,
+  `openspec/specs/harness-docs-links-setup/spec.md`,
+  `openspec/specs/ci-watcher/spec.md`,
+  `openspec/specs/harness-release/spec.md`; MODIFIED-требование
+  `docs-links-cli-contract` сведено в `openspec/specs/docs-links/spec.md`;
+  bundle перенесён в `openspec/changes/archive/2026-12-21-add-portable-harness/`.
