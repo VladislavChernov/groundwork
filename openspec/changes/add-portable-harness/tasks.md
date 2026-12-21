@@ -175,10 +175,12 @@ bootstrap-матрица выполняются в GitHub Actions; локаль�
 - [ ] 23. Выпустить единый релиз после работ 1+2 (version/tag — по решению
   release acceptance): релизные ассеты, `SHA256SUMS`, release record с
   evidence CI-матрицы и проверки установки; провести delivery acceptance с
-  watcher. Evidence (в работе): version `0.4.0`; PR #42 verify run
-  `50763689122` зелёный; `release-v0.4.0.md` содержит предварительные данные;
-  публикация tag/GitHub Release и финальный push-run evidence ожидают
-  завершения merge и явной финальной приёмки пользователем.
+  watcher. Evidence (в работе): version `0.4.0`; PR #42 verify runs
+  `50763689122`/`50764742446` зелёные; PR #42 merged в `main` (`a4621ab`),
+  push run `50765203732` зелёный, watcher подтвердил `success`; финальный
+  `release-dist` (6 архивов + `SHA256SUMS`) скачан и сверен локально,
+  `release-v0.4.0.md` содержит run ID, размеры и SHA-256. Публикация
+  tag/GitHub Release и явная финальная приёмка пользователем ещё впереди.
 - [ ] 24. После явной финальной приёмки пользователем: свести delta specs
   `harness-bootstrap`, `harness-docs-links-setup`, `ci-watcher`,
   `harness-release` в `openspec/specs/<capability>/spec.md` и перенести bundle

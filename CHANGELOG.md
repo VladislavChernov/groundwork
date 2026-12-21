@@ -2,8 +2,9 @@
 
 ## 0.4.0 — 2026-12-21
 
-Релиз v0.4.0 подготовлен: verify CI run `50763689122` для PR #42 (commit
-`9aa99bf`) прошёл все 14 jobs, включая `release-package`, `release-verify` и
+Релиз v0.4.0 подготовлен: verify CI run `50764742446` для PR #42 (commit
+`2fb2db0`) и push run `50765203732` в `main` (merge-коммит `a4621ab`, PR #42)
+прошли все 14 jobs, включая `release-package`, `release-verify` и
 bootstrap-матрицу Linux/Windows/macOS. Публикация tag/GitHub Release и
 финальная запись о delivery acceptance будут добавлены после явной приёмки
 пользователем.
@@ -54,12 +55,16 @@ bootstrap-матрицу Linux/Windows/macOS. Публикация tag/GitHub Re
   `docs/docs-links.md`, `docs/self-check.md`,
   `docs/harness/ci-watcher.md`, `docs/harness/review-gate.md`,
   `openspec/project.md`; ADR-0002 фиксирует границы переносимого harness.
-- CI evidence: PR #42 verify run
+- CI evidence: PR #42 verify runs
   [`50763689122`](https://github.com/VladislavChernov/groundwork/actions/runs/50763689122)
-  (commit `9aa99bf`), все 14 jobs зелёные; watcher подтвердил `success`.
-  Локально на Go 1.26.0: `gofmt`, `go build ./...`, `go vet ./...`,
-  `go test ./... -count=1`, self-check, валидатор каталога и POSIX `sh`
-  проверки прошли.
+  (commit `9aa99bf`),
+  [`50764742446`](https://github.com/VladislavChernov/groundwork/actions/runs/50764742446)
+  (commit `2fb2db0`) и push run
+  [`50765203732`](https://github.com/VladislavChernov/groundwork/actions/runs/50765203732)
+  после merge PR #42 (merge-коммит `a4621ab`, `main`); все 14 jobs зелёные,
+  watcher подтвердил `success`. Локально на Go 1.26.0: `gofmt`,
+  `go build ./...`, `go vet ./...`, `go test ./... -count=1`, self-check,
+  валидатор каталога и POSIX `sh` проверки прошли.
 
 ## 0.3.0 — 2026-12-16
 

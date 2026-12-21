@@ -1,15 +1,14 @@
 # Релиз v0.4.0
 
-**Статус:** подготовлен, ожидает публикации после явной финальной приёмки
+**Статус:** подготовлен, ожидает явной финальной приёмки и публикации
 **Версия:** `0.4.0` (из `VERSION`)
 **Tag:** будет создан после финальной приёмки
-**Коммит сборки (PR run):** `9aa99bf7d0c30ccb8c581ef67367b3d369a85449`
-**Synthetic merge commit PR run:** `43c2de3723ee606520b1c313d6b39e744162201e`
+**Коммит сборки (release push run):** `a4621ab7f6201dea0823b1cc6fb1fb680833e698`
 
-Релизные архивы из PR run используют `GITHUB_SHA` merge-коммита pull request
-(`43c2de3`). Финальные ассеты GitHub Release будут взяты из push-run в `main`
-после merge PR #42; release record будет дополнен его run ID, размерами,
-`SHA256SUMS` и delivery acceptance.
+Финальные релизные ассеты собраны push-run в `main` для merge-коммита PR #42
+(`a4621ab`). Предварительный PR run и его `release-dist` сохраняются ниже как
+часть истории CI evidence; tag будет указывать на merge-коммит этого evidence-PR,
+а разница с `a4621ab` — только release record, evidence и документация.
 
 ## Состав
 
@@ -47,7 +46,15 @@ https://github.com/VladislavChernov/groundwork/pull/42
 Verify run
 [`50763689122`](https://github.com/VladislavChernov/groundwork/actions/runs/50763689122)
 для commit `9aa99bf` (PR head) и synthetic merge `43c2de3` завершён watcher
-`groundwork-ci-watch` со состоянием `success` (exit `0`); все 14 jobs:
+`groundwork-ci-watch` со состоянием `success` (exit `0`), а после обновления
+evidence-документов run
+[`50764742446`](https://github.com/VladislavChernov/groundwork/actions/runs/50764742446)
+для commit `2fb2db0` также завершён watcher `success` (exit `0`).
+
+После merge PR #42 в `main` push-run
+[`50765203732`](https://github.com/VladislavChernov/groundwork/actions/runs/50765203732)
+для merge-коммита `a4621ab` завершён watcher `success` (exit `0`). Во всех
+перечисленных run все 14 jobs успешны:
 
 | Job | Результат |
 |---|---|
@@ -91,10 +98,32 @@ internal/testdata/selfcheck/manifest.json` (15 cases, `passed`),
 `check-harness-sync.sh`, `check-no-powershell.sh`, `test-hooks.sh`,
 `test-bootstrap.sh` и `verify-standalone.sh` на распакованном Windows-архиве.
 
-## Артефакты PR run `50763689122`
+## Артефакты release push run `50765203732`
 
 `release-dist` artifact скачан через GitHub API, контрольные суммы сверены
-локально с `SHA256SUMS` (6/6 совпали):
+локально с `SHA256SUMS` (6/6 совпали). Манифест внутри архивов:
+`harness_version: 0.4.0`, `commit:
+a4621ab7f6201dea0823b1cc6fb1fb680833e698`.
+
+| Файл | Размер | SHA-256 |
+|---|---:|---|
+| `groundwork-0.4.0-linux-amd64.tar.gz` | 7722317 | `3a82a517def688723b4302c450107520c43935d041f2b90faf631b27deeb08cf` |
+| `groundwork-0.4.0-linux-arm64.tar.gz` | 7051403 | `db9dabfeff61bd83f6c57db00223298174df4ef2704e85c603c020846d6b9296` |
+| `groundwork-0.4.0-windows-amd64.zip` | 7822173 | `a6d0a843964ff639667a3ba5d79c6c975efa47072947ddb87bdeab21f86ab45e` |
+| `groundwork-0.4.0-windows-arm64.zip` | 7109245 | `a2b7e1104f1cc89bbefa292309e13f22774f699ad6bd7571d1d58f1825756669` |
+| `groundwork-0.4.0-darwin-amd64.tar.gz` | 7889979 | `374612e49559591e6f7a7b5930dd8672576f95708b3338a5da8c3e858d9900af` |
+| `groundwork-0.4.0-darwin-arm64.tar.gz` | 7373538 | `205d9248f9aa5ba70f68f975a120552dfe8e7b4e6f33508690b09d9591572671` |
+| `SHA256SUMS` | 612 | содержит шесть строк выше |
+
+Tar-список Unix-архивов подтверждает режим `755` для `groundwork`,
+`groundwork-ci-watch` и `harness/ci-watcher/hooks/pre-push`; Windows-архивы
+содержат `groundwork.exe` и `groundwork-ci-watch.exe`.
+
+## Артефакты PR run `50763689122`
+
+Предварительный `release-dist` этого run был скачан и сверен локально (6/6
+совпали); его манифест проштампован synthetic merge commit
+`43c2de3723ee606520b1c313d6b39e744162201e`:
 
 | Файл | Размер | SHA-256 |
 |---|---:|---|
@@ -106,16 +135,8 @@ internal/testdata/selfcheck/manifest.json` (15 cases, `passed`),
 | `groundwork-0.4.0-darwin-arm64.tar.gz` | 7371960 | `4e0e9f14643dcb66ae7c69e616b49225f8cc85d1e82757cb4d78dd2fc5e1c8a7` |
 | `SHA256SUMS` | 612 | содержит шесть строк выше |
 
-Манифест внутри архивов PR run: `harness_version: 0.4.0`, `commit:
-43c2de3723ee606520b1c313d6b39e744162201e` (synthetic merge commit GitHub
-Actions для PR). Tar-список Unix-архивов подтверждает режим `755` для
-бинарников; Windows-архивы содержат `groundwork.exe` и
-`groundwork-ci-watch.exe`.
-
 ## Ожидает выполнения
 
-- merge PR #42 в `main` после watcher `success`;
-- push-run `verify` в `main` и фиксация финальных ассетов/`SHA256SUMS`;
 - явная финальная приёмка пользователя;
 - tag `v0.4.0`, публикация GitHub Release с 6 архивами и `SHA256SUMS`,
   проверка скачивания из GitHub Releases;
