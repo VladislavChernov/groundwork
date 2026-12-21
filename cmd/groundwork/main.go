@@ -16,12 +16,14 @@ import (
 
 // version is the reported build version. Release builds may override it with
 // -ldflags "-X main.version=<value>".
-var version = "0.3.0"
+var version = "0.4.0"
+
+const defaultProfilePath = ".groundwork/profile.json"
 
 const rootUsage = `groundwork - portable machine-checkable practices
 
 Usage:
-  groundwork docs.links --profile <path> [--root <path>] [--output <path>] [--pretty]
+  groundwork docs.links [--profile <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork self-check --manifest <path>
   groundwork version
   groundwork help
@@ -34,10 +36,10 @@ Commands:
 `
 
 const docsLinksUsage = `Usage:
-  groundwork docs.links --profile <path> [--root <path>] [--output <path>] [--pretty]
+  groundwork docs.links [--profile <path>] [--root <path>] [--output <path>] [--pretty]
 
 Flags:
-  --profile <path>   Profile JSON file to run (required).
+  --profile <path>   Profile JSON file to run (default: .groundwork/profile.json).
   --root <path>      Request root; takes precedence over the configured root.
   --output <path>    Write the JSON result to a file instead of stdout.
   --pretty           Indent the JSON result with two spaces.
@@ -136,9 +138,7 @@ func runDocsLinks(args []string, stdout, stderr io.Writer) int {
 	}
 
 	if *profilePath == "" {
-		fmt.Fprint(stderr, "groundwork docs.links: --profile is required\n\n")
-		fmt.Fprint(stderr, docsLinksUsage)
-		return 2
+		*profilePath = defaultProfilePath
 	}
 	if flags.NArg() > 0 {
 		fmt.Fprintf(stderr, "groundwork docs.links: unexpected argument %q\n\n", flags.Arg(0))
@@ -166,8 +166,8 @@ func runDocsLinks(args []string, stdout, stderr io.Writer) int {
 	}
 
 	if *outputPath != "" {
-		if err := os.WriteFile(*outputPath, encoded, 0o644); err != nil {
-			fmt.Fprintf(stderr, "groundwork docs.links: write %q: %v\n", *outputPath, err)
+		if err := output.WriteFileWithOptions(*outputPath, result, options); err != nil {
+			fmt.Fprintf(stderr, "groundwork docs.links: %v\n", err)
 			return 2
 		}
 	} else {

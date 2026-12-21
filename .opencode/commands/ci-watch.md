@@ -1,14 +1,20 @@
 ---
-description: Wait for the deterministic GitHub Actions verify run for a PR
+description: Run the deterministic GitHub Actions watcher for a pull request
 ---
 
-Run the repository watcher:
+Run the CI watcher synchronously from the project root:
 
-```text
-powershell -NoProfile -File scripts/ci-watch.ps1 $ARGUMENTS
+```sh
+groundwork-ci-watch --config .groundwork/ci-watch.json --pull-request <number> --sha <sha> --pretty
 ```
 
-Required arguments are `-Repository owner/name -PullRequest <number> -Sha <sha>`.
-Use the command after a push and before merge. Do not treat timeout, cancelled,
-missing or failed jobs as success. When the result is failure, inspect the
-reported failed job URLs and downloaded logs before changing code.
+Resolve the binary from `PATH`, the unpacked release root, or
+`.groundwork/bin/` (use `.exe` on Windows). The workflow and required jobs come
+from `.groundwork/ci-watch.json`; never replace the watcher with a manual GitHub
+API snapshot or a single job check.
+
+Wait for the terminal report and exit code (`0` success; `1`
+failure/cancelled/timeout; `2` error). On failure, inspect the failed job URLs;
+logs are downloaded only for non-successful jobs when a non-empty `logs_dir` is
+configured or `--logs-dir <dir>` is passed explicitly. Do not merge or publish
+as part of the watcher and never print credentials.

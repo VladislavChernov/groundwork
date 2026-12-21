@@ -21,6 +21,11 @@ expectations. При mismatch он выдаёт стабильный JSON с fai
 cases из `internal/testdata/docslinks`. Внешние репозитории и сетевые источники
 не используются. CI запускает этот manifest отдельным job.
 
+Self-check остаётся подкомандой единого CLI `groundwork`, а не отдельным
+релизным бинарником, и не входит в bootstrap-каталог частей harness. В v0.4.0
+поведение `self-check` не изменилось: релизный архив содержит только
+`groundwork` и `groundwork-ci-watch` на каждую цель.
+
 Для нового profile/fixture maintainer должен добавить positive case и expected
 result, а при изменении контракта — намеренно broken expected case. LLM может
 подготовить draft case, но человек проверяет paths, expected JSON и scope;

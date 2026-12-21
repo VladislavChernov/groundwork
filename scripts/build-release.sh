@@ -1,0 +1,142 @@
+#!/bin/sh
+# Build six release archives (two native binaries per target) and SHA256SUMS.
+set -eu
+
+usage() {
+  echo "usage: scripts/build-release.sh <dist-dir> <binaries-dir> <version> <commit>" >&2
+}
+
+if [ "$#" -ne 4 ]; then
+  usage
+  exit 2
+fi
+
+script_dir=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+repo_root=$(CDPATH= cd -- "$script_dir/.." && pwd)
+
+dist_arg=$1
+binaries_arg=$2
+version=$3
+commit=$4
+
+[ -n "$version" ] || { echo "build-release: version must not be empty" >&2; exit 2; }
+[ -n "$commit" ] || { echo "build-release: commit must not be empty" >&2; exit 2; }
+
+version_file=$(tr -d '\r\n' < "$repo_root/VERSION")
+if [ "$version" != "$version_file" ]; then
+  echo "build-release: version $version does not match VERSION $version_file" >&2
+  exit 2
+fi
+
+mkdir -p "$dist_arg" "$binaries_arg"
+dist_dir=$(CDPATH= cd -- "$dist_arg" && pwd)
+binaries_dir=$(CDPATH= cd -- "$binaries_arg" && pwd)
+
+command -v go >/dev/null 2>&1 || {
+  echo "build-release: go is required to stamp harness/manifest.json" >&2
+  exit 2
+}
+command -v zip >/dev/null 2>&1 || {
+  echo "build-release: zip is required for Windows archives" >&2
+  exit 2
+}
+command -v tar >/dev/null 2>&1 || {
+  echo "build-release: tar is required for Unix archives" >&2
+  exit 2
+}
+
+stage_root="$dist_dir/.stage-$$"
+cleanup() {
+  rm -rf "$stage_root"
+}
+trap cleanup 0 1 2 3 15
+
+rm -f "$dist_dir"/groundwork-*.tar.gz "$dist_dir"/groundwork-*.zip "$dist_dir/SHA256SUMS"
+mkdir -p "$stage_root"
+
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{print $1}'
+  else
+    echo "build-release: sha256sum or shasum is required" >&2
+    return 1
+  fi
+}
+
+targets="linux/amd64 linux/arm64 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64"
+
+for target in $targets; do
+  os=${target%/*}
+  arch=${target#*/}
+  stage="$stage_root/$os-$arch"
+  ext=""
+  if [ "$os" = "windows" ]; then
+    ext=".exe"
+  fi
+  archive_name="groundwork-$version-$os-$arch"
+  if [ "$os" = "windows" ]; then
+    archive_file="$dist_dir/$archive_name.zip"
+  else
+    archive_file="$dist_dir/$archive_name.tar.gz"
+  fi
+
+  exe_name="groundwork$ext"
+  watch_name="groundwork-ci-watch$ext"
+  built_exe="$binaries_dir/groundwork-$os-$arch$ext"
+  built_watch="$binaries_dir/groundwork-ci-watch-$os-$arch$ext"
+
+  for built in "$built_exe" "$built_watch"; do
+    if [ ! -f "$built" ] || [ ! -s "$built" ]; then
+      echo "build-release: missing built binary $built" >&2
+      exit 1
+    fi
+  done
+
+  mkdir -p "$stage"
+  cp "$repo_root/BOOTSTRAP.md" "$stage/BOOTSTRAP.md"
+  cp "$repo_root/README.md" "$stage/README.md"
+  cp "$repo_root/LICENSE.md" "$stage/LICENSE.md"
+  cp -R "$repo_root/harness" "$stage/harness"
+  cp -R "$repo_root/docs" "$stage/docs"
+  cp "$built_exe" "$stage/$exe_name"
+  cp "$built_watch" "$stage/$watch_name"
+  if [ "$os" != "windows" ]; then
+    chmod 755 "$stage/$exe_name" "$stage/$watch_name"
+  fi
+  chmod 755 "$stage/harness/ci-watcher/hooks/pre-push"
+
+  (cd "$repo_root" && go run ./tools/harness-validate \
+    --root "$stage" \
+    --stamp \
+    --version "$version" \
+    --commit "$commit" \
+    harness/manifest.json)
+
+  if [ "$os" = "windows" ]; then
+    (cd "$stage" && zip -q -r "$archive_file" \
+      BOOTSTRAP.md README.md LICENSE.md harness docs "$exe_name" "$watch_name")
+  else
+    (cd "$stage" && tar -czf "$archive_file" \
+      BOOTSTRAP.md README.md LICENSE.md harness docs "$exe_name" "$watch_name")
+  fi
+  echo "built $archive_name"
+done
+
+sums="$dist_dir/SHA256SUMS"
+: > "$sums"
+for target in $targets; do
+  os=${target%/*}
+  arch=${target#*/}
+  archive_name="groundwork-$version-$os-$arch"
+  if [ "$os" = "windows" ]; then
+    archive_name="$archive_name.zip"
+  else
+    archive_name="$archive_name.tar.gz"
+  fi
+  hash=$(sha256_file "$dist_dir/$archive_name")
+  printf '%s  %s\n' "$hash" "$archive_name" >> "$sums"
+done
+
+echo "wrote $sums"

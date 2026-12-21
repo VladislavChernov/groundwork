@@ -2,9 +2,9 @@ package output
 
 import (
 	"bytes"
-	"errors"
+	"os"
+	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/VladislavChernov/groundwork/internal/contract"
@@ -264,8 +264,9 @@ func TestWriteJSONRejectsNilWriter(t *testing.T) {
 	}
 }
 
-func TestWriteFileWithUsesFileAbstraction(t *testing.T) {
-	fileSystem := &fakeFileSystem{}
+func TestWriteFileWritesCanonicalJSONAtomically(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "result.json")
 	result := contract.NewResult()
 	result.Families = []string{"requirement"}
 	result.Status = contract.StatusClean
@@ -273,33 +274,37 @@ func TestWriteFileWithUsesFileAbstraction(t *testing.T) {
 	result.Summary.SourceFilesScanned = 1
 	result.Finalize()
 
-	if err := WriteFileWith(fileSystem, "result.json", *result, DefaultJSONOptions); err != nil {
-		t.Fatalf("WriteFileWith: %v", err)
+	if err := WriteFileWithOptions(path, *result, DefaultJSONOptions); err != nil {
+		t.Fatalf("WriteFileWithOptions: %v", err)
 	}
-	if fileSystem.path != "result.json" {
-		t.Fatalf("created path=%q, want result.json", fileSystem.path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read result: %v", err)
 	}
-	if fileSystem.file == nil {
-		t.Fatal("file system did not return a file")
+	if !bytes.HasSuffix(data, []byte("\n")) {
+		t.Fatal("written result must end with a newline")
 	}
-	if !fileSystem.file.closed {
-		t.Fatal("output file was not closed")
-	}
-
-	doc := decodeJSONObject(t, fileSystem.file.buffer.Bytes())
+	doc := decodeJSONObject(t, data)
 	if doc["status"] != string(contract.StatusClean) {
 		t.Fatalf("status=%v, want %q", doc["status"], contract.StatusClean)
 	}
+
+	// A second write replaces the target without leaving temporary siblings.
+	if err := WriteFileWithOptions(path, *result, JSONOptions{Indent: "  ", TrailingNewline: true}); err != nil {
+		t.Fatalf("second WriteFileWithOptions: %v", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatalf("read output dir: %v", err)
+	}
+	if len(entries) != 1 || entries[0].Name() != "result.json" {
+		t.Fatalf("unexpected output directory contents: %v", entries)
+	}
 }
 
-func TestWriteFileWithReportsCreateError(t *testing.T) {
-	fileSystem := &fakeFileSystem{createErr: errors.New("access denied")}
-	err := WriteFileWith(fileSystem, "result.json", *contract.NewResult(), DefaultJSONOptions)
-	if err == nil {
-		t.Fatal("expected create error")
-	}
-	if !strings.Contains(err.Error(), "access denied") {
-		t.Fatalf("error=%v, want wrapped create error", err)
+func TestWriteFileRejectsEmptyPath(t *testing.T) {
+	if err := WriteFile("", *contract.NewResult()); err == nil {
+		t.Fatal("expected empty path error")
 	}
 }
 
@@ -310,33 +315,4 @@ func mustEncode(t *testing.T, result contract.Result) []byte {
 		t.Fatalf("EncodeJSON: %v", err)
 	}
 	return data
-}
-
-type fakeFile struct {
-	buffer bytes.Buffer
-	closed bool
-}
-
-func (f *fakeFile) Write(data []byte) (int, error) {
-	return f.buffer.Write(data)
-}
-
-func (f *fakeFile) Close() error {
-	f.closed = true
-	return nil
-}
-
-type fakeFileSystem struct {
-	path      string
-	file      *fakeFile
-	createErr error
-}
-
-func (f *fakeFileSystem) Create(name string) (File, error) {
-	f.path = name
-	if f.createErr != nil {
-		return nil, f.createErr
-	}
-	f.file = &fakeFile{}
-	return f.file, nil
 }

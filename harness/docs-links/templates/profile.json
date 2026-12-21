@@ -1,0 +1,22 @@
+{
+  "schema_version": "groundwork-profile-v1",
+  "metadata": {
+    "id": "project-docs-links",
+    "name": "Project documentation links profile (template)",
+    "profile_version": "0.1.0",
+    "description": "Draft template. Populate root, source_scope and families from project evidence before requesting human approval."
+  },
+  "status": "draft",
+  "approval": null,
+  "root": {
+    "configured_path": ".",
+    "discovery": null
+  },
+  "source_scope": {
+    "include_selectors": [
+      "docs/**/*.md"
+    ],
+    "exclude_selectors": []
+  },
+  "families": []
+}

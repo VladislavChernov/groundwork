@@ -1,0 +1,25 @@
+name: demo
+
+on:
+  push:
+
+jobs:
+  format:
+    name: gofmt
+    runs-on: ubuntu-latest
+    steps:
+      - name: step display name is ignored
+        run: echo ok
+  build:
+    runs-on: ubuntu-latest
+  matrix:
+    name: cross-compile ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64

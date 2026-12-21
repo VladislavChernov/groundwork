@@ -1,0 +1,29 @@
+{
+  "schema_version": "groundwork-ci-watch-config-v1",
+  "provider": "github-actions",
+  "repository": "VladislavChernov/groundwork",
+  "workflow": "verify",
+  "required_jobs": [
+    "gofmt",
+    "build, vet, test",
+    "self-check",
+    "cross-compile linux/amd64",
+    "cross-compile linux/arm64",
+    "cross-compile windows/amd64",
+    "cross-compile windows/arm64",
+    "cross-compile darwin/amd64",
+    "cross-compile darwin/arm64",
+    "release-package",
+    "release-verify",
+    "bootstrap linux",
+    "bootstrap windows",
+    "bootstrap macos"
+  ],
+  "event": "pull_request",
+  "poll_seconds": 20,
+  "discovery_timeout_minutes": 60,
+  "jobs_timeout_minutes": 60,
+  "wait_for_head_seconds": 300,
+  "report_dir": ".git/ci-watch",
+  "logs_dir": ""
+}

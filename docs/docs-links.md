@@ -1,7 +1,9 @@
 # `docs.links`
 
 > **Статус: реализовано.** Production pipeline и CLI `groundwork docs.links`
-> входят в machine-checkable слой с v0.1; проверка выполняется в CI.
+> входят в machine-checkable слой с v0.1; проверка выполняется в CI. В v0.4.0
+> добавлен опциональный harness-модуль настройки профиля агентом (Markdown
+> skill и шаблон), не меняющий контракт проверки.
 
 `docs.links` структурно проверяет ссылки, которые проект явно описал в своём
 профиле. Это не библиотека готовых синтаксических семейств для отдельных
@@ -192,12 +194,16 @@ search base, не следует по symlink-каталогам и приним
 ## CLI
 
 ```text
-groundwork docs.links --profile <path> [--root <path>] [--output <path>] [--pretty]
+groundwork docs.links [--profile <path>] [--root <path>] [--output <path>] [--pretty]
+groundwork self-check --manifest <path>
 groundwork version
 groundwork help
 ```
 
-- `--profile` обязателен; без него — usage error, exit `2`, JSON не печатается.
+- Без `--profile` используется `.groundwork/profile.json` относительно текущего
+  каталога; явно переданный `--profile <path>` имеет приоритет. Нечитаемый
+  профиль или отсутствие default-файла дают contract error `input_unreadable` и
+  exit `2`.
 - `--root` задаёт request root и приоритетнее configured root.
 - По умолчанию результат пишется в stdout компактным JSON с завершающим `\n`.
 - `--output` пишет тот же JSON в файл; stdout остаётся пустым.
@@ -269,6 +275,31 @@ same-line inline code spans. `plain`, отсутствие поля и пуст�
 effective scope, — `invalid_configuration` с полем `selector`; ошибки области
 имеют приоритет. Поддерживаемый subset и намеренно отложенные Markdown-конструкции
 описаны в [`profile-schema.md`](profile-schema.md) и design bundle.
+
+## Настройка профиля агентом (harness-модуль `docs-links`)
+
+Модуль `docs-links` в каталоге `harness/` — это Markdown-скилл/инструкция для
+агента и шаблон `profile.json`; отдельного Go-конфигуратора и нового CLI-флага
+нет. Модуль не является runtime-зависимостью проверки: `groundwork docs.links`
+работает по каноническому контракту и без установленного модуля. Сценарий
+описан в [`harness/docs-links/SKILL.md`](../harness/docs-links/SKILL.md):
+
+1. Агент сканирует `docs/` и `.md`-файлы проекта, находит повторяющиеся формы
+   внутренних ссылок и файлы-реестры/каталоги; примеры подтверждает `path:line`
+   и классифицирует как `observed`, `inferred` или `unknown`.
+2. Показывает человеку найденные семейства, синтаксис, предполагаемые
+   каталоги и неопределённости.
+3. По согласию создаёт черновик `profile.json` со статусом `draft` и
+   `approval: null` (не одобряет профиль сам).
+4. Запускает `groundwork docs.links --profile <path>` как отдельный процесс,
+   объясняет `profile_not_approved`, `unscanned_reference`, findings и путь к
+   человеческому approval.
+5. Добавляет шаг проверки в CI только с явного согласия человека.
+
+В репозитории `groundwork` шаблон лежит в
+`harness/docs-links/templates/profile.json`; bootstrap может установить его как
+`.groundwork/profile.template.json`, не создавая `.groundwork/profile.json` без
+согласия человека.
 
 ## Ошибки входа
 

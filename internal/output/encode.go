@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 
+	"github.com/VladislavChernov/groundwork/internal/atomicfile"
 	"github.com/VladislavChernov/groundwork/internal/contract"
 )
 
@@ -74,57 +74,25 @@ func WriteJSONWithOptions(writer io.Writer, result contract.Result, options JSON
 	return nil
 }
 
-// File is the writable file handle used by WriteFileWith.
-type File interface {
-	io.Writer
-	io.Closer
-}
-
-// FileSystem creates output files. The interface lets callers and tests replace
-// the local filesystem without changing JSON semantics.
-type FileSystem interface {
-	Create(name string) (File, error)
-}
-
-// OSFileSystem creates files in the local filesystem.
-type OSFileSystem struct{}
-
-// Create implements FileSystem.
-func (OSFileSystem) Create(name string) (File, error) {
-	return os.Create(name)
-}
-
-// WriteFile writes result to path as canonical JSON using the local
-// filesystem.
+// WriteFile writes result to path as canonical JSON using the default options.
+// The file is replaced atomically through a temporary sibling.
 func WriteFile(path string, result contract.Result) error {
-	return WriteFileWith(OSFileSystem{}, path, result, DefaultJSONOptions)
+	return WriteFileWithOptions(path, result, DefaultJSONOptions)
 }
 
-// WriteFileWith writes result through fileSystem and always closes the created
-// file. A close error is reported only when writing itself succeeded.
-func WriteFileWith(fileSystem FileSystem, path string, result contract.Result, options JSONOptions) error {
-	if fileSystem == nil {
-		return errors.New("output: nil file system")
-	}
+// WriteFileWithOptions writes result to path as JSON using options. The file is
+// replaced atomically through a temporary sibling, so a failed write does not
+// truncate an existing result.
+func WriteFileWithOptions(path string, result contract.Result, options JSONOptions) error {
 	if path == "" {
 		return errors.New("output: empty output path")
 	}
-
-	file, err := fileSystem.Create(path)
+	data, err := EncodeJSON(result, options)
 	if err != nil {
-		return fmt.Errorf("output: create %q: %w", path, err)
+		return err
 	}
-	if file == nil {
-		return fmt.Errorf("output: create %q: file system returned a nil file", path)
-	}
-
-	writeErr := WriteJSONWithOptions(file, result, options)
-	closeErr := file.Close()
-	if writeErr != nil {
-		return fmt.Errorf("output: write %q: %w", path, writeErr)
-	}
-	if closeErr != nil {
-		return fmt.Errorf("output: close %q: %w", path, closeErr)
+	if err := atomicfile.WriteFile(path, data, 0o644); err != nil {
+		return fmt.Errorf("output: write %q: %w", path, err)
 	}
 	return nil
 }
