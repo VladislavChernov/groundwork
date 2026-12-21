@@ -17,9 +17,9 @@
 - Реализация v0.4.0 проверена в GitHub Actions: `gofmt`, `go vet`,
   `go test ./...`, self-check, валидация каталога частей, кросс-сборка двух
   бинарников под 6 целей, проверка релизных архивов и bootstrap-матрица
-  Linux/Windows/macOS (PR #42, verify runs `50763689122`/`50764742446` и push
-  run `50765203732` в `main`, все 14 jobs зелёные). Публикация тега и GitHub
-  Release ожидает явной финальной приёмки.
+  Linux/Windows/macOS (PR #42, PR #43 и push-прогоны в `main`, все 14 jobs
+  зелёные). Релиз опубликован:
+  [`v0.4.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0).
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.

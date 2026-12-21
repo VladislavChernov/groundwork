@@ -192,10 +192,12 @@ BOOTSTRAP.md + каталог частей
 ## Следствия
 
 - `docs/architecture.md` обновлён как SSOT целевого состава и границ.
-- Поведенческие требования фиксируются OpenSpec bundle
-  `add-portable-harness` (capabilities `harness-bootstrap`,
-  `harness-docs-links-setup`, `ci-watcher`, `harness-release`).
-- Действующее поведение `docs.links` и `self-check` не ломается; изменения
-  canonical spec для них не требуются.
+- Поведенческие требования сведены в канонические specs
+  `harness-bootstrap`, `harness-docs-links-setup`, `ci-watcher` и
+  `harness-release`; bundle `add-portable-harness` перенесён в
+  `openspec/changes/archive/2026-12-21-add-portable-harness/`.
+- Действующее поведение `docs.links` и `self-check` не ломается; для
+  `docs.links` обновлён CLI-контракт (default-профиль
+  `.groundwork/profile.json`).
 - Реализация выполняется после contract acceptance и отдельного решения о
   стеке/реализации; проверка — в GitHub Actions.

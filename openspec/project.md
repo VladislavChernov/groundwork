@@ -18,11 +18,13 @@ Linux/Windows/macOS. Компиляция и verification выполняются
 (`gofmt`, `go vet`, `go test`, self-check, валидация каталога и конфига,
 кросс-сборка, проверка архивов); локальный Go для этого не требуется.
 
-Change bundle `add-portable-harness` реализован и прошёл CI verification:
-PR #42, verify runs `50763689122`/`50764742446`, push run `50765203732` в
-`main`, все 14 jobs зелёные. Публикация релиза, сведение delta в канонические
-specs и архивирование bundle ожидают явной финальной приёмки поставки
-пользователем.
+Change bundle `add-portable-harness` реализован, прошёл CI verification
+(PR #42, PR #43 и push-прогоны в `main`, все 14 jobs зелёные) и принят
+пользователем 2026-12-21. Релиз `v0.4.0` опубликован; delta specs сведены в
+канонические `openspec/specs/harness-bootstrap/spec.md`,
+`harness-docs-links-setup/spec.md`, `ci-watcher/spec.md`,
+`harness-release/spec.md` и `docs-links/spec.md`, bundle перенесён в
+`openspec/changes/archive/2026-12-21-add-portable-harness/`.
 
 ## Разделение слоёв
 

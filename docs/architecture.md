@@ -12,9 +12,13 @@
 Границы переносимого harness, агентского bootstrap, модуля `docs-links` и
 настраиваемого CI watcher зафиксированы ADR-0002
 ([`decisions/0002-portable-harness-bootstrap.md`](decisions/0002-portable-harness-bootstrap.md)).
-Поведенческий контракт этих частей находится в OpenSpec delta активного change
-bundle `add-portable-harness`; после явной финальной приёмки он сводится в
-канонические specs, а bundle архивируется.
+Поведенческий контракт этих частей сведён в канонические specs
+[`openspec/specs/harness-bootstrap/spec.md`](../openspec/specs/harness-bootstrap/spec.md),
+[`harness-docs-links-setup`](../openspec/specs/harness-docs-links-setup/spec.md),
+[`ci-watcher`](../openspec/specs/ci-watcher/spec.md) и
+[`harness-release`](../openspec/specs/harness-release/spec.md); bundle
+`add-portable-harness` принят и перенесён в
+[`openspec/changes/archive/2026-12-21-add-portable-harness/`](../openspec/changes/archive/2026-12-21-add-portable-harness/).
 
 Если описание в README, отдельной инструкции или change bundle расходится с
 этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
