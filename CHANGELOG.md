@@ -1,5 +1,57 @@
 # История изменений
 
+## 0.4.0 — 2026-12-19
+
+Подготовка релиза v0.4.0 идёт в GitHub Actions; запись о публикации и
+фактических CI/release runs будет дополнена после delivery acceptance.
+
+### 2026-12-19
+
+- Добавлен переносимый harness: `BOOTSTRAP.md` для агентской первичной
+  установки без Go-установщика и lifecycle, каталог частей `harness/` с
+  `manifest.json` (`groundwork-harness-manifest-v1`), частями `core-rules`,
+  адаптерами `neutral`/`opencode`, модулем `docs-links` setup skill,
+  `ci-watcher`, `review-gate`, `sdd` и `presets`.
+- Реализован строгий валидатор каталога и проектного конфига в
+  `internal/harnesscatalog` и `tools/harness-validate`: root-relative пути,
+  уникальные id/файлы, существование README/файлов, зависимости и циклы,
+  симметричные конфликты, ровно один обязательный `core-rules`, соответствие
+  `required_jobs` фактическим display names workflow, проверка `BOOTSTRAP.md`.
+- Добавлен модуль `docs-links`: Markdown skill/инструкция и шаблон draft
+  профиля; агент сканирует `docs/` и `.md`, показывает семейства и реестры,
+  готовит черновик `profile.json` без self-approval, запускает
+  `groundwork docs.links` и помогает с human approval. `--profile` теперь
+  опционален: default-профиль `.groundwork/profile.json`.
+- Реализован отдельный самодостаточный Go-бинарник `groundwork-ci-watch`:
+  проектный конфиг `groundwork-ci-watch-config-v1`, провайдер только
+  `github-actions` (`provider not supported`, exit `2`), configurable
+  workflow/required jobs/event/remote/timeouts/report_dir/logs_dir, точный
+  выбор run по workflow/head_sha/event, PR head wait, state machine
+  `success`/`failure`/`cancelled`/`timeout`/`error`, стабильный JSON-отчёт,
+  redaction token, загрузка логов только failed jobs и только при явном
+  `logs_dir`, идемпотентное повторное чтение, hook-режим и mock-API тесты.
+- Проектный конфиг `.groundwork/ci-watch.json` отражает все 14 jobs
+  `verify.yml`, включая 6 целей cross-compile, release-package,
+  release-verify и bootstrap-матрицу Linux/Windows/macOS.
+- PowerShell-скрипты и PS-hook удалены; добавлены POSIX `sh` hook и
+  harness-скрипты, проверки их синтаксиса/режима и запрета PowerShell,
+  `curl`, `jq`, `python`. Проверки покрывают dry-run/конфликты/bootstrap
+  fixture, управляемый блок `<!-- harness:start -->`/`<!-- harness:end -->`,
+  merge/refuse, идемпотентность, пост-проверку, watcher и standalone запуск.
+- Релизная сборка расширена до 6 целей × 2 бинарника (12 артефактов):
+  `groundwork-<version>-<os>-<arch>.tar.gz`/`.zip` с `groundwork`,
+  `groundwork-ci-watch`, `BOOTSTRAP.md`, `harness/` (`manifest.json`),
+  `README.md`, `docs/` и `LICENSE.md`; версия из `VERSION`, stamping манифеста
+  из CI SHA, `SHA256SUMS` и проверка состава/исключений/standalone бинарников.
+- Исправления checks-слоя: default-профиль `.groundwork/profile.json`,
+  инвариант `invalid_profile` при nil-profile результате preflight, атомарная
+  запись output и `--report` через `internal/atomicfile`, лимит обхода 100000
+  файлов с `invalid_configuration`.
+- Обновлены `README.md`, `CHANGELOG.md`, `docs/architecture.md`,
+  `docs/docs-links.md`, `docs/self-check.md`,
+  `docs/harness/ci-watcher.md`, `docs/harness/review-gate.md`,
+  `openspec/project.md`; ADR-0002 фиксирует границы переносимого harness.
+
 ## 0.3.0 — 2026-12-16
 
 Релиз опубликован:

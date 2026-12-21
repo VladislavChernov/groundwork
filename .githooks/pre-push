@@ -1,34 +1,101 @@
 #!/bin/sh
 set -eu
 
-# Git runs this hook before sending the pack, so CI cannot exist yet.
-# Start the watcher detached: it will wait for the new PR head and then
-# follow the pull_request verify run without blocking the push.
-case "${GROUNDWORK_CI_WATCH:-auto}" in
-  never) cat >/dev/null; exit 0 ;;
-  auto|always) ;;
-  *) echo "GROUNDWORK_CI_WATCH must be auto, always or never" >&2; exit 2 ;;
+# POSIX sh pre-push hook: pass the pushed refs to groundwork-ci-watch and start
+# it in the background so git push is never blocked. The watcher itself owns
+# GitHub API, JSON parsing, state machine, reports and token redaction.
+
+mode=${GROUNDWORK_CI_WATCH:-auto}
+case "$mode" in
+  never)
+    cat >/dev/null
+    exit 0
+    ;;
+  auto|always)
+    ;;
+  *)
+    echo "groundwork-ci-watch hook: GROUNDWORK_CI_WATCH must be auto, always or never" >&2
+    exit 2
+    ;;
 esac
 
-script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-git_dir=$(git rev-parse --git-dir)
-report_dir="$git_dir/ci-watch"
-mkdir -p "$report_dir"
+resolve_binary() {
+  if [ -n "${GROUNDWORK_CI_WATCH_BIN:-}" ]; then
+    if [ -x "$GROUNDWORK_CI_WATCH_BIN" ]; then
+      printf '%s\n' "$GROUNDWORK_CI_WATCH_BIN"
+      return 0
+    fi
+    return 1
+  fi
+  if command -v groundwork-ci-watch >/dev/null 2>&1; then
+    command -v groundwork-ci-watch
+    return 0
+  fi
+  root=$(git rev-parse --show-toplevel 2>/dev/null || true)
+  if [ -n "$root" ]; then
+    for candidate in \
+      "$root/groundwork-ci-watch" \
+      "$root/groundwork-ci-watch.exe" \
+      "$root/.groundwork/bin/groundwork-ci-watch" \
+      "$root/.groundwork/bin/groundwork-ci-watch.exe"
+    do
+      if [ -x "$candidate" ]; then
+        printf '%s\n' "$candidate"
+        return 0
+      fi
+    done
+  fi
+  return 1
+}
 
-refs_file=$(mktemp "${TMPDIR:-/tmp}/groundwork-ci-watch.XXXXXX")
-cat > "$refs_file"
+git_dir=$(git rev-parse --git-dir 2>/dev/null || printf '.git')
+log="$git_dir/groundwork-ci-watch-hook.log"
+mkdir -p "$git_dir" 2>/dev/null || true
 
-stamp=$(date -u +%Y%m%dT%H%M%SZ)
-log="$report_dir/push-$stamp.log"
-
-if command -v pwsh >/dev/null 2>&1; then
-  shell=pwsh
-else
-  shell=powershell
+if ! bin=$(resolve_binary); then
+  echo "groundwork-ci-watch hook: watcher binary not found; push continues without CI watch" >&2
+  printf '%s\n' "watcher binary not found; push continued without CI watch" >>"$log" 2>/dev/null || true
+  cat >/dev/null
+  exit 0
 fi
 
-"$shell" -NoProfile -ExecutionPolicy Bypass -File "$script_dir/pre-push-ci-watch.ps1" \
-  "$1" "$refs_file" "$report_dir" >"$log" 2>&1 </dev/null &
+refs_file=$(mktemp "${TMPDIR:-/tmp}/groundwork-ci-watch-refs.XXXXXX") || {
+  echo "groundwork-ci-watch hook: cannot create refs file; push continues without CI watch" >&2
+  cat >/dev/null
+  exit 0
+}
+cat >"$refs_file"
 
-echo "CI watcher started in background; log: $log" >&2
+remote=${1:-origin}
+config=${GROUNDWORK_CI_WATCH_CONFIG:-}
+
+if command -v nohup >/dev/null 2>&1; then
+  nohup sh -c '
+    bin=$1
+    config=$2
+    remote=$3
+    refs=$4
+    if [ -n "$config" ]; then
+      "$bin" --config "$config" --remote "$remote" --refs-file "$refs"
+    else
+      "$bin" --remote "$remote" --refs-file "$refs"
+    fi
+    status=$?
+    rm -f "$refs"
+    exit $status
+  ' sh "$bin" "$config" "$remote" "$refs_file" >>"$log" 2>&1 </dev/null &
+else
+  (
+    if [ -n "$config" ]; then
+      "$bin" --config "$config" --remote "$remote" --refs-file "$refs_file"
+    else
+      "$bin" --remote "$remote" --refs-file "$refs_file"
+    fi
+    status=$?
+    rm -f "$refs_file"
+    exit $status
+  ) >>"$log" 2>&1 </dev/null &
+fi
+
+echo "groundwork-ci-watch started in background; log: $log" >&2
 exit 0

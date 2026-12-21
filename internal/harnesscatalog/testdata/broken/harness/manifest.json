@@ -1,0 +1,41 @@
+{
+  "schema_version": "wrong-schema",
+  "harness_version": "0.0.0",
+  "commit": "development",
+  "parts": [
+    {
+      "id": "core-rules",
+      "version": "0.0.0",
+      "path": "../escape",
+      "readme": "harness/core-rules/README.md",
+      "summary": "Broken fixture.",
+      "why": "",
+      "required": false,
+      "requires": [
+        "missing-dependency"
+      ],
+      "conflicts": [],
+      "files": [
+        "harness/core-rules/missing.md"
+      ],
+      "targets": [
+        "project"
+      ],
+      "params": []
+    },
+    {
+      "id": "core-rules",
+      "version": "0.0.0",
+      "path": "harness/core-rules",
+      "readme": "harness/core-rules/README.md",
+      "summary": "Duplicate id fixture.",
+      "why": "Broken fixture.",
+      "required": true,
+      "requires": [],
+      "conflicts": [],
+      "files": [],
+      "targets": [],
+      "params": []
+    }
+  ]
+}

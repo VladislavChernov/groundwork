@@ -1,5 +1,9 @@
 # Review gate
 
+**Статус:** реализовано для OpenCode; в v0.4.0 входит в каталог частей
+переносимого harness как опциональный модуль `review-gate`, не влияющий на
+checks core.
+
 Review gate — необязательное консультативное ревью одного OpenSpec change
 bundle по явному запросу. Запуск:
 
@@ -64,6 +68,17 @@ staleness inputs.
 является одобрением, приёмкой или решением. Отчёт устаревает, если любой
 перечисленный вход изменён, добавлен или удалён; в этом случае нужно повторить
 ревью целиком, а не полагаться на частичное обновление.
+
+## Установка из каталога частей
+
+Исходники модуля находятся в `harness/review-gate/` (`SKILL.md` и `references/`),
+команда `/review-change` и subagent `gate-reviewer` — в OpenCode-адаптере
+`harness/adapters/opencode/`. Модуль требует адаптер `adapters/opencode`:
+слэш-команда, автоматическая загрузка skill и permissions субагента
+обеспечиваются только им. При bootstrap файлы skill устанавливаются в
+`.opencode/skills/review-gate/`, команда и агент — в `.opencode/commands/` и
+`.opencode/agents/`. В нейтральном режиме доступны только Markdown-инструкции
+без интеграции OpenCode.
 
 ## Fixture и статус проверки
 

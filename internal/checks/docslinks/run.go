@@ -70,7 +70,10 @@ func Run(options Options) (contract.Result, error) {
 		return *profile.PreflightResult(preflightErrs), nil
 	}
 	if prof == nil {
-		return contract.Result{}, errors.New("docs.links: profile preflight returned neither a profile nor errors")
+		return resultFromErrors([]contract.Error{contract.NewError(
+			contract.ErrorKindInvalidProfile,
+			"docs.links: profile preflight returned neither a profile nor errors",
+		)}, nil), nil
 	}
 
 	profileDir := filepath.Dir(profilePath)
@@ -96,8 +99,12 @@ func Run(options Options) (contract.Result, error) {
 
 	candidates, err := enumerateRegularFiles(rootDir)
 	if err != nil {
+		kind := contract.ErrorKindInputUnreadable
+		if errors.Is(err, errFileLimitExceeded) {
+			kind = contract.ErrorKindInvalidConfiguration
+		}
 		readErr := contract.NewError(
-			contract.ErrorKindInputUnreadable,
+			kind,
 			fmt.Sprintf("enumerate root files: %v", err),
 		)
 		readErr.Path = contract.StringPtr(rootDir)
@@ -323,6 +330,15 @@ func hasMarkers(dir string, markers []string) bool {
 	return true
 }
 
+// maxEnumeratedFiles bounds the regular files visited under the selected root
+// so a huge tree cannot exhaust memory before scope selectors narrow it. The
+// variable is a budget for tests and remains fixed in production.
+var maxEnumeratedFiles = 100000
+
+// errFileLimitExceeded marks a root whose regular-file count exceeds
+// maxEnumeratedFiles; the run reports it as invalid_configuration.
+var errFileLimitExceeded = errors.New("regular-file limit exceeded")
+
 func enumerateRegularFiles(root string) ([]string, error) {
 	var files []string
 
@@ -332,6 +348,9 @@ func enumerateRegularFiles(root string) ([]string, error) {
 		}
 		if !entry.Type().IsRegular() {
 			return nil
+		}
+		if len(files) >= maxEnumeratedFiles {
+			return fmt.Errorf("%w: more than %d regular files under root", errFileLimitExceeded, maxEnumeratedFiles)
 		}
 		relative, err := filepath.Rel(root, path)
 		if err != nil {

@@ -4,41 +4,77 @@
 любой LLM: workflow harness (правила, skills, human gates) и machine-checkable
 слой (checks, profiles, evidence).
 
-В v0.3.0 реализованы вертикальные срезы machine-checkable слоя —
-[`docs.links`](docs/docs-links.md), включая Markdown-aware
-`source_scope.source_types`. Первый явный workflow-срез harness —
-review gate для change bundle; он не смешивается с ядром проверок.
+В v0.4.0 добавлен переносимый harness с каталогом частей
+[`harness/`](harness/README.md), агентской инструкцией первичной установки
+[`BOOTSTRAP.md`](BOOTSTRAP.md), модулем настройки `docs.links`, адаптерами
+агентов, SDD/presets и отдельным настраиваемым бинарником
+`groundwork-ci-watch`. Machine-checkable слой остаётся единым checks CLI
+`groundwork` с подкомандами [`docs.links`](docs/docs-links.md), `self-check`,
+`version` и `help`.
 
 ## Статус
 
-- Реализация v0.3.0 собирается и проверяется в GitHub Actions: `gofmt`,
-  `go vet`, `go test ./...` и кросс-сборка под Linux, Windows и macOS.
-- Пользовательский runtime поставляется как portable binary: устанавливать Go,
-  Python или Docker не требуется.
+- Реализация v0.4.0 собирается и проверяется в GitHub Actions: `gofmt`,
+  `go vet`, `go test ./...`, self-check, валидация каталога частей,
+  кросс-сборка двух бинарников под 6 целей, проверка релизных архивов и
+  bootstrap-матрица Linux/Windows/macOS.
+- Пользовательский runtime поставляется как portable binaries: устанавливать
+  Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
+  используют POSIX `sh`, включая `sh` из Git for Windows.
+- Поддерживаются цели `linux/amd64`, `linux/arm64`, `windows/amd64`,
+  `windows/arm64`, `darwin/amd64`, `darwin/arm64`.
+- На каждую цель релиз содержит один архив
+  `groundwork-<version>-<os>-<arch>.tar.gz` (для Windows — `.zip`) с двумя
+  бинарниками `groundwork` и `groundwork-ci-watch`, `BOOTSTRAP.md`, каталогом
+  `harness/` (`manifest.json`), `README.md`, `docs/` и `LICENSE.md`; рядом
+  публикуется `SHA256SUMS`. Итого 12 бинарных артефактов до контрольных сумм.
 - Разработка ведётся на Go; локальный Go нужен только для сборки из исходников.
 - Лицензия — **MIT**.
 
 ## Слои
 
 - **Harness** — workflow, правила, skills, reviewer и human gates. Он может
-  вызывать проверки, но не является их runtime-зависимостью.
+  вызывать проверки и watcher как отдельные процессы, но не является их
+  runtime-зависимостью.
 - **Machine-checkable слой** — checks, profiles и evidence. Проверки
   запускаются автономно: из CLI, CI или другого harness.
 
 Запуск review gate выполняется только по явной команде
 [`/review-change`](docs/harness/review-gate.md); автоматического ревью всех
-изменений нет.
+изменений нет. `groundwork-ci-watch` не зависит от `BOOTSTRAP.md`, а checks core
+не зависит от harness.
 
 Ядро не содержит встроенных предметных семейств. Всё, что относится к
 конкретному репозиторию, задаётся его профилем.
 
+## Первичная установка harness
+
+Отдельного Go-установщика, мастера установки и lifecycle-команд (`doctor`,
+`update`, `uninstall`) нет. Агент читает [`BOOTSTRAP.md`](BOOTSTRAP.md),
+показывает рекомендованный набор (обязательный минимум — `core-rules` и один
+адаптер), согласует выбор одним сообщением, выполняет dry-run и применяет
+выбранные части файловыми, git- и shell-командами. Опциональные части:
+`docs-links` setup skill, `ci-watcher`, review gate, SDD-модуль и presets.
+Каталог частей, их зависимости и конфликты описаны в
+[`harness/manifest.json`](harness/manifest.json) и
+[`harness/README.md`](harness/README.md).
+
+Harness изначально проектировался под OpenCode. OpenCode-адаптер даёт
+максимальную интеграцию (слэш-команды `/ci-watch`, `/review-change`, skills и
+ограниченные permissions субагента `gate-reviewer`); нейтральный адаптер
+поставляет общий baseline и прямые запуски CLI с явно описанными ограничениями.
+
 ## Быстрый старт
 
-Собрать бинарник из исходников:
+Собрать бинарники из исходников:
 
 ```sh
 go build -o groundwork ./cmd/groundwork
+go build -o groundwork-ci-watch ./cmd/groundwork-ci-watch
 ```
+
+В релизном архиве оба бинарника уже лежат в корне рядом с `BOOTSTRAP.md`; на
+Windows используйте `groundwork.exe` и `groundwork-ci-watch.exe`.
 
 Запустить проверку по профилю:
 
@@ -46,17 +82,23 @@ go build -o groundwork ./cmd/groundwork
 ./groundwork docs.links --profile path/to/profile.json
 ```
 
-Результат — JSON в stdout. Флаги:
+Без `--profile` используется `.groundwork/profile.json` относительно текущего
+каталога. Результат — JSON в stdout. Флаги:
 
 | Флаг | Смысл |
 |---|---|
-| `--profile <path>` | Профиль проверки (обязателен). |
+| `--profile <path>` | Профиль проверки (по умолчанию `.groundwork/profile.json`). |
 | `--root <path>` | Явный корень; приоритетнее корня из профиля и discovery. |
 | `--output <path>` | Записать JSON в файл вместо stdout. |
 | `--pretty` | Отступ в два пробела. |
 
 Exit codes: `0` — clean, `1` — findings, `2` — ошибка входа или конфигурации.
 Служебные команды: `groundwork version`, `groundwork help`.
+
+Настроить профиль под проект помогает агентский skill модуля `docs-links`:
+он сканирует `docs/` и Markdown-файлы, находит семейства ссылок и реестры,
+предлагает черновик профиля и запускает `groundwork docs.links`, не одобряя
+профиль за человека. Отдельного Go-конфигуратора нет.
 
 ## `docs.links`
 
@@ -89,14 +131,15 @@ scan-affecting определениям семейств. Правка этих 
 - [`docs/harness/review-gate.md`](docs/harness/review-gate.md) — явное advisory-ревью
   OpenSpec change bundle.
 - [`docs/harness/ci-watcher.md`](docs/harness/ci-watcher.md) — детерминированный
-  watcher GitHub Actions после push и его обязательное правило.
+  watcher GitHub Actions после push, его проектный конфиг и обязательное правило.
 - [`docs/self-check.md`](docs/self-check.md) — явная проверка собственных
   profiles и fixtures в CI.
 - [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
   плюсы и минусы решений и отложенные расширения.
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
   варианты использования только нужной части проекта.
-- [`docs/decisions/`](docs/decisions/) — история архитектурных решений.
+- [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
+  включая ADR-0002 о переносимом harness и bootstrap.
 
 ## Проверка на внешних репозиториях
 
@@ -125,5 +168,8 @@ scan-affecting определениям семейств. Правка этих 
 ## Разработка
 
 OpenSpec-контракт проекта находится в [`openspec/`](openspec/). Изменения
-проходят через change bundle: proposal, design, delta spec и tasks. Проверки
-выполняются в CI; локальный toolchain не обязателен.
+проходят через change bundle: proposal, design, delta spec и tasks. Единая
+версия релиза задаётся файлом [`VERSION`](VERSION); сборка релизных архивов и
+их проверка выполняются скриптами `scripts/build-release.sh` и
+`scripts/verify-release.sh` в CI. Проверки выполняются в GitHub Actions;
+локальный toolchain не обязателен.

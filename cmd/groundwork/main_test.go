@@ -102,16 +102,50 @@ func TestUnknownCommandIsUsageError(t *testing.T) {
 	}
 }
 
-func TestDocsLinksRequiresProfile(t *testing.T) {
+func TestDocsLinksUsesDefaultProfile(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+
 	code, stdout, stderr := runCLI(t, "docs.links")
 	if code != 2 {
 		t.Errorf("exit code=%d, want 2", code)
 	}
-	if stdout != "" {
-		t.Errorf("stdout=%q, want empty", stdout)
+	if stderr != "" {
+		t.Errorf("stderr=%q, want empty", stderr)
 	}
-	if !strings.Contains(stderr, "--profile is required") {
-		t.Errorf("stderr=%q, want missing profile message", stderr)
+	result := decodeCLIResult(t, stdout)
+	if result.Status != "error" {
+		t.Errorf("status=%q, want error", result.Status)
+	}
+	if len(result.Errors) != 1 || result.Errors[0].Kind != "input_unreadable" {
+		t.Errorf("errors=%+v, want input_unreadable for missing default profile", result.Errors)
+	}
+}
+
+func TestDocsLinksReadsDefaultProfile(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	profileDir := filepath.Join(dir, ".groundwork")
+	if err := os.MkdirAll(profileDir, 0o755); err != nil {
+		t.Fatalf("create default profile directory: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(profileDir, "profile.json"), []byte("{"), 0o644); err != nil {
+		t.Fatalf("write default profile: %v", err)
+	}
+
+	code, stdout, stderr := runCLI(t, "docs.links")
+	if code != 2 {
+		t.Errorf("exit code=%d, want 2", code)
+	}
+	if stderr != "" {
+		t.Errorf("stderr=%q, want empty", stderr)
+	}
+	result := decodeCLIResult(t, stdout)
+	if result.Status != "error" {
+		t.Errorf("status=%q, want error", result.Status)
+	}
+	if len(result.Errors) == 0 || result.Errors[0].Kind != "invalid_profile" {
+		t.Errorf("errors=%+v, want invalid_profile from the default profile", result.Errors)
 	}
 }
 

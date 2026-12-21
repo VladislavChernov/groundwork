@@ -7,23 +7,34 @@ machine-checkable checks/profiles/evidence. Он не зависит от вне
 
 ## Текущая стадия
 
-Проект перешёл из документационного этапа к реализации v0.1. Выбран стек Go;
-portable binary/archive является целевым способом поставки. Компиляция и
-verification выполняются в GitHub Actions (`gofmt`, `go vet`, `go test`,
-кросс-сборка); локальный Go для этого не требуется. OpenSpec контракт принят
-пользователем; implementation tasks выполняются до границы финальной приёмки.
+Реализована версия v0.4.0: единый checks CLI `groundwork` с подкомандами
+`docs.links` (default-профиль `.groundwork/profile.json`) и `self-check`,
+переносимый harness (`BOOTSTRAP.md`, каталог частей `harness/` с
+`manifest.json`, адаптеры, модуль настройки `docs-links`, SDD, presets и review
+gate), отдельный настраиваемый бинарник `groundwork-ci-watch` с проектным
+конфигом и POSIX `sh` hooks. Релиз собирается для 6 целей: по два бинарника на
+цель, архивы `.tar.gz`/`.zip`, `SHA256SUMS` и bootstrap-матрица
+Linux/Windows/macOS. Компиляция и verification выполняются в GitHub Actions
+(`gofmt`, `go vet`, `go test`, self-check, валидация каталога и конфига,
+кросс-сборка, проверка архивов); локальный Go для этого не требуется.
+
+Change bundle `add-portable-harness` реализован и проходит CI/release
+verification; до явной финальной приёмки поставки пользователем его delta не
+сводится в канонические specs и bundle не архивируется.
 
 ## Разделение слоёв
 
 `groundwork` объединяет два раздельных слоя:
 
-- harness — workflow/process: правила, skills, human gates, reviewer и policies;
-- machine-checkable — checks, profiles и evidence semantics.
+- harness — workflow/process: правила, skills, human gates, reviewer и
+  policies; первичная установка/настройка выполняется агентом по
+  `BOOTSTRAP.md`, без Go-установщика и lifecycle;
+- machine-checkable — checks, profiles и evidence.
 
-Harness может вызывать checks, но core не зависит от harness; checks также могут
-потребляться CI или независимым проектом. В v0.1 реализуется только
-machine-checkable срез; harness добавляется отдельными change bundle и не
-смешивается с core.
+`groundwork` остаётся единым checks CLI (`docs.links` и внутренний/опциональный
+`self-check`); отдельные harness-бинарники (`groundwork-ci-watch`) и
+bootstrap-материалы не смешиваются с core. Harness может вызывать checks как
+отдельный процесс, но checks core не зависит от harness.
 
 ## Структура OpenSpec
 

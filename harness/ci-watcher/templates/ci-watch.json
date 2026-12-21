@@ -1,0 +1,16 @@
+{
+  "schema_version": "groundwork-ci-watch-config-v1",
+  "provider": "github-actions",
+  "repository": "owner/name",
+  "workflow": "replace-with-workflow-name",
+  "required_jobs": [
+    "replace-with-required-job"
+  ],
+  "event": "pull_request",
+  "poll_seconds": 20,
+  "discovery_timeout_minutes": 60,
+  "jobs_timeout_minutes": 60,
+  "wait_for_head_seconds": 300,
+  "report_dir": ".git/ci-watch",
+  "logs_dir": ""
+}

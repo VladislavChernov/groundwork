@@ -1,0 +1,3 @@
+# opencode adapter
+
+Fixture README.

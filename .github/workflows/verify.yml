@@ -37,7 +37,7 @@ jobs:
   test:
     name: build, vet, test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -47,14 +47,50 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: go build
-        run: go build ./...
+      - name: Build bin
+        shell: bash
+        run: |
+          mkdir -p bin
+          go build -o bin/groundwork ./cmd/groundwork
+          go build -o bin/groundwork-ci-watch ./cmd/groundwork-ci-watch
 
       - name: go vet
         run: go vet ./...
 
       - name: go test
-        run: go test ./... -count=1
+        shell: bash
+        run: |
+          export PATH="$PWD/bin:$PATH"
+          go test ./... -count=1
+
+      - name: Validate harness catalog and project config
+        shell: bash
+        run: |
+          version="$(tr -d '\r\n' < VERSION)"
+          go run ./tools/harness-validate \
+            --root . \
+            --version "${version}" \
+            --bootstrap BOOTSTRAP.md \
+            harness/manifest.json
+          go run ./tools/harness-validate \
+            --root . \
+            --ci-watch-config .groundwork/ci-watch.json
+
+      - name: Check harness sync and POSIX-only scripts
+        shell: bash
+        run: |
+          sh scripts/check-harness-sync.sh
+          sh scripts/check-no-powershell.sh
+
+      - name: Test POSIX pre-push hook
+        shell: bash
+        run: sh scripts/test-hooks.sh
+
+      - name: Test bootstrap selections, conflicts and post-check
+        shell: bash
+        run: |
+          export PATH="$PWD/bin:$PATH"
+          sh scripts/test-bootstrap.sh
 
   self-check:
     name: self-check
@@ -86,6 +122,10 @@ jobs:
             goarch: arm64
           - goos: windows
             goarch: amd64
+          - goos: windows
+            goarch: arm64
+          - goos: darwin
+            goarch: amd64
           - goos: darwin
             goarch: arm64
     steps:
@@ -97,7 +137,7 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Build portable CLI
+      - name: Build portable binaries
         shell: bash
         env:
           GOOS: ${{ matrix.goos }}
@@ -105,17 +145,148 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           mkdir -p dist
-          output="dist/groundwork-${GOOS}-${GOARCH}"
+          ext=""
           if [ "${GOOS}" = "windows" ]; then
-            output="${output}.exe"
+            ext=".exe"
           fi
-          go build -trimpath -o "${output}" ./cmd/groundwork
+          go build -trimpath -o "dist/groundwork-${GOOS}-${GOARCH}${ext}" ./cmd/groundwork
+          go build -trimpath -o "dist/groundwork-ci-watch-${GOOS}-${GOARCH}${ext}" ./cmd/groundwork-ci-watch
 
-      - name: Upload portable binary
-        if: ${{ hashFiles('cmd/groundwork/*.go') != '' }}
+      - name: Upload groundwork binary
         uses: actions/upload-artifact@v4
         with:
           name: groundwork-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: dist/*
+          path: dist/groundwork-${{ matrix.goos }}-${{ matrix.goarch }}*
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload groundwork-ci-watch binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: groundwork-ci-watch-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/groundwork-ci-watch-${{ matrix.goos }}-${{ matrix.goarch }}*
+          if-no-files-found: error
+          retention-days: 14
+
+  release-package:
+    name: release-package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Download built binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: groundwork-*
+          path: binaries
+          merge-multiple: true
+
+      - name: Build release archives and SHA256SUMS
+        shell: bash
+        run: |
+          version="$(tr -d '\r\n' < VERSION)"
+          sh scripts/build-release.sh dist binaries "${version}" "${GITHUB_SHA}"
+
+      - name: Upload release distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  release-verify:
+    name: release-verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Download release distribution
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist
+          path: dist
+
+      - name: Verify archives, manifest, checksums and standalone binaries
+        shell: bash
+        run: |
+          version="$(tr -d '\r\n' < VERSION)"
+          sh scripts/verify-release.sh dist "${version}" "${GITHUB_SHA}"
+
+  bootstrap:
+    name: bootstrap ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+            target_os: linux
+          - name: windows
+            os: windows-latest
+            target_os: windows
+          - name: macos
+            os: macos-latest
+            target_os: darwin
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Download release distribution
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist
+          path: release-dist
+
+      - name: Extract release archive and test bootstrap
+        shell: bash
+        run: |
+          set -eu
+          target_os="${{ matrix.target_os }}"
+          version="$(tr -d '\r\n' < VERSION)"
+          arch=amd64
+          if [ "${target_os}" = "darwin" ]; then
+            case "$(uname -m)" in
+              arm64|aarch64) arch=arm64 ;;
+              *) arch=amd64 ;;
+            esac
+          fi
+          if [ "${target_os}" = "windows" ]; then
+            archive="release-dist/groundwork-${version}-windows-${arch}.zip"
+          else
+            archive="release-dist/groundwork-${version}-${target_os}-${arch}.tar.gz"
+          fi
+          mkdir -p release-target
+          if [ "${target_os}" = "windows" ]; then
+            if command -v unzip >/dev/null 2>&1; then
+              unzip -q "${archive}" -d release-target
+            else
+              /c/Windows/System32/tar.exe -xf "${archive}" -C release-target
+            fi
+          else
+            tar -xzf "${archive}" -C release-target
+          fi
+          sh scripts/verify-standalone.sh release-target "${version}" "${target_os}"
+          export PATH="$PWD/release-target:$PATH"
+          sh scripts/test-bootstrap.sh release-target

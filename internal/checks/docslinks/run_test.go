@@ -2,6 +2,7 @@ package docslinks
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -287,4 +288,42 @@ func hasKind(result contract.Result, kind contract.ErrorKind) bool {
 		}
 	}
 	return false
+}
+
+func TestEnumerateRegularFilesRejectsLimitOverflow(t *testing.T) {
+	root := t.TempDir()
+	for _, name := range []string{"a.txt", "b.txt", "c.txt"} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte("x"), 0o644); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
+	}
+
+	previous := maxEnumeratedFiles
+	maxEnumeratedFiles = 2
+	defer func() { maxEnumeratedFiles = previous }()
+
+	_, err := enumerateRegularFiles(root)
+	if !errors.Is(err, errFileLimitExceeded) {
+		t.Fatalf("err=%v, want errFileLimitExceeded", err)
+	}
+}
+
+func TestRunEnumeratedFileLimitIsInvalidConfiguration(t *testing.T) {
+	root := t.TempDir()
+	copyTree(t, fixturePath("clean"), root)
+
+	previous := maxEnumeratedFiles
+	maxEnumeratedFiles = 2
+	defer func() { maxEnumeratedFiles = previous }()
+
+	result, err := Run(Options{ProfilePath: filepath.Join(root, "profile.json")})
+	if err != nil {
+		t.Fatalf("Run returned Go error: %v", err)
+	}
+	if result.Status != contract.StatusError || !hasKind(result, contract.ErrorKindInvalidConfiguration) {
+		t.Fatalf("result=%+v, want error with invalid_configuration", result)
+	}
+	if result.Summary.ScanComplete {
+		t.Fatal("scan_complete must be false after file-limit failure")
+	}
 }

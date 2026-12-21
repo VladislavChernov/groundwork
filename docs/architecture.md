@@ -9,6 +9,13 @@
 компонентов, границы слоёв и варианты независимого использования. История
 почему решения были приняты хранится в [`decisions/`](decisions/).
 
+Границы переносимого harness, агентского bootstrap, модуля `docs-links` и
+настраиваемого CI watcher зафиксированы ADR-0002
+([`decisions/0002-portable-harness-bootstrap.md`](decisions/0002-portable-harness-bootstrap.md)).
+Поведенческий контракт этих частей находится в OpenSpec delta активного change
+bundle `add-portable-harness`; после явной финальной приёмки он сводится в
+канонические specs, а bundle архивируется.
+
 Если описание в README, отдельной инструкции или change bundle расходится с
 этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
 производные документы. Канонический контракт поведения при этом хранится не
@@ -41,71 +48,180 @@ reconnaissance → architecture SSOT/ADR → OpenSpec bundle → contract accept
 
 ```text
 groundwork
-├── workflow harness
-│   ├── explicit review gate
-│   └── local review reports
 ├── machine-checkable layer
-│   ├── docs.links
-│   ├── profiles and approval bindings
-│   └── self-check
+│   └── groundwork CLI (единый бинарник)
+│       ├── docs.links
+│       ├── profiles and approval bindings
+│       └── self-check (внутренний/опциональный)
+├── portable harness (ADR-0002)
+│   ├── BOOTSTRAP.md — агентская инструкция первичной установки
+│   ├── каталог частей + manifest.json
+│   │   ├── core-rules (обязательный минимум)
+│   │   ├── agent adapters (нейтральный baseline + OpenCode)
+│   │   ├── docs-links setup skill
+│   │   ├── ci-watcher (skill/команда + POSIX hook + бинарник)
+│   │   ├── review gate
+│   │   └── optional SDD module / presets / examples
+│   └── groundwork-ci-watch (отдельный Go-бинарник)
 ├── authoring guidance
 │   └── human/LLM profile authoring
 ├── repository contract
 │   └── OpenSpec proposals, canonical specs and archive
 └── delivery/verification
     ├── GitHub Actions CI
-    └── portable CLI releases
+    └── per-platform release archives
 ```
 
 ## Части и расположение
 
-| Часть | Назначение | Основные пути | Нужен Go? |
+| Часть | Назначение | Основные пути | Статус и runtime |
 |---|---|---|---|
-| **Workflow harness** | Процессное ревью change bundle и human workflow | `.opencode/`, `AGENTS.md`, `docs/harness/` | Нет для чтения/настройки; OpenCode нужен для запуска review gate |
-| **`docs.links`** | Машинная проверка profile-defined ссылок в документации | `cmd/groundwork/`, `internal/checks/docslinks/`, `internal/profile/`, `internal/contract/`, `internal/links/`, `internal/scope/`, `internal/output/`, `docs/docs-links.md`, `docs/profile-schema.md` | Нужен только для сборки из исходников; пользователь может использовать portable binary |
-| **Self-check** | Проверка собственных profiles, fixtures и expected results проекта | `internal/selfcheck/`, `internal/testdata/selfcheck/`, `docs/self-check.md`, CI job `self-check` | Нужен для запуска CLI из исходников; в CI Go уже устанавливается |
-| **Profile authoring** | Инструкции человеку и LLM по подготовке draft profile и evidence | `docs/llm-profile-authoring.md`, `docs/profile-schema.md`, `docs/docs-links.md` | Нет; core LLM не вызывает |
-| **OpenSpec contract** | Предложения, канонические требования, acceptance и архив bundle | `openspec/project.md`, `openspec/changes/`, `openspec/specs/` | Нет |
-| **CI и delivery** | Форматирование, build, vet, tests, cross-build и release evidence | `.github/workflows/verify.yml`, `CHANGELOG.md`, архивные release records | Go выполняется только в CI |
+| **`groundwork` CLI** | Единый checks CLI: подкоманды `docs.links`, `self-check`, `version`, `help` | `cmd/groundwork/`, `internal/checks/docslinks/`, `internal/profile/`, `internal/contract/`, `internal/links/`, `internal/scope/`, `internal/output/`, `internal/selfcheck/` | Реализовано; Go-бинарник, для пользователя portable binary |
+| **`docs.links`** | Машинная проверка profile-defined ссылок в документации | `internal/checks/docslinks/`, `docs/docs-links.md`, `docs/profile-schema.md` | Реализовано; вызов `groundwork docs.links` |
+| **Profile authoring** | Инструкции человеку и LLM по подготовке draft profile и evidence | `docs/llm-profile-authoring.md`, `docs/profile-schema.md`, `docs/docs-links.md` | Вне runtime; core LLM не вызывает |
+| **Self-check** | Регрессионная проверка собственных profiles, fixtures и expected results | `internal/selfcheck/`, `internal/testdata/selfcheck/`, `docs/self-check.md`, CI job `self-check` | Внутренний/опциональный инструмент; подкоманда `groundwork self-check`, не отдельный бинарник |
+| **`core-rules`** | Обязательный минимум обобщённых переносимых правил | каталог частей harness (`harness/core-rules/…`) | Реализовано в v0.4.0 (ADR-0002) |
+| **Agent adapters** | Нейтральный baseline и OpenCode-адаптер; честное описание ограничений | `harness/adapters/…`, `.opencode/` | Реализовано в v0.4.0 (ADR-0002) |
+| **`docs-links` setup skill** | Агентская настройка `docs.links` под проект: поиск семейств, черновик `profile.json`, запуск проверки и помощь с approval | `harness/docs-links/…` (Markdown + шаблон профиля), `.opencode/skills/docs-links/` | Реализовано в v0.4.0 (ADR-0002) |
+| **`ci-watcher`** | Отдельный скилл/модуль работы с репозиторием: skill/команда + POSIX hook + бинарник watcher + проектный конфиг | `harness/ci-watcher/…`, `cmd/groundwork-ci-watch/`, `internal/ciwatch/`, `.groundwork/ci-watch.json`, `.githooks/pre-push` | Реализовано в v0.4.0 (ADR-0002) |
+| **`BOOTSTRAP.md` и каталог частей** | Agent-facing первичная установка/настройка выбранных частей; `manifest.json` для валидации | `BOOTSTRAP.md`, `harness/manifest.json`, `internal/harnesscatalog/`, `tools/harness-validate/` | Реализовано в v0.4.0 (ADR-0002) |
+| **Review gate** | Опциональное явное консультативное ревью OpenSpec change bundle | `harness/review-gate/…`, `.opencode/commands/review-change.md`, `.opencode/agents/gate-reviewer.md`, `docs/harness/` | Реализовано для OpenCode; входит в harness-части как `review-gate`, не влияет на checks core |
+| **OpenSpec contract** | Предложения, канонические требования, acceptance и архив bundle | `openspec/project.md`, `openspec/changes/`, `openspec/specs/` | Процесс проекта; не runtime-зависимость |
+| **CI и delivery** | Форматирование, build, vet, tests, self-check, cross-build, релизные архивы, SHA256SUMS и bootstrap-матрица | `.github/workflows/verify.yml`, `scripts/*.sh`, `VERSION`, `CHANGELOG.md`, release records | GitHub Actions; локальный Go нужен только для разработки/сборки из исходников |
+
+## Машиночитаемый слой: единый `groundwork`
+
+`groundwork` остаётся одним исполняемым файлом с подкомандами. Разделение
+`cmd/groundwork` на отдельные бинарники `docs.links` и `self-check` не
+планируется и отменено (ADR-0002). Внутренние пакеты (`internal/checks/docslinks`,
+`internal/selfcheck`, `internal/profile`, `internal/links`, `internal/scope`,
+`internal/output`) остаются модульными, но это внутренняя структура, а не
+публичный контракт отдельных бинарников.
+
+- `groundwork docs.links` — основной пользовательский сценарий проверки
+  профиля; не зависит от harness.
+- `groundwork self-check` — явная регрессионная проверка repository-owned
+  manifest/фикстур. Это внутренний/опциональный инструмент владельца профиля
+  или продвинутого пользователя; он не является отдельным релизным бинарником
+  и не запускается автоматически из `docs.links`.
+
+## Переносимый harness
+
+Harness — это набор частей, из которых агент по инструкции `BOOTSTRAP.md`
+собирает рабочую конфигурацию под проект и агента. Отдельного Go-установщика,
+CLI-движка установки и мастера-бинарника нет.
+
+### `BOOTSTRAP.md` и каталог частей
+
+- `BOOTSTRAP.md` лежит в корне репозитория и релизного пакета; на него
+  ссылается `README.md`.
+- Каталог частей состоит из папок частей с `README.md` (что это, зачем нужно,
+  зависимости, конфликты, устанавливаемые файлы, параметры) и одного общего
+  `manifest.json` для валидации путей, зависимостей и конфликтов в CI.
+- Агент молча определяет окружение и выводит короткую сводку с рекомендованным
+  набором по умолчанию; одним сообщением показывает список частей с «зачем
+  нужно» и выбранным по умолчанию и спрашивает подтверждение или корректировку.
+  Пошагового опроса по каждому файлу нет.
+- До записи агент показывает план (dry-run): выбранные части, зависимости и
+  конфликты, целевые пути и коллизии. Затем применяет выбранное файловыми,
+  git- и shell-командами, настраивает адаптер/конфиг/hooks, выполняет
+  пост-проверку и выдаёт итоговый отчёт.
+- Обязательный минимум установки — только `core-rules`. Остальные части
+  опциональны и не выбираются молча.
+- Lifecycle отсутствует: нет `doctor`, `update`, `uninstall`, манифеста
+  установленного состояния и управления установленными частями после
+  первичной установки. Повторный запуск — новая первичная установка с тем же
+  контрактом конфликтов.
+- Молчаливая перезапись запрещена. При существующих файлах агент показывает
+  конфликт/diff и предлагает управляемый блок
+  (`<!-- harness:start --> ... <!-- harness:end -->`), слияние или отказ.
+  Повторный запуск с совпадающими файлами идемпотентен.
+
+### Части harness
+
+- **`core-rules`** — обязательный минимум обобщённых, проверенных на практике
+  правил. Стеко- и процессо-специфичные правила вынесены в опциональные части
+  и presets; машинные пути и учебный контекст не входят.
+- **Адаптеры агентов** — нейтральное ядро не зависит от OpenCode;
+  OpenCode-адаптер даёт максимальную интеграцию, другие агенты получают
+  нейтральный baseline с явным описанием ограничений. В документации указано,
+  что harness изначально проектировался под OpenCode.
+- **`docs-links` setup skill** — Markdown-скилл/инструкция для агента и шаблон
+  `profile.json`. Отдельного Go-конфигуратора нет. Агент сканирует `docs/` и
+  `.md`-файлы проекта, находит паттерны внутренних ссылок и файлы-реестры,
+  показывает семейства ссылок человеку и предлагает сгенерировать
+  `profile.json`, запускает `groundwork docs.links`, помогает разобраться с
+  первыми `unscanned_reference` и порядком approval, а с согласия человека
+  добавляет шаг проверки в CI. Скилл не одобряет профиль сам.
+- **`ci-watcher`** — отдельный скилл/модуль работы с репозиторием: Markdown
+  skill/команда + POSIX-обёртка hook + отдельный Go-бинарник
+  `groundwork-ci-watch` + проектный конфиг. Workflow, обязательные jobs,
+  remote, polling/таймауты и пути отчётов задаются проектным конфигом/CLI;
+  hook и команда только передают параметры/конфиг. Зашитых workflow `verify`
+  и списка jobs нет. Для репозитория `groundwork` проектный конфиг
+  `.groundwork/ci-watch.json` воспроизводит актуальные display names всех 14
+  jobs `verify.yml`, включая cross-compile, release и bootstrap jobs.
+- **SDD-модуль** — опциональный модуль с настраиваемым layout change bundle;
+  ядро не привязано к `openspec/`.
+- **Review gate** — существующая harness-часть для OpenCode; может входить в
+  каталог частей как опциональный модуль, но checks core от неё не зависит.
+
+## Релизный пакет и цели
+
+Поддерживаются 6 целей: `linux/amd64`, `linux/arm64`, `windows/amd64`,
+`windows/arm64`, `darwin/amd64`, `darwin/arm64`.
+
+На каждую цель публикуется один архив
+`groundwork-<version>-<os>-<arch>.tar.gz` (для Windows — `.zip`). Внутри:
+бинарники `groundwork` и `groundwork-ci-watch`, `BOOTSTRAP.md`, каталог частей
+с `manifest.json`, документация и лицензия. Версия единая для всего релиза
+(checks CLI, watcher и harness-материалы). Итого на 6 целей — 12 бинарных
+артефактов до `SHA256SUMS`; lifecycle-бинарников и Go-установщика нет.
+
+Пакет должен работать без Go, Python, Docker, Node и PowerShell. Если агент
+работает из распакованного архива, бинарники берутся локально из пакета. Если
+из клона репозитория и бинарников нет в `PATH`, агент скачивает готовые
+бинарники под текущую ОС/архитектуру из GitHub Releases доступным ему
+HTTP-способом; при отсутствии сети выдаётся явная инструкция для ручной
+загрузки.
 
 ## Минимальные варианты использования
 
-### Нужен только workflow harness
-
-Используйте:
-
-```text
-.opencode/
-AGENTS.md
-docs/harness/
-```
-
-`review/` создаётся локально при запуске и исключён из Git. `internal/`, `cmd/`,
-профили `docs.links` и Go toolchain для review gate не нужны.
-
 ### Нужен только `docs.links`
 
-Используйте portable binary `groundwork` и профиль по
-`docs/profile-schema.md`. Для разработки или сборки из исходников нужны:
+Используйте portable binary `groundwork` и профиль по `docs/profile-schema.md`:
 
-```text
-cmd/groundwork/
-internal/checks/docslinks/
-internal/profile/
-internal/contract/
-internal/links/
-internal/scope/
-internal/output/
+```sh
+./groundwork docs.links --profile path/to/profile.json
 ```
 
-Harness не является runtime-зависимостью `docs.links`.
+Для разработки или сборки из исходников нужны `cmd/groundwork/` и
+`internal/`-пакеты checks-слоя. Harness не является runtime-зависимостью
+`docs.links`.
 
 ### Нужен только self-check
 
-Self-check предназначен прежде всего для владельца самого репозитория
-`groundwork`: он проверяет repository-owned manifest и fixtures. Его нельзя
-считать универсальным пользовательским сканером без собственного manifest и
-expected results.
+`groundwork self-check --manifest path/to/manifest.json` — явная проверка
+repository-owned manifest и фикстур. Это внутренний/опциональный инструмент
+владельца репозитория или продвинутого пользователя; отдельного бинарника и
+универсального пользовательского сканера без собственного manifest нет.
+Обычный `docs.links` scan не запускает self-check автоматически.
+
+### Нужен только `ci-watcher`
+
+Модуль `ci-watcher` можно взять/установить отдельно от остальных частей
+harness: он состоит из skill/команды, POSIX hook (опционально) и отдельного
+бинарника `groundwork-ci-watch` с проектным конфигом. Watcher не вызывает
+`BOOTSTRAP.md` и не зависит от него; bootstrap может поставить модуль как
+набор файлов. Требуются GitHub Actions, сеть/GitHub и credentials; для
+не-GitHub CI возвращается явный отказ `provider not supported`.
+
+### Нужен переносимый harness
+
+Агент читает `BOOTSTRAP.md`, определяет окружение, показывает рекомендованный
+набор (минимум — `core-rules`) и устанавливает выбранные части: адаптер
+агента, `docs-links` setup skill, `ci-watcher`, SDD и/или presets. Установка —
+это файлы и инструкции; исполняемого движка установки и lifecycle нет.
 
 ### Нужны инструкции для authoring
 
@@ -122,16 +238,32 @@ docs/docs-links.md
 
 ## Границы независимости
 
-- Harness может запускать или сопровождать checks, но checks core не зависит от
-  harness.
-- Self-check потребляет pipeline `docs.links`, но обычный `docs.links` scan не
-  запускает self-check автоматически.
+- Checks core (`groundwork`: `docs.links`, `self-check`) не зависит от
+  harness, bootstrap-материалов, watcher или адаптеров.
+- Harness может вызывать checks CLI или watcher как отдельные процессы, но
+  checks core не вызывает harness.
+- `groundwork-ci-watch` не зависит от bootstrap-инструкции; bootstrap может
+  поставить его как файл, но не является его runtime-зависимостью.
+- `docs-links` setup skill использует `groundwork docs.links` как отдельный
+  процесс и не заменяет approval-контракт профиля.
 - Profile-defined families, syntax, catalogs и resolution rules не являются
   hardcoded defaults core.
 - Portable binary — основной способ использования machine-checkable слоя без
   локального Go.
 - OpenSpec и release evidence описывают процесс проекта; они не являются
   runtime-зависимостями CLI.
+- GitHub Actions — первый и единственный поддерживаемый CI-провайдер первой
+  версии; других провайдеров и абстракций над ними нет.
+
+## Runtime-предпосылки
+
+- `git` и POSIX `sh` (включая `sh` из Git for Windows) проверяются на preflight
+  всегда.
+- Сеть, доступ к GitHub и credentials (`GH_TOKEN`/`GITHUB_TOKEN` или
+  `git credential fill`) проверяются только при выборе `ci-watcher`.
+- Go-бинарники самодостаточны: не требуют Go, Python, Docker, Node, `curl` или
+  `jq` во время работы. Hooks — POSIX `sh`; PowerShell не используется в
+  harness-скриптах и hooks.
 
 ## Что не является отдельным runtime-компонентом
 
@@ -141,4 +273,6 @@ docs/docs-links.md
 - `review/` — локальные ignored process reports, не публикуемый продуктовый
   каталог;
 - внешняя portability validation — evidence для ограниченного claim, а не
-  обязательная runtime-функция.
+  обязательная runtime-функция;
+- Go-установщик, CLI-движок установки, `doctor`/`update`/`uninstall` и
+  манифест установленного состояния — отсутствуют по решению (ADR-0002).

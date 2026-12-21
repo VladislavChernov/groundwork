@@ -18,18 +18,8 @@ Never start a review for another task or infer that one was requested.
 4. Apply checklist rules. Treat `[ ]` tasks as planned work, never as defects
    merely because they are unchecked. Classify real findings as `planned`,
    `silent-debt`, or `doc-lie` using the contract.
-5. Do not run commands or claim verification that is not present in the input.
-   HEAD and working-tree state must be supplied evidence; otherwise write
-   `unavailable (shell denied; not supplied)`. Model must be the actual model ID
-   if visible, otherwise `unavailable`.
-6. Read `review/README.md` to allocate its next unused two-digit number. If it
-   does not exist, initialize it from
-   `references/review-registry-template.md` with next number `01`. Save the
-   report as `review/YYYY-MM-DD_gate-reviewer_review-NN_<scope>.md`, then update
-   the registry. Edit no files outside `review/**`.
-7. Return the report path and verdict. The verdict is exactly `findings`,
-   `no-blockers`, or `incomplete`; it is never approval or acceptance.
-
-If required inputs could not be read, use `incomplete` and disclose the limits.
-If review completes with findings, use `findings`; if it completes with none,
-use `no-blockers`. Do not suppress findings because review is incomplete.
+5. Do not run commands or claim verification that was not supplied as an input.
+   Use the exact report shape and write only under `review/`.
+6. Save one report and update the local registry using the rules in
+   `references/report-contract.md`. Never edit tracked files and never report
+   approval, acceptance, or a decision.

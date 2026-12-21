@@ -1,0 +1,3 @@
+# extra
+
+Fixture extra file.

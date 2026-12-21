@@ -1,0 +1,203 @@
+{
+  "schema_version": "groundwork-harness-manifest-v1",
+  "harness_version": "0.4.0",
+  "commit": "development",
+  "parts": [
+    {
+      "id": "core-rules",
+      "version": "0.4.0",
+      "path": "harness/core-rules",
+      "readme": "harness/core-rules/README.md",
+      "summary": "Обязательный минимум обобщённых переносимых правил работы агента с проектом.",
+      "why": "Задаёт общий безопасный контракт проверяемых утверждений, human gates, защиты файлов и обращения с секретами без привязки к стеку, машине или агенту.",
+      "required": true,
+      "requires": [],
+      "conflicts": [],
+      "files": [
+        "harness/core-rules/README.md",
+        "harness/core-rules/rules.md"
+      ],
+      "targets": [
+        "project",
+        "agent"
+      ],
+      "params": []
+    },
+    {
+      "id": "adapters/neutral",
+      "version": "0.4.0",
+      "path": "harness/adapters/neutral",
+      "readme": "harness/adapters/neutral/README.md",
+      "summary": "Нейтральный baseline для агентов, не являющихся OpenCode.",
+      "why": "Даёт переносимое описание правил, skills и прямых запусков бинарников с честным перечнем недоступных без OpenCode возможностей.",
+      "required": false,
+      "requires": [
+        "core-rules"
+      ],
+      "conflicts": [
+        "adapters/opencode"
+      ],
+      "files": [
+        "harness/adapters/neutral/README.md",
+        "harness/adapters/neutral/neutral-baseline.md"
+      ],
+      "targets": [
+        "agent"
+      ],
+      "params": []
+    },
+    {
+      "id": "adapters/opencode",
+      "version": "0.4.0",
+      "path": "harness/adapters/opencode",
+      "readme": "harness/adapters/opencode/README.md",
+      "summary": "Адаптер OpenCode V2 с проектными слэш-командами и субагентом gate-reviewer.",
+      "why": "Подключает максимальную интеграцию harness в OpenCode: /ci-watch, /review-change и ограниченные permissions субагента-ревьюера.",
+      "required": false,
+      "requires": [
+        "core-rules"
+      ],
+      "conflicts": [
+        "adapters/neutral"
+      ],
+      "files": [
+        "harness/adapters/opencode/README.md",
+        "harness/adapters/opencode/agents/gate-reviewer.md",
+        "harness/adapters/opencode/commands/ci-watch.md",
+        "harness/adapters/opencode/commands/review-change.md"
+      ],
+      "targets": [
+        "agent",
+        "project"
+      ],
+      "params": []
+    },
+    {
+      "id": "docs-links",
+      "version": "0.4.0",
+      "path": "harness/docs-links",
+      "readme": "harness/docs-links/README.md",
+      "summary": "Markdown-скилл настройки docs.links и шаблон чернового profile.json.",
+      "why": "Помогает агенту исследовать документацию проекта, показать семейства внутренних ссылок и реестры, подготовить черновик профиля и объяснить approval-контракт.",
+      "required": false,
+      "requires": [
+        "core-rules"
+      ],
+      "conflicts": [],
+      "files": [
+        "harness/docs-links/README.md",
+        "harness/docs-links/SKILL.md",
+        "harness/docs-links/templates/profile.json"
+      ],
+      "targets": [
+        "agent",
+        "project"
+      ],
+      "params": [
+        "profile_path"
+      ]
+    },
+    {
+      "id": "ci-watcher",
+      "version": "0.4.0",
+      "path": "harness/ci-watcher",
+      "readme": "harness/ci-watcher/README.md",
+      "summary": "Модуль детерминированного наблюдения за GitHub Actions: скилл, шаблон конфига, POSIX hook и отдельный бинарник.",
+      "why": "Находит CI run по точному workflow, SHA и event, дожидается обязательных jobs и выдаёт стабильный JSON-отчёт без ручных API-снимков.",
+      "required": false,
+      "requires": [],
+      "conflicts": [],
+      "files": [
+        "harness/ci-watcher/README.md",
+        "harness/ci-watcher/SKILL.md",
+        "harness/ci-watcher/hooks/pre-push",
+        "harness/ci-watcher/templates/ci-watch.json"
+      ],
+      "targets": [
+        "agent",
+        "project"
+      ],
+      "params": [
+        "provider",
+        "repository",
+        "workflow",
+        "required_jobs",
+        "event",
+        "poll_seconds",
+        "discovery_timeout_minutes",
+        "jobs_timeout_minutes",
+        "wait_for_head_seconds",
+        "report_dir",
+        "logs_dir"
+      ]
+    },
+    {
+      "id": "review-gate",
+      "version": "0.4.0",
+      "path": "harness/review-gate",
+      "readme": "harness/review-gate/README.md",
+      "summary": "Опциональный модуль явного консультативного ревью одного OpenSpec change bundle.",
+      "why": "Даёт человеку ограниченного read-only reviewer'а с фиксированным чеклистом и отчётом только в ignored review/, не смешивая ревью с checks core.",
+      "required": false,
+      "requires": [
+        "adapters/opencode"
+      ],
+      "conflicts": [],
+      "files": [
+        "harness/review-gate/README.md",
+        "harness/review-gate/SKILL.md",
+        "harness/review-gate/references/checklist.md",
+        "harness/review-gate/references/report-contract.md",
+        "harness/review-gate/references/review-registry-template.md"
+      ],
+      "targets": [
+        "agent",
+        "project"
+      ],
+      "params": []
+    },
+    {
+      "id": "sdd",
+      "version": "0.4.0",
+      "path": "harness/sdd",
+      "readme": "harness/sdd/README.md",
+      "summary": "Опциональный модуль spec-driven development с настраиваемым layout change bundle.",
+      "why": "Помогает вести proposal, design, delta specs и tasks с явными contract acceptance и delivery acceptance воротами без привязки к одному каталогу.",
+      "required": false,
+      "requires": [
+        "core-rules"
+      ],
+      "conflicts": [],
+      "files": [
+        "harness/sdd/README.md",
+        "harness/sdd/SKILL.md"
+      ],
+      "targets": [
+        "agent"
+      ],
+      "params": [
+        "layout"
+      ]
+    },
+    {
+      "id": "presets",
+      "version": "0.4.0",
+      "path": "harness/presets",
+      "readme": "harness/presets/README.md",
+      "summary": "Опциональные примеры и presets, вынесенные за пределы обобщённого core-rules.",
+      "why": "Показывает, как расширять harness стековыми и процессными правилами под конкретный проект, не загрязняя обязательный минимум.",
+      "required": false,
+      "requires": [],
+      "conflicts": [],
+      "files": [
+        "harness/presets/README.md",
+        "harness/presets/go-cli.md",
+        "harness/presets/openspec-workflow.md"
+      ],
+      "targets": [
+        "project"
+      ],
+      "params": []
+    }
+  ]
+}

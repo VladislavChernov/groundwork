@@ -1,195 +1,222 @@
 # Детерминированный watcher GitHub Actions
 
-**Статус:** реализация первой версии добавлена в harness.
+**Статус:** реализовано в v0.4.0 как отдельный модуль harness и отдельный
+самодостаточный бинарник `groundwork-ci-watch`.
 
 ## Цель
 
 После `git commit` и `git push` harness должен детерминированно найти CI для
 конкретного commit SHA, дождаться обязательных jobs и передать агенту
-структурированный результат. При ошибке агент получает логи только упавших
-jobs, а не произвольный снимок GitHub Actions.
+структурированный результат. При ошибке агент получает ссылки и логи только
+упавших jobs, а не произвольный снимок GitHub Actions.
 
-Watcher является процессным компонентом harness/OpenCode. Он не является
-runtime-зависимостью `groundwork` и не добавляется в production binary.
+Watcher — отдельный процессный компонент harness. Он не является
+runtime-зависимостью `groundwork` и не смешивается с checks core. Бинарник
+самодостаточен: GitHub API/HTTP, JSON, polling, state machine и redaction
+реализованы внутри и не требуют `curl`, `jq`, `python` или внешнего shell во
+время работы. Bootstrap-инструкция `BOOTSTRAP.md` для его работы не нужна.
 
 ## Контракт запуска
 
-До push harness получает SHA:
+Синхронный запуск из корня проекта:
 
-```text
-git rev-parse HEAD
+```sh
+groundwork-ci-watch --config .groundwork/ci-watch.json \
+  --pull-request <number> --sha <sha> --pretty
 ```
 
-После успешного push watcher получает:
+Бинарник ищется в `PATH`, в корне распакованного релизного архива или в
+`.groundwork/bin/` (на Windows — `groundwork-ci-watch.exe`). Для повторного
+чтения завершённого run или разовой проверки без PR можно не передавать
+`--pull-request`.
 
-- repository;
-- branch;
-- commit SHA;
-- PR number, если он уже известен;
-- workflow name `verify`.
+Ключевые флаги:
 
-`git push` сам по себе не возвращает GitHub Actions `run_id`, поэтому run
-находится через GitHub API по `head_sha` после push. Создание run может быть
-отложено; discovery имеет отдельный bounded timeout.
+| Флаг | Назначение |
+|---|---|
+| `--config <path>` | Проектный конфиг (по умолчанию `.groundwork/ci-watch.json`). |
+| `--sha <sha>` | Точный commit SHA для наблюдения (обязателен в синхронном режиме). |
+| `--pull-request <number>` | Номер PR; при задании watcher ждёт совпадения head PR с SHA. |
+| `--repository <owner/name>` | Переопределить repository из конфига. |
+| `--workflow <name>` | Переопределить имя workflow. |
+| `--job <name>` | Обязательное имя job; повторяемый флаг переопределяет список из конфига. |
+| `--event <event>` | Переопределить event run (по умолчанию из конфига). |
+| `--report <path>` | Записать JSON-отчёт в файл. |
+| `--logs-dir <dir>` | Явно задать каталог для скачивания логов failed jobs. |
+| `--poll-seconds`, `--discovery-timeout-minutes`, `--jobs-timeout-minutes`, `--wait-for-head-seconds` | Переопределить тайминги из конфига. |
+| `--pretty` | Отступ JSON в два пробела. |
+| `--help` | Напечатать usage и выйти с `0`. |
 
-## Выбор запуска
+CLI-флаги имеют приоритет над значениями файла конфига. Флаги hook-режима
+(`--remote`, `--refs-file`, `--report-dir`) описаны ниже.
 
-В репозитории workflow `verify` запускается событиями `push`, `pull_request` и
-`workflow_dispatch`. При открытом PR один push может создать два запуска.
+## Проектный конфиг
 
-Для merge gate watcher выбирает запуск с:
+Конфиг — JSON-документ со схемой `groundwork-ci-watch-config-v1`; шаблон лежит
+в `harness/ci-watcher/templates/ci-watch.json`. Поля:
 
-```text
-workflow = verify
-head_sha = ожидаемый SHA
-event = pull_request
-```
+| Поле | Смысл |
+|---|---|
+| `schema_version` | Обязательно `groundwork-ci-watch-config-v1`. |
+| `provider` | Только `github-actions`. Иное значение — `provider not supported`, exit `2`. |
+| `repository` | `owner/name`; при пустом поле выводится из remote. |
+| `workflow` | Имя workflow, например `verify`. Не зашито в бинарник. |
+| `required_jobs` | Непустой список точных display names обязательных jobs. |
+| `event` | Ожидаемый event run, по умолчанию `pull_request`. |
+| `poll_seconds` | Интервал polling, по умолчанию 20 секунд. |
+| `discovery_timeout_minutes` | Bounded timeout поиска run, по умолчанию 60 минут. |
+| `jobs_timeout_minutes` | Bounded timeout ожидания jobs, по умолчанию 60 минут. |
+| `wait_for_head_seconds` | Ожидание, пока head PR станет равен запрошенному SHA. |
+| `report_dir` | Каталог отчётов hook-режима, по умолчанию `.git/ci-watch`. |
+| `logs_dir` | Каталог для логов failed jobs; пустое значение означает «не скачивать». |
 
-Push-run не смешивается с PR-run. Если PR отсутствует, harness может использовать
-push-run только в явно выбранном fallback-режиме.
-
-## Обязательные jobs
-
-Список нормализуется из `.github/workflows/verify.yml` и является частью
-конфигурации watcher:
+Имена workflow и jobs — проектные данные: другой проект задаёт свой конфиг без
+изменения бинарника. Для репозитория `groundwork` конфиг
+`.groundwork/ci-watch.json` повторяет фактические display names всех 14 jobs
+workflow `.github/workflows/verify.yml`:
 
 - `gofmt`;
 - `build, vet, test`;
 - `self-check`;
-- `cross-compile linux/amd64`;
-- `cross-compile linux/arm64`;
-- `cross-compile windows/amd64`;
-- `cross-compile darwin/arm64`.
+- `cross-compile linux/amd64`, `cross-compile linux/arm64`;
+- `cross-compile windows/amd64`, `cross-compile windows/arm64`;
+- `cross-compile darwin/amd64`, `cross-compile darwin/arm64`;
+- `release-package`, `release-verify`;
+- `bootstrap linux`, `bootstrap windows`, `bootstrap macos`.
 
-Matrix jobs считаются отдельными обязательными jobs. Изменение workflow должно
-обновлять этот список и соответствующий watcher contract.
+Matrix jobs считаются отдельными обязательными jobs. При изменении workflow
+проектный конфиг обновляется вместе с ним; CI-валидатор проверяет соответствие
+`required_jobs` фактическим именам workflow.
 
-## Состояния и таймауты
+## Выбор запуска
+
+Watcher находит run через GitHub API по точному `workflow`, `head_sha` и
+`event` из конфига (с учётом CLI-переопределений). События `push` и
+`pull_request` не смешиваются: выбирается только run с event из конфига; при
+нескольких совпадениях — самый новый по времени создания, затем по ID.
+Создание run после push может быть отложено, поэтому discovery выполняется с
+bounded polling до `discovery_timeout_minutes`.
+
+Если задан `--pull-request`, watcher сначала до `wait_for_head_seconds` ждёт,
+что head PR равен переданному SHA. Если PR head не совпал за отведённое время,
+результат — `timeout` с exit `1`. Отсутствие run за discovery timeout — также
+`timeout`, а не success.
+
+## Состояния, jobs и время
 
 ```text
-discovering -> run_found -> waiting_jobs -> running
-running -> success | failure | cancelled | timeout
+discovering -> run_found -> waiting_jobs -> completed
 ```
 
-Рекомендуемый polling interval — 15–20 секунд. Discovery и ожидание jobs имеют
-отдельные bounded timeouts; default budget составляет 60 минут. Watcher не должен ждать бесконечно и не должен
-считать отсутствующий run успешным.
+Терминальные состояния отчёта:
 
-Повторный запуск для того же SHA идемпотентен: завершённый run читается без
-создания нового CI и выдаёт тот же итог.
+- `success` — run завершён и все обязательные jobs успешны;
+- `failure` — хотя бы один обязательный job завершился неуспешно;
+- `cancelled` — run или обязательный job отменён;
+- `timeout` — discovery, ожидание head PR или ожидание jobs вышло за timeout;
+- `error` — ошибка входа, конфига, сети, credentials или неподдерживаемый
+  провайдер.
 
-## Результат
+Обязательные jobs оцениваются по точному имени; отсутствующий обязательный job
+не считается успешным. Matrix jobs оцениваются как отдельные jobs. Bounded
+polling и отдельные timeouts не позволяют watcher ждать бесконечно.
 
-Watcher возвращает структурированный отчёт:
+## Отчёт, логи и exit codes
 
-- repository, PR, branch и commit SHA;
-- workflow run ID, event и URL;
-- состояние каждого обязательного job;
-- общий итог `success`, `failure`, `cancelled` или `timeout`;
-- ссылки и краткие сообщения failed jobs.
+Стабильный JSON-отчёт имеет схему `groundwork-ci-watch-report-v1` и содержит:
 
-При `failure` harness загружает logs только failed jobs и выделяет строки
-ошибок тестов, форматирования или self-check. Token GitHub не включается в
-отчёт.
+- `schema_version`, `provider`, `state`, `message`;
+- `repository`, `pull_request`, `branch`, `sha`, `workflow`, `event`;
+- `run_id`, `run_url`;
+- `jobs` в порядке `required_jobs`: `name`, `status`, `conclusion`, `url`,
+  `log_url`;
+- сведения о состоянии/ошибке без credentials.
 
-## Обязательное правило harness
+Exit codes:
+
+- `0` — `success`;
+- `1` — `failure`, `cancelled` или `timeout`;
+- `2` — `error` (включая `provider not supported`, невалидный конфиг/аргументы,
+  сетевые ошибки и credentials).
+
+Логи скачиваются только при явно заданном непустом `logs_dir` (из конфига или
+`--logs-dir`) и только для неуспешных jobs; логи успешных jobs не загружаются.
+Без `logs_dir` отчёт ограничивается ссылками и сообщениями. GitHub token и
+`Authorization` header никогда не попадают в отчёт, stdout/stderr, логи,
+имена файлов или сохранённые материалы; watcher не печатает и не сохраняет
+значение token. Он не выполняет merge и не редактирует файлы проекта.
+
+Повторный запуск для того же SHA идемпотентно читает существующий run и не
+создаёт новый CI.
+
+## Skill, команда и обязательное правило
+
+Модуль `ci-watcher` поставляется с Markdown skill `SKILL.md`, шаблоном конфига,
+POSIX `sh` hook и бинарником `groundwork-ci-watch`. В OpenCode он доступен как
+skill `ci-watcher` и команда `/ci-watch`; нейтральный адаптер даёт инструкцию и
+прямой вызов бинарника.
 
 Если решение harness зависит от результата CI — включая merge, delivery
-acceptance, release или утверждение регрессии — watcher обязателен. Агент MUST
-загрузить skill `ci-watcher`, запустить `/ci-watch` для конкретного PR и SHA и
-дождаться терминального состояния `success` или явного failure/timeout.
+acceptance, release или утверждение о регрессии — watcher обязателен. Агент
+MUST запустить синхронную проверку для конкретного PR и SHA и дождаться
+терминального состояния `success` или явного failure/cancelled/timeout/error.
+Ручной снимок GitHub API, страница Actions или проверка одного job не заменяют
+watcher: они не фиксируют полный набор обязательных jobs и не являются
+достаточным CI evidence.
 
-Ручной запрос GitHub API, просмотр страницы Actions или отдельная проверка
-одного job не заменяют watcher: они не фиксируют полный набор обязательных
-jobs и не являются достаточным CI evidence.
+При `failure` агент использует отчёт, ссылки failed jobs и скачанные (если
+запрошены) логи для диагностики и не выполняет merge до устранения проблемы и
+повторной синхронной проверки.
 
-## Режимы интеграции
+## POSIX hook и фоновый режим
 
-### Автоматический режим
+Hook `.githooks/pre-push` (в каталоге частей —
+`harness/ci-watcher/hooks/pre-push`) написан на POSIX `sh` и работает также в
+`sh` из Git for Windows. Он подключается через:
 
-Установи repository hook командой:
-
-```text
-powershell -NoProfile -File scripts/install-hooks.ps1
+```sh
+git config core.hooksPath .githooks
 ```
 
-Хук — `.githooks/pre-push`: он срабатывает до отправки pack, поэтому CI для нового
-коммита ещё не существует. Хук запускает watcher отсоединённым фоновым
-процессом и сразу возвращает управление, не задерживая push. Фоновый watcher
-ждёт, пока PR head станет равен отправленному SHA, находит `pull_request` run и
-пишет JSON-отчёт в `.git/ci-watch/<pr>-<sha12>.json`; полный вывод пишется в
-`.git/ci-watch/push-<stamp>.log`.
+Чужой `core.hooksPath` не затирается автоматически: bootstrap сообщает о нём и
+предлагает подключить hook вручную. Сам hook не содержит логики выбора
+run/jobs, GitHub API или парсинга логов: он только читает refs из stdin,
+находит бинарник и запускает его фоновым процессом, не блокируя `git push`.
+Бинарник ищется в `GROUNDWORK_CI_WATCH_BIN` (если задан), `PATH`, корне
+проекта или `.groundwork/bin/`.
 
-Если открытого PR нет, хук ничего не запускает и печатает подсказку. На
-Linux/macOS нужен `pwsh`; если его нет, фоновый watcher не стартует, ошибка
-остаётся в логе, а push не блокируется. Фоновый режим не заменяет обязательную
-проверку перед merge: gate остаётся за `/ci-watch`, потому что фоновый процесс
-не влияет на код возврата `git push`.
+Режим задаётся `GROUNDWORK_CI_WATCH`:
 
-Для разового отключения:
+- `auto` (по умолчанию) или `always` — запустить watcher в фоне; при заданном
+  `GROUNDWORK_CI_WATCH_CONFIG` передать его через `--config`, иначе используется
+  конфиг по умолчанию; hook передаёт `--remote <remote> --refs-file <temp>`;
+- `never` — не запускать watcher; hook вычитывает stdin и выходит с `0`;
+- иное значение — диагностика и exit `2`.
 
-```text
-GROUNDWORK_CI_WATCH=never git push
-```
+В hook-режиме бинарник находит открытые PR для отправленных branch heads,
+передаёт `report_dir` из конфига и для каждого PR пишет JSON-отчёт в
+`.git/ci-watch/<pr>-<sha12>.json`. Если открытого PR нет, выводится подсказка.
+Собственный вывод и ошибки фонового процесса дописываются в
+`<git-dir>/groundwork-ci-watch-hook.log`. Если бинарник не найден, hook
+сообщает об этом, пишет запись в лог и позволяет push завершиться без watcher.
 
-### Ручной fallback
+Фоновый запуск не влияет на код возврата `git push` и не заменяет обязательную
+синхронную проверку перед merge: результат фонового процесса не является
+gate. Для разового отключения используйте
+`GROUNDWORK_CI_WATCH=never git push`.
 
-Должна существовать команда вида:
+## Границы и ограничения
 
-```text
-/ci-watch --pr <number> --sha <sha>
-```
-
-Она нужна для повторного чтения уже завершённого run и для случаев, когда
-автоматический запуск был пропущен.
-
-## История реализации
-
-План ниже выполнен; раздел сохраняет порядок работ и приёмочные сценарии.
-
-1. **Контракт и конфигурация.** Зафиксировать API-входы, обязательные jobs,
-   event selection, состояния, таймауты и формат отчёта.
-2. **GitHub API client.** Реализовать discovery workflow run по SHA, выбор
-   `pull_request` run и получение jobs без вывода credentials.
-3. **Детерминированный state machine.** Добавить bounded polling, обработку
-   delayed run, matrix jobs, cancellation, timeout и повторный запуск.
-4. **Log extraction.** Загружать logs failed jobs и формировать безопасный
-   краткий отчёт с URL и ключевыми ошибками.
-5. **Harness integration.** Подключить watcher после успешного push (фоновый
-   запуск из `pre-push` hook) и добавить ручную команду `/ci-watch`.
-6. **Тестирование.** Покрыть push/PR duplicate runs, delayed discovery,
-   matrix jobs, failure, cancellation, timeout, повторный запуск и redaction.
-7. **Документация и acceptance.** Обновить harness docs, зафиксировать CI
-   evidence и отдельно принять автоматический merge policy.
-
-## Ограничения безопасности
-
-- credentials берутся из credential manager или environment;
-- Authorization header не записывается в logs и отчёты;
-- watcher не редактирует репозиторий;
-- watcher не выполняет merge без отдельного разрешения;
-- сетевые ошибки, отсутствие run и timeout отличаются от CI failure.
-
-## Приёмочные сценарии
-
-1. После push найден правильный `pull_request` run по SHA.
-2. Два запуска (`push` и `pull_request`) не смешиваются.
-3. Все matrix jobs дождались завершения.
-4. Failed job выдаёт ссылку и сокращённый log excerpt.
-5. Cancelled run не считается success.
-6. Отсутствующий run завершается timeout с понятной диагностикой.
-7. Повторный watcher для завершённого SHA не создаёт новый run.
-8. Token отсутствует в любом сохранённом отчёте.
-
-## Граница текущего изменения
-
-Реализация первой версии находится в `scripts/ci-watch.ps1`, command — в
-`.opencode/commands/ci-watch.md`, правило обязательного использования — в
-`.opencode/skills/ci-watcher/SKILL.md`, автоматический запуск — в
-`.githooks/pre-push` и `scripts/install-hooks.ps1`.
-
-Git не предоставляет клиентский `post-push` hook, поэтому выбран `pre-push`:
-он получает remote, branch и SHA до отправки pack и запускает watcher
-отсоединённым процессом. Синхронная проверка перед merge всё равно выполняется
-через `/ci-watch`. Отдельное улучшение может добавить постоянный webhook/service
-вместо запуска watcher из текущей harness-сессии.
+- Поддерживается только GitHub Actions; для других провайдеров возвращается
+  явный отказ `provider not supported` с exit `2`.
+- Нужны сеть, доступ к GitHub и credentials (`GH_TOKEN`/`GITHUB_TOKEN` или
+  `git credential fill`).
+- Watcher не выполняет merge, не редактирует репозиторий и не создаёт
+  lifecycle-состояние.
+- Git не предоставляет клиентский `post-push` hook, поэтому используется
+  `pre-push` с фоновым процессом; синхронный `/ci-watch` остаётся обязательным
+  перед CI-зависимыми решениями.
+- Тесты watcher покрывают mock GitHub API: выбор run, delayed discovery, два
+  run на один push, matrix jobs, failure, cancelled, timeout, отсутствие
+  run/job, повторное чтение, redaction token, загрузку логов, приоритет
+  конфига/CLI, неподдерживаемый провайдер и ошибки сети/credentials.
