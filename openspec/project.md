@@ -18,9 +18,10 @@ Linux/Windows/macOS. Компиляция и verification выполняются
 (`gofmt`, `go vet`, `go test`, self-check, валидация каталога и конфига,
 кросс-сборка, проверка архивов); локальный Go для этого не требуется.
 
-Change bundle `add-portable-harness` реализован и проходит CI/release
-verification; до явной финальной приёмки поставки пользователем его delta не
-сводится в канонические specs и bundle не архивируется.
+Change bundle `add-portable-harness` реализован и прошёл CI verification:
+PR #42, verify run `50763689122`, все 14 jobs зелёные. Публикация релиза,
+сведение delta в канонические specs и архивирование bundle ожидают явной
+финальной приёмки поставки пользователем.
 
 ## Разделение слоёв
 

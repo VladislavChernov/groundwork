@@ -14,10 +14,11 @@
 
 ## Статус
 
-- Реализация v0.4.0 собирается и проверяется в GitHub Actions: `gofmt`,
-  `go vet`, `go test ./...`, self-check, валидация каталога частей,
-  кросс-сборка двух бинарников под 6 целей, проверка релизных архивов и
-  bootstrap-матрица Linux/Windows/macOS.
+- Реализация v0.4.0 проверена в GitHub Actions: `gofmt`, `go vet`,
+  `go test ./...`, self-check, валидация каталога частей, кросс-сборка двух
+  бинарников под 6 целей, проверка релизных архивов и bootstrap-матрица
+  Linux/Windows/macOS (PR #42, verify run `50763689122`, все 14 jobs зелёные).
+  Публикация тега и GitHub Release ожидает явной финальной приёмки.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
