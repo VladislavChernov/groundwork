@@ -9,8 +9,8 @@
 [`BOOTSTRAP.md`](BOOTSTRAP.md), модулем настройки `docs.links`, адаптерами
 агентов, SDD/presets и отдельным настраиваемым бинарником
 `groundwork-ci-watch`. Machine-checkable слой остаётся единым checks CLI
-`groundwork` с подкомандами [`docs.links`](docs/docs-links.md), `self-check`,
-`version` и `help`.
+`groundwork` с подкомандами [`docs.links`](docs/docs-links.md),
+[`agents.static`](docs/agents-static.md), `self-check`, `version` и `help`.
 
 ## Статус
 
@@ -20,6 +20,14 @@
   Linux/Windows/macOS (PR #42, PR #43 и push-прогоны в `main`, все 14 jobs
   зелёные). Релиз опубликован:
   [`v0.4.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0).
+- Подкоманда `agents.static` добавлена в единый `groundwork` и CI job
+  `build, vet, test`; pull_request run
+  [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)
+  (PR #45, коммит `a7ab24b`) прошёл все 14 jobs, watcher подтвердил `success`.
+  Финальная приёмка поставки получена 2026-12-22: delta сведена в
+  [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md).
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -32,6 +40,18 @@
   публикуется `SHA256SUMS`. Итого 12 бинарных артефактов до контрольных сумм.
 - Разработка ведётся на Go; локальный Go нужен только для сборки из исходников.
 - Лицензия — **MIT**.
+
+## Концепт и глобальный план
+
+Общая картина проекта, возможные части и порядок вертикальных срезов
+зафиксированы в [`docs/concept.md`](docs/concept.md). Детальная карта исходных
+проверок и их статусов — в [`docs/goals.md`](docs/goals.md). Выбран путь
+развития полного anti-drift toolkit: `docs.links` реализован глубоко,
+`agents.static` реализован, проверен в CI и принят в поставке 2026-12-22;
+остальные шесть проверок (`docs.consistency`, `docs.asbuilt`,
+`docs.freshness`, `gate`, `adr status`, `instrument check`) запланированы.
+Контракт `agents.static` принят пользователем 2026-12-22 (ADR-0003, bundle
+[`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)).
 
 ## Слои
 
@@ -97,6 +117,18 @@ Windows используйте `groundwork.exe` и `groundwork-ci-watch.exe`.
 Exit codes: `0` — clean, `1` — findings, `2` — ошибка входа или конфигурации.
 Служебные команды: `groundwork version`, `groundwork help`.
 
+Проверить управляемый блок правил агента по явному конфигу проекта:
+
+```sh
+./groundwork agents.static --config path/to/agents-static.json
+```
+
+Без `--config` используется `.groundwork/agents-static.json` относительно
+текущего каталога. Проверка read-only: не вызывает LLM, не обращается к сети,
+не запускает генераторы и не зависит от harness. Флаги `--root`, `--output`,
+`--pretty` и формат результата описаны в
+[`docs/agents-static.md`](docs/agents-static.md).
+
 Настроить профиль под проект помогает агентский skill модуля `docs-links`:
 он сканирует `docs/` и Markdown-файлы, находит семейства ссылок и реестры,
 предлагает черновик профиля и запускает `groundwork docs.links`, не одобряя
@@ -136,12 +168,15 @@ scan-affecting определениям семейств. Правка этих 
   watcher GitHub Actions после push, его проектный конфиг и обязательное правило.
 - [`docs/self-check.md`](docs/self-check.md) — явная проверка собственных
   profiles и fixtures в CI.
+- [`docs/agents-static.md`](docs/agents-static.md) — статическая проверка
+  управляемого блока правил агента, проектный конфиг, результат и границы.
 - [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
   плюсы и минусы решений и отложенные расширения.
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
   варианты использования только нужной части проекта.
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
-  включая ADR-0002 о переносимом harness и bootstrap.
+  включая ADR-0002 о переносимом harness и bootstrap и принятое ADR-0003
+  о `agents.static`.
 
 ## Проверка на внешних репозиториях
 

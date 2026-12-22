@@ -1,5 +1,48 @@
 # История изменений
 
+## Не выпущено
+
+### 2026-12-22
+
+- Реализована подкоманда `groundwork agents.static [--config] [--root]
+  [--output] [--pretty]` в существующем едином checks CLI без нового бинарника
+  или слоя. Конфиг `groundwork-agents-static-config-v1` строго валидируется
+  (UTF-8 JSON, закрытые поля, уникальные члены, root-relative пути, маркеры);
+  по умолчанию используется `.groundwork/agents-static.json`, discovery и
+  встроенных значений предметной области нет.
+- Реализованы preflight `canonical_source`/`targets`, разбор управляемого
+  блока с нормализацией `CRLF`/`CR` и маркерами полной строки, сравнение с
+  каноническим источником (значимы внутренние пустые строки, пробелы, табы и
+  регистр; незначимы переводы строк и пустые строки нулевой длины по краям),
+  findings `missing_block`, `duplicate_block`, `malformed_block`,
+  `block_drift`, `missing_reference`, а также закрытые ошибки
+  `config_unreadable`, `invalid_configuration`, `root_invalid`,
+  `input_unreadable`.
+- Результат `groundwork-agents-static-result-v1` детерминирован: JSON с
+  `status`, `findings`, `errors`, `summary`, коды завершения `0`/`1`/`2`,
+  сортировка без временных меток и машинных путей, `--output` не может
+  перезаписать вход. Проверка read-only: не вызывает LLM, сеть, генераторы
+  или harness и не читает/не исполняет `references`, а только проверяет
+  существование обычного файла.
+- Добавлены unit/CLI-тесты и fixtures, проектный конфиг репозитория
+  `.groundwork/agents-static.json`, публичное описание
+  [`docs/agents-static.md`](docs/agents-static.md) и шаг `Check managed agent
+  rules` (`./bin/groundwork agents.static`) в существующем CI job
+  `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
+  изменялись.
+- CI verification: PR #45, pull_request runs
+  [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)
+  (коммит `a7ab24b`) и
+  [`51015904401`](https://github.com/VladislavChernov/groundwork/actions/runs/51015904401)
+  (коммит `1217f4f`) — все 14 jobs `success`, `groundwork-ci-watch` подтвердил
+  терминальный `success` с exit `0`.
+- Финальная приёмка поставки `agents.static` получена 2026-12-22; в ходе
+  implementation review ужесточена проверка JSON-пробелов вокруг конфига.
+  Delta сведена в каноническую
+  [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md).
+
 ## 0.4.0 — 2026-12-21
 
 Релиз опубликован:

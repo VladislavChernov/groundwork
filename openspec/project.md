@@ -26,6 +26,15 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 `harness-release/spec.md` и `docs-links/spec.md`, bundle перенесён в
 `openspec/changes/archive/2026-12-21-add-portable-harness/`.
 
+Продуктовая цель, возможные части и порядок работ зафиксированы в
+`docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
+Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
+реализованы `docs.links` и `agents.static`, остальные запланированы.
+`agents.static` (ADR-0003): ADR и контракт приняты 2026-12-22, реализация
+проверена в CI (PR #45, все 14 jobs зелёные) и принята в поставке 2026-12-22.
+Delta сведена в `openspec/specs/agents-static/spec.md`, bundle перенесён в
+`openspec/changes/archive/2026-12-22-add-agents-static/`.
+
 ## Разделение слоёв
 
 `groundwork` объединяет два раздельных слоя:

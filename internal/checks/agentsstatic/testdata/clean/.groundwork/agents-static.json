@@ -1,0 +1,11 @@
+{
+  "schema_version": "groundwork-agents-static-config-v1",
+  "root": "..",
+  "canonical_source": "rules.md",
+  "markers": {
+    "start": "<!-- start -->",
+    "end": "<!-- end -->"
+  },
+  "targets": ["AGENTS.md"],
+  "references": ["rules.md"]
+}

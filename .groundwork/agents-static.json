@@ -1,0 +1,11 @@
+{
+  "schema_version": "groundwork-agents-static-config-v1",
+  "root": "..",
+  "canonical_source": "harness/core-rules/rules.md",
+  "markers": {
+    "start": "<!-- harness:start -->",
+    "end": "<!-- harness:end -->"
+  },
+  "targets": ["AGENTS.md"],
+  "references": ["harness/core-rules/rules.md"]
+}
