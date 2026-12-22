@@ -39,7 +39,8 @@ CI evidence
 - Результат `groundwork-agents-static-result-v1` с полями `schema_version`,
   `status` (`clean`/`findings`/`error`), `findings`, `errors`, `summary`;
   детерминированная сортировка, без временных меток, абсолютных машинных путей
-  и секретов. Ошибки предусловий дают пустой `findings`, нулевые счётчики и
+  и секретов. Ошибки предусловий дают пустой `findings`, нулевые счётчики
+  сканирования и `finding_count`, `error_count` равен длине `errors`,
   `scan_complete: false`.
 - Коды завершения `0` — `clean`, `1` — `findings`, `2` — ошибка конфига,
   корня или входных файлов (а также ошибка использования CLI или записи

@@ -76,6 +76,10 @@ jobs:
             --root . \
             --ci-watch-config .groundwork/ci-watch.json
 
+      - name: Check managed agent rules
+        shell: bash
+        run: ./bin/groundwork agents.static
+
       - name: Check harness sync and POSIX-only scripts
         shell: bash
         run: |

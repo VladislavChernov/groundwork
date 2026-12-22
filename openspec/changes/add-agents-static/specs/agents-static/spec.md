@@ -383,7 +383,9 @@ preflight-входы корректны
 **WHEN** есть хотя бы одна ошибка
 
 **THEN** `status` MUST быть `error`, `findings` MUST быть пустым,
-`scan_complete` MUST быть `false`, а все счётчики — нулевыми
+`scan_complete` MUST быть `false`, счётчики `targets_checked`,
+`blocks_checked`, `references_checked` и `finding_count` MUST быть нулевыми,
+а `error_count` MUST совпадать с длиной `errors`
 
 **WHEN** ошибок нет и есть хотя бы один finding
 

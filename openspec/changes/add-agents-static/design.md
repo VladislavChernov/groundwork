@@ -46,7 +46,9 @@ Architecture context: boundary зафиксирована в
    `--output`; код завершения соответствует статусу.
 
 Ошибка на шаге 2, 3 или 4 завершает проверку без сканирования: `findings`
-пуст, `scan_complete: false`, все счётчики равны нулю, код завершения `2`.
+пуст, `scan_complete: false`, счётчики `targets_checked`, `blocks_checked`,
+`references_checked` и `finding_count` равны нулю, `error_count` равен длине
+`errors`, код завершения `2`.
 Каскад ошибок не продолжается: ошибка конфига не проверяет корень и inputs;
 ошибка корня не проверяет inputs; на шаге 4 перечисляются все недоступные
 `canonical_source`/`targets` относительно выбранного корня.
@@ -141,7 +143,9 @@ targets, references или предметных соглашений. Значе
 - Содержимое канонического источника и всех targets читается в память до
   разбора. Если один или несколько файлов отсутствуют, не являются обычными
   файлами или не читаются, результат содержит `input_unreadable` для каждого
-  такого root-relative пути, `findings` пуст, счётчики нулевые,
+  такого root-relative пути, `findings` пуст, счётчики `targets_checked`,
+`blocks_checked`, `references_checked` и `finding_count` нулевые,
+`error_count` равен длине `errors`,
   `scan_complete: false`, exit `2`. Сканирование и проверка references не
   начинаются.
 - `references` в preflight не читаются: их существование проверяется как
@@ -252,9 +256,9 @@ ASCII-пробелов (`0x20`) и табов (`0x09`) она побайтово
   машинных путей и секретов.
 - `summary`: ровно `scan_complete`, `targets_checked`, `blocks_checked`,
   `references_checked`, `finding_count`, `error_count`. Все поля всегда
-  присутствуют. При ошибке предусловий все счётчики (`targets_checked`,
-  `blocks_checked`, `references_checked`, `finding_count`, `error_count`)
-  равны нулю, `scan_complete: false`, `findings` пуст. При завершённом сканировании
+  присутствуют. При ошибке предусловий `targets_checked`, `blocks_checked`,
+  `references_checked` и `finding_count` равны нулю, `error_count` равен длине
+  `errors`, `scan_complete: false`, `findings` пуст. При завершённом сканировании
   `scan_complete: true`, `targets_checked` равно числу targets,
   `blocks_checked` — числу targets с ровно одним структурно корректным блоком
   (включая блок с drift), `references_checked` равно числу references;
