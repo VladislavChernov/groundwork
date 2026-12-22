@@ -153,12 +153,11 @@ acceptance. Отметка `[x]` ставится только после про
   `groundwork-ci-watch` для verify run и дождаться терминального `success`
   всех 14 jobs. Evidence: шаг `Check managed agent rules`
   (`./bin/groundwork agents.static`) добавлен в job `build, vet, test`,
-  список 14 jobs и `.groundwork/ci-watch.json` не изменены; PR #45, коммит
-  `7534a175660a608d0e234f81b71e4d6d2e1c563d`, pull_request run
-  [`51008322198`](https://github.com/VladislavChernov/groundwork/actions/runs/51008322198)
-  (attempt 3 после двух отмен `bootstrap macos` из-за нехватки macOS
-  runners); все 14 jobs `success`, `groundwork-ci-watch` вернул
-  `state: success`, exit `0`.
+  список 14 jobs и `.groundwork/ci-watch.json` не изменены; PR #45, финальный
+  коммит `a7ab24bd39b3e247c49b9c93416c620eac4ff419`, pull_request run
+  [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432);
+  все 14 jobs `success`, `groundwork-ci-watch` вернул `state: success`,
+  exit `0`.
 - [x] 14. Обновить документацию реализации: публичное описание
   `docs/agents-static.md`, ссылки в `README.md` и `CHANGELOG.md`, отразить
   реализованный компонент в `docs/architecture.md`; закрытые списки

@@ -22,8 +22,8 @@
   [`v0.4.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0).
 - Подкоманда `agents.static` добавлена в единый `groundwork` и CI job
   `build, vet, test`; pull_request run
-  [`51008322198`](https://github.com/VladislavChernov/groundwork/actions/runs/51008322198)
-  (PR #45, коммит `7534a17`) прошёл все 14 jobs, watcher подтвердил `success`.
+  [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)
+  (PR #45, коммит `a7ab24b`) прошёл все 14 jobs, watcher подтвердил `success`.
   Впереди финальная приёмка поставки и архивация bundle `add-agents-static`.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты

@@ -27,8 +27,8 @@ CLI. Её граница принята ADR-0003
 ([`contract-acceptance.md`](../openspec/changes/add-agents-static/contract-acceptance.md));
 поведенческий контракт находится в активном bundle
 [`openspec/changes/add-agents-static/`](../openspec/changes/add-agents-static/proposal.md).
-Реализация добавлена и проверена в CI (PR #45, коммит `7534a17`, run
-[`51008322198`](https://github.com/VladislavChernov/groundwork/actions/runs/51008322198),
+Реализация добавлена и проверена в CI (PR #45, коммит `a7ab24b`, run
+[`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432),
 все 14 jobs зелёные); впереди финальная приёмка поставки и архивация bundle, а
 каноническая спецификация `agents-static` появится после переноса delta.
 
