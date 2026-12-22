@@ -90,6 +90,8 @@ func TestParseConfigInvalid(t *testing.T) {
 		{"null object", []byte(`null`)},
 		{"invalid JSON", []byte(`{"schema_version":`)},
 		{"trailing data", append(marshalConfig(t, validConfigMap()), []byte(` {}`)...)},
+		{"leading non-JSON whitespace", append([]byte("\u00a0"), marshalConfig(t, validConfigMap())...)},
+		{"trailing non-JSON whitespace", append(marshalConfig(t, validConfigMap()), []byte("\u00a0")...)},
 		{"duplicate top-level member", []byte(`{
 			"schema_version":"groundwork-agents-static-config-v1",
 			"root":"..",

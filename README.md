@@ -21,8 +21,10 @@
   зелёные). Релиз опубликован:
   [`v0.4.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0).
 - Подкоманда `agents.static` добавлена в единый `groundwork` и CI job
-  `build, vet, test`; впереди CI verification, финальная приёмка поставки и
-  архивация bundle `add-agents-static`.
+  `build, vet, test`; pull_request run
+  [`51008322198`](https://github.com/VladislavChernov/groundwork/actions/runs/51008322198)
+  (PR #45, коммит `7534a17`) прошёл все 14 jobs, watcher подтвердил `success`.
+  Впереди финальная приёмка поставки и архивация bundle `add-agents-static`.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -42,8 +44,8 @@
 зафиксированы в [`docs/concept.md`](docs/concept.md). Детальная карта исходных
 проверок и их статусов — в [`docs/goals.md`](docs/goals.md). Выбран путь
 развития полного anti-drift toolkit: `docs.links` реализован глубоко,
-`agents.static` реализован и ожидает CI verification, финальной приёмки и
-архивации, остальные шесть проверок (`docs.consistency`, `docs.asbuilt`,
+`agents.static` реализован и проверен в CI, впереди финальная приёмка и
+архивация, остальные шесть проверок (`docs.consistency`, `docs.asbuilt`,
 `docs.freshness`, `gate`, `adr status`, `instrument check`) запланированы.
 Контракт `agents.static` принят пользователем 2026-12-22 (ADR-0003, bundle
 [`openspec/changes/add-agents-static/`](openspec/changes/add-agents-static/proposal.md)).

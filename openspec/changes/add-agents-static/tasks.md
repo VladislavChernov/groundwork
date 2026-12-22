@@ -147,12 +147,18 @@ acceptance. Отметка `[x]` ставится только после про
   (`targets_checked=1`, `blocks_checked=1`, `references_checked=1`);
   `TestAgentsStaticDogfoodRepository` проверяет dogfood и drift fixture
   `testdata/drift` с `block_drift`, `line: 3`, exit `1`.
-- [ ] 13. Добавить шаг `groundwork agents.static` в существующий CI job
+- [x] 13. Добавить шаг `groundwork agents.static` в существующий CI job
   `build, vet, test` в `.github/workflows/verify.yml`; не добавлять новый job
   и не менять список jobs в `.groundwork/ci-watch.json`. Запустить
   `groundwork-ci-watch` для verify run и дождаться терминального `success`
-  всех 14 jobs. Evidence после выполнения: PR/commit, ссылка на CI run и
-  терминальный результат watcher.
+  всех 14 jobs. Evidence: шаг `Check managed agent rules`
+  (`./bin/groundwork agents.static`) добавлен в job `build, vet, test`,
+  список 14 jobs и `.groundwork/ci-watch.json` не изменены; PR #45, коммит
+  `7534a175660a608d0e234f81b71e4d6d2e1c563d`, pull_request run
+  [`51008322198`](https://github.com/VladislavChernov/groundwork/actions/runs/51008322198)
+  (attempt 3 после двух отмен `bootstrap macos` из-за нехватки macOS
+  runners); все 14 jobs `success`, `groundwork-ci-watch` вернул
+  `state: success`, exit `0`.
 - [x] 14. Обновить документацию реализации: публичное описание
   `docs/agents-static.md`, ссылки в `README.md` и `CHANGELOG.md`, отразить
   реализованный компонент в `docs/architecture.md`; закрытые списки

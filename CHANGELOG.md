@@ -30,6 +30,11 @@
   rules` (`./bin/groundwork agents.static`) в существующем CI job
   `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
   изменялись.
+- CI verification: PR #45, коммит `7534a17`, pull_request run
+  [`51008322198`](https://github.com/VladislavChernov/groundwork/actions/runs/51008322198)
+  (attempt 3 после двух отмен `bootstrap macos` из-за нехватки macOS
+  runners) — все 14 jobs `success`, `groundwork-ci-watch` подтвердил
+  терминальный `success` с exit `0`.
 
 ## 0.4.0 — 2026-12-21
 

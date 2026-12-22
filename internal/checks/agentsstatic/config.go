@@ -32,7 +32,7 @@ func parseConfig(data []byte) (Config, error) {
 	if !utf8.Valid(data) {
 		return Config{}, errors.New("config is not valid UTF-8")
 	}
-	trimmed := bytes.TrimSpace(data)
+	trimmed := bytes.Trim(data, " \t\r\n")
 	if len(trimmed) == 0 || trimmed[0] != '{' {
 		return Config{}, errors.New("config must be a single JSON object")
 	}

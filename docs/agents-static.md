@@ -1,6 +1,6 @@
 # `agents.static`
 
-> **Статус: реализовано; впереди CI verification и финальная приёмка.**
+> **Статус: реализовано и проверено в CI; впереди финальная приёмка.**
 > Подкоманда `groundwork agents.static` входит в единый checks CLI и проверяет
 > управляемый блок правил агента и объявленные project references по явному
 > конфигу проекта. Архитектурная граница — ADR-0003
@@ -213,7 +213,9 @@ root-relative пути; в этом случае `findings` пуст, счётч
 `harness/core-rules/rules.md`. В CI `.github/workflows/verify.yml` шаг
 `Check managed agent rules` запускает `./bin/groundwork agents.static` в
 существующем job `build, vet, test`; новый job и изменение
-`.groundwork/ci-watch.json` не требуются.
+`.groundwork/ci-watch.json` не требуются. Pull_request run
+[`51008322198`](https://github.com/VladislavChernov/groundwork/actions/runs/51008322198)
+(PR #45, коммит `7534a17`) прошёл все 14 jobs, watcher подтвердил `success`.
 
 ## Границы и ограничения
 
