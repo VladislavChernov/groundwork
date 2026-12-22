@@ -172,11 +172,19 @@ acceptance. Отметка `[x]` ставится только после про
 
 ## Финальная приёмка и архивирование
 
-- [ ] 15. После зелёного CI провести implementation review и получить
+- [x] 15. После зелёного CI провести implementation review и получить
   отдельную явную финальную приёмку поставки пользователем; затем свести
   delta в каноническую `openspec/specs/agents-static/spec.md`, перенести
   полный bundle в
   `openspec/changes/archive/YYYY-MM-DD-add-agents-static/`, обновить статус
   `agents static` в `docs/goals.md` на `implemented` и актуализировать
-  `openspec/project.md`. Evidence после выполнения: решение о финальной
-  приёмке, каноническая спецификация, архивный bundle и финальный CI run.
+  `openspec/project.md`. Evidence: implementation review выполнен 2026-12-22,
+  устранён приём Unicode-пробела вокруг JSON-конфига (строгий JSON whitespace,
+  добавлены тесты); CI run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)
+  (`a7ab24b`) и run [`51015904401`](https://github.com/VladislavChernov/groundwork/actions/runs/51015904401)
+  (`1217f4f`) зелёные, все 14 jobs, watcher `success`; пользователь подтвердил
+  финальную приёмку поставки 2026-12-22; создана каноническая
+  `openspec/specs/agents-static/spec.md`; bundle перенесён в
+  `openspec/changes/archive/2026-12-22-add-agents-static/`; статус в
+  `docs/goals.md` обновлён на `implemented`, `openspec/project.md` и статусные
+  документы актуализированы.

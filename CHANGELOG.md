@@ -30,10 +30,18 @@
   rules` (`./bin/groundwork agents.static`) в существующем CI job
   `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
   изменялись.
-- CI verification: PR #45, финальный коммит `a7ab24b`, pull_request run
+- CI verification: PR #45, pull_request runs
   [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)
-  — все 14 jobs `success`, `groundwork-ci-watch` подтвердил терминальный
-  `success` с exit `0`.
+  (коммит `a7ab24b`) и
+  [`51015904401`](https://github.com/VladislavChernov/groundwork/actions/runs/51015904401)
+  (коммит `1217f4f`) — все 14 jobs `success`, `groundwork-ci-watch` подтвердил
+  терминальный `success` с exit `0`.
+- Финальная приёмка поставки `agents.static` получена 2026-12-22; в ходе
+  implementation review ужесточена проверка JSON-пробелов вокруг конфига.
+  Delta сведена в каноническую
+  [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md).
 
 ## 0.4.0 — 2026-12-21
 

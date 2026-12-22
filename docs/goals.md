@@ -55,17 +55,16 @@ v0.4.0 (2026-12-22).
 | `docs.consistency` | `planned` | Реестр снятых символов/лексики в одном месте; возврат снятого символа; meta-guard «правило ещё ловит» и «дырка зафиксирована». Не начато. |
 | `docs.asbuilt` | `planned` | Ссылки вида `file.py:line-range` указывают на существующий диапазон строк; смысл ссылки не проверяется. Не начато. |
 | `docs.freshness` | `planned` | Версии/даты в шапках против факта изменения, существование файлов из навигационных таблиц, счётчик ADR в шапке лога. Не начато. |
-| `agents static` | `planned` | Управляемый блок правил в файлах инструкций агента не дублируется, совпадает с каноническим источником, объявленные ссылки на генераторы/скрипты существуют. Следующий срез: `agents.static`, bundle [`add-agents-static`](../openspec/changes/add-agents-static/proposal.md), ADR-0003 принято, контракт подтверждён 2026-12-22. Реализация добавлена и проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)); впереди финальная приёмка и архивация. |
+| `agents static` | `implemented` | Управляемый блок правил в файлах инструкций агента не дублируется, совпадает с каноническим источником, объявленные ссылки на генераторы/скрипты существуют. Реализовано как `agents.static`: ADR-0003 принято, контракт подтверждён 2026-12-22, реализация проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)) и принята в поставке 2026-12-22. Каноническая спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. |
 | `gate` | `planned` | Изменённые файлы → области → тесты; неизвестная область → полный прогон; пустой список файлов не успех; frozen-зависимости из lock-файла; явные не-цели. Текущий CI гоняет фиксированную матрицу `verify.yml`, а не area-gate. |
 | `adr status` | `planned` | Статусы `Accepted`/`Draft`/`Superseded`, непрерывность цепочек `Superseded by ...`, словарь решений и evidence-статусы. Политика есть в ADR и review gate, автоматической проверки нет. |
 | `instrument check` | `planned` | `unknown ≠ 0`, `n=1` не результат, числитель со знаменателем, `--check` ничего не перезаписывает, каждая константа с `seen_in_raw`, version-independent поля отдельно, доменные списки импортируются из production-кода. Не начато. |
 
-`agents static` остаётся `planned` в этой таблице до финальной приёмки поставки;
-реализация добавлена, CI verification пройдена, впереди финальная приёмка и
-архивация bundle. Принятый
-контракт зафиксирован отдельным статусом `accepted` в
-[`concept.md`](concept.md) и в
-[`contract-acceptance.md`](../openspec/changes/add-agents-static/contract-acceptance.md).
+`agents static` переведён в `implemented` после финальной приёмки поставки
+2026-12-22; CI verification пройдена, delta сведена в каноническую
+спецификацию, bundle архивирован. Принятый контракт зафиксирован в
+[`concept.md`](concept.md) и
+[`contract-acceptance.md`](../openspec/changes/archive/2026-12-22-add-agents-static/contract-acceptance.md).
 
 ## Порядок дальнейшей работы
 
@@ -75,12 +74,12 @@ v0.4.0 (2026-12-22).
 Если изменение вводит новый компонент, слой или dependency boundary,
 архитектурное решение фиксируется до создания bundle.
 
-1. **`agents static`** (`agents.static`) — следующий срез. Сначала проверяет
-   только что поставленный harness и ловит исходный класс дефекта: дубли и
-   дрейф управляемого блока правил. Bundle
-   [`add-agents-static`](../openspec/changes/add-agents-static/proposal.md):
-   ADR-0003 принято, контракт подтверждён 2026-12-22; реализация добавлена и
-   проверена в CI, впереди финальная приёмка и архивация.
+1. **`agents static`** (`agents.static`) — реализовано и принято 2026-12-22;
+   проверяет управляемый блок правил и ловит исходный класс дефекта: дубли и
+   дрейф. Bundle
+   [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)
+   архивирован, контракт сведён в
+   [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md).
 2. **`docs.consistency`** — следующий вертикальный срез после `agents static`:
    переиспользует уже принятые контракты профиля/области, JSON и exit codes.
 3. **`docs.freshness`** и **`adr status`** — более дешёвые проверки гигиены

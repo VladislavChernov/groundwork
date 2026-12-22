@@ -29,10 +29,11 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 Продуктовая цель, возможные части и порядок работ зафиксированы в
 `docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
 Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
-реализована `docs.links`, а `agents.static` реализован и проверен в CI;
-остальные запланированы. `agents.static`
-(`openspec/changes/add-agents-static/`, ADR-0003): ADR и контракт приняты
-2026-12-22; впереди финальная приёмка поставки и архивация bundle.
+реализованы `docs.links` и `agents.static`, остальные запланированы.
+`agents.static` (ADR-0003): ADR и контракт приняты 2026-12-22, реализация
+проверена в CI (PR #45, все 14 jobs зелёные) и принята в поставке 2026-12-22.
+Delta сведена в `openspec/specs/agents-static/spec.md`, bundle перенесён в
+`openspec/changes/archive/2026-12-22-add-agents-static/`.
 
 ## Разделение слоёв
 

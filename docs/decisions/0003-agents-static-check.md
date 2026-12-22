@@ -123,15 +123,17 @@ Harness может устанавливать управляемые блоки 
 
 ## Следствия
 
-- `docs/architecture.md` фиксирует `agents.static` как запланированный компонент
-  с границей, не меняющей состав бинарников, слоёв и release-пакета.
-- До implementation создаётся OpenSpec bundle
-  `openspec/changes/add-agents-static/`; реализация начинается только после его
-  contract acceptance.
-- При реализации добавляются: подкоманда и внутренние пакеты проверки, публичное
-  описание `docs/agents-static.md`, проектный конфиг репозитория
-  `.groundwork/agents-static.json`, fixtures/tests и CI-шаг. Статус проверки в
-  `docs/goals.md` обновляется только после финальной приёмки.
+- `docs/architecture.md` фиксирует `agents.static` как компонент с границей, не
+  меняющей состав бинарников, слоёв и release-пакета; компонент реализован,
+  проверен в CI и принят 2026-12-22.
+- OpenSpec bundle `add-agents-static` прошёл contract acceptance до реализации,
+  затем implementation, CI evidence и финальную приёмку; delta сведена в
+  `openspec/specs/agents-static/spec.md`, bundle перенесён в
+  `openspec/changes/archive/2026-12-22-add-agents-static/`.
+- Реализованы подкоманда и внутренние пакеты проверки, публичное описание
+  `docs/agents-static.md`, проектный конфиг репозитория
+  `.groundwork/agents-static.json`, fixtures/tests и CI-шаг в существующем job;
+  статус проверки в `docs/goals.md` — `implemented`.
 - Контракты `docs.links`, `self-check`, harness и `groundwork-ci-watch` не
   меняются.
 - Ограничения первого среза: строковый поиск маркеров без разбора Markdown

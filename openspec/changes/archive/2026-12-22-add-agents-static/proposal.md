@@ -3,12 +3,12 @@
 Architecture context: change добавляет подкоманду в существующий checks CLI и
 вводит новую границу статической проверки без нового бинарника, слоя или
 runtime-зависимости. Архитектурный SSOT —
-[`docs/architecture.md`](../../../docs/architecture.md), решение — ADR-0003
-([`docs/decisions/0003-agents-static-check.md`](../../../docs/decisions/0003-agents-static-check.md)).
+[`docs/architecture.md`](../../../../docs/architecture.md), решение — ADR-0003
+([`docs/decisions/0003-agents-static-check.md`](../../../../docs/decisions/0003-agents-static-check.md)).
 ADR-0003 принято 2026-12-22, контракт подтверждён пользователем
 ([`contract-acceptance.md`](contract-acceptance.md)). Этот bundle — следующий
 срез выбранного пути развития полного anti-drift toolkit
-([`docs/goals.md`](../../../docs/goals.md)).
+([`docs/goals.md`](../../../../docs/goals.md)).
 
 ## Почему
 

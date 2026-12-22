@@ -1,11 +1,12 @@
 # Design: статическая проверка управляемого блока правил `agents.static`
 
 Architecture context: boundary зафиксирована в
-[`docs/architecture.md`](../../../docs/architecture.md) и ADR-0003
-([`docs/decisions/0003-agents-static-check.md`](../../../docs/decisions/0003-agents-static-check.md)).
-Этот design описывает принятое поведение и не заменяет канонические specs до
-финальной приёмки и архивации. ADR-0003 принято, контракт подтверждён
-пользователем 2026-12-22 ([`contract-acceptance.md`](contract-acceptance.md)).
+[`docs/architecture.md`](../../../../docs/architecture.md) и ADR-0003
+([`docs/decisions/0003-agents-static-check.md`](../../../../docs/decisions/0003-agents-static-check.md)).
+Этот design описывает принятое поведение; после финальной приёмки 2026-12-22
+контракт сведён в [`openspec/specs/agents-static/spec.md`](../../../specs/agents-static/spec.md).
+ADR-0003 принято, контракт подтверждён пользователем 2026-12-22
+([`contract-acceptance.md`](contract-acceptance.md)).
 
 ## Границы решения
 

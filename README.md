@@ -24,7 +24,10 @@
   `build, vet, test`; pull_request run
   [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)
   (PR #45, коммит `a7ab24b`) прошёл все 14 jobs, watcher подтвердил `success`.
-  Впереди финальная приёмка поставки и архивация bundle `add-agents-static`.
+  Финальная приёмка поставки получена 2026-12-22: delta сведена в
+  [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md).
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -44,11 +47,11 @@
 зафиксированы в [`docs/concept.md`](docs/concept.md). Детальная карта исходных
 проверок и их статусов — в [`docs/goals.md`](docs/goals.md). Выбран путь
 развития полного anti-drift toolkit: `docs.links` реализован глубоко,
-`agents.static` реализован и проверен в CI, впереди финальная приёмка и
-архивация, остальные шесть проверок (`docs.consistency`, `docs.asbuilt`,
+`agents.static` реализован, проверен в CI и принят в поставке 2026-12-22;
+остальные шесть проверок (`docs.consistency`, `docs.asbuilt`,
 `docs.freshness`, `gate`, `adr status`, `instrument check`) запланированы.
 Контракт `agents.static` принят пользователем 2026-12-22 (ADR-0003, bundle
-[`openspec/changes/add-agents-static/`](openspec/changes/add-agents-static/proposal.md)).
+[`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)).
 
 ## Слои
 

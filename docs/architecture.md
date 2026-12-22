@@ -20,17 +20,17 @@
 `add-portable-harness` принят и перенесён в
 [`openspec/changes/archive/2026-12-21-add-portable-harness/`](../openspec/changes/archive/2026-12-21-add-portable-harness/).
 
-Следующий компонент — статическая проверка `agents.static` в едином checks
-CLI. Её граница принята ADR-0003
+Статическая проверка `agents.static` реализована в едином checks CLI. Её
+граница принята ADR-0003
 ([`decisions/0003-agents-static-check.md`](decisions/0003-agents-static-check.md)),
 контракт подтверждён 2026-12-22
-([`contract-acceptance.md`](../openspec/changes/add-agents-static/contract-acceptance.md));
-поведенческий контракт находится в активном bundle
-[`openspec/changes/add-agents-static/`](../openspec/changes/add-agents-static/proposal.md).
-Реализация добавлена и проверена в CI (PR #45, коммит `a7ab24b`, run
+([`contract-acceptance.md`](../openspec/changes/archive/2026-12-22-add-agents-static/contract-acceptance.md)).
+Реализация проверена в CI (PR #45, коммит `a7ab24b`, run
 [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432),
-все 14 jobs зелёные); впереди финальная приёмка поставки и архивация bundle, а
-каноническая спецификация `agents-static` появится после переноса delta.
+все 14 jobs зелёные) и принята в поставке 2026-12-22. Каноническая
+спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md);
+bundle перенесён в
+[`openspec/changes/archive/2026-12-22-add-agents-static/`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md).
 
 Если описание в README, отдельной инструкции или change bundle расходится с
 этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
@@ -62,8 +62,9 @@ reconnaissance → architecture SSOT/ADR → OpenSpec bundle → contract accept
 
 ## Карта компонентов
 
-Пометка «реализовано, финальная приёмка впереди» означает, что код, проверки
-и CI verification добавлены, но поставка ещё не принята и bundle не архивирован.
+Пометка «реализовано» означает, что код и проверки добавлены; после финальной
+приёмки поставки bundle компонента перенесён в архив, а контракт сведён в
+каноническую спецификацию.
 
 ```text
 groundwork
@@ -72,7 +73,7 @@ groundwork
 │       ├── docs.links
 │       ├── profiles and approval bindings
 │       ├── self-check (внутренний/опциональный)
-│       └── agents.static (реализовано и проверено в CI, финальная приёмка впереди, ADR-0003)
+│       └── agents.static (реализовано и принято 2026-12-22, ADR-0003)
 ├── portable harness (ADR-0002)
 │   ├── BOOTSTRAP.md — агентская инструкция первичной установки
 │   ├── каталог частей + manifest.json
@@ -100,7 +101,7 @@ groundwork
 | **`docs.links`** | Машинная проверка profile-defined ссылок в документации | `internal/checks/docslinks/`, `docs/docs-links.md`, `docs/profile-schema.md` | Реализовано; вызов `groundwork docs.links` |
 | **Profile authoring** | Инструкции человеку и LLM по подготовке draft profile и evidence | `docs/llm-profile-authoring.md`, `docs/profile-schema.md`, `docs/docs-links.md` | Вне runtime; core LLM не вызывает |
 | **Self-check** | Регрессионная проверка собственных profiles, fixtures и expected results | `internal/selfcheck/`, `internal/testdata/selfcheck/`, `docs/self-check.md`, CI job `self-check` | Внутренний/опциональный инструмент; подкоманда `groundwork self-check`, не отдельный бинарник |
-| **`agents.static`** | Read-only статическая проверка управляемого блока правил в файлах инструкций агента и существования объявленных ссылок по явному проектному конфигу | `internal/checks/agentsstatic/`, `cmd/groundwork/`, `.groundwork/agents-static.json`, `docs/agents-static.md`, CI job `build, vet, test` | Реализовано и проверено в CI; ожидаются финальная приёмка и архивация bundle [`add-agents-static`](../openspec/changes/add-agents-static/proposal.md). Вызов `groundwork agents.static`; без LLM, сети и harness runtime |
+| **`agents.static`** | Read-only статическая проверка управляемого блока правил в файлах инструкций агента и существования объявленных ссылок по явному проектному конфигу | `internal/checks/agentsstatic/`, `cmd/groundwork/`, `.groundwork/agents-static.json`, `docs/agents-static.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-22; контракт сведён в [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. Вызов `groundwork agents.static`; без LLM, сети и harness runtime |
 | **`core-rules`** | Обязательный минимум обобщённых переносимых правил | каталог частей harness (`harness/core-rules/…`) | Реализовано в v0.4.0 (ADR-0002) |
 | **Agent adapters** | Нейтральный baseline и OpenCode-адаптер; честное описание ограничений | `harness/adapters/…`, `.opencode/` | Реализовано в v0.4.0 (ADR-0002) |
 | **`docs-links` setup skill** | Агентская настройка `docs.links` под проект: поиск семейств, черновик `profile.json`, запуск проверки и помощь с approval | `harness/docs-links/…` (Markdown + шаблон профиля), `.opencode/skills/docs-links/` | Реализовано в v0.4.0 (ADR-0002) |
@@ -125,8 +126,8 @@ groundwork
   manifest/фикстур. Это внутренний/опциональный инструмент владельца профиля
   или продвинутого пользователя; он не является отдельным релизным бинарником
   и не запускается автоматически из `docs.links`.
-- `groundwork agents.static` (реализовано и проверено в CI, финальная приёмка
-  впереди) — статическая проверка управляемого блока правил в `targets` против
+- `groundwork agents.static` (реализовано и принято 2026-12-22) —
+  статическая проверка управляемого блока правил в `targets` против
   `canonical_source` и существования `references` по явному конфигу проекта.
   Read-only, без LLM, сети, запуска генераторов и зависимости от harness.
 
@@ -244,8 +245,10 @@ repository-owned manifest и фикстур. Это внутренний/опц�
 Проверка читает только объявленные конфигом файлы, не зависит от harness,
 bootstrap, watcher или сети и не запускает генераторы. Границы зафиксированы в
 ADR-0003 и `contract-acceptance.md`, детали — в
-[`docs/agents-static.md`](agents-static.md); CI verification пройдена, впереди
-финальная приёмка поставки и архивация bundle.
+[`docs/agents-static.md`](agents-static.md); CI verification пройдена,
+поставка принята 2026-12-22, canonical spec —
+[`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md),
+bundle архивирован.
 
 ### Нужен только `ci-watcher`
 
