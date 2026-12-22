@@ -33,6 +33,19 @@
 - Разработка ведётся на Go; локальный Go нужен только для сборки из исходников.
 - Лицензия — **MIT**.
 
+## Концепт и глобальный план
+
+Общая картина проекта, возможные части и порядок вертикальных срезов
+зафиксированы в [`docs/concept.md`](docs/concept.md). Детальная карта исходных
+проверок и их статусов — в [`docs/goals.md`](docs/goals.md). Выбран путь
+развития полного anti-drift toolkit: `docs.links` реализован глубоко, остальные
+семь проверок (`docs.consistency`, `docs.asbuilt`, `docs.freshness`,
+`agents static`, `gate`, `adr status`, `instrument check`) запланированы.
+Следующий срез — `agents.static`: его контракт принят пользователем
+2026-12-22 (ADR-0003, bundle
+[`openspec/changes/add-agents-static/`](openspec/changes/add-agents-static/proposal.md)),
+реализация ещё не начата.
+
 ## Слои
 
 - **Harness** — workflow, правила, skills, reviewer и human gates. Он может
@@ -141,7 +154,8 @@ scan-affecting определениям семейств. Правка этих 
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
   варианты использования только нужной части проекта.
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
-  включая ADR-0002 о переносимом harness и bootstrap.
+  включая ADR-0002 о переносимом harness и bootstrap и принятое ADR-0003
+  о `agents.static`.
 
 ## Проверка на внешних репозиториях
 

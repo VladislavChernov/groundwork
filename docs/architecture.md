@@ -20,6 +20,16 @@
 `add-portable-harness` принят и перенесён в
 [`openspec/changes/archive/2026-12-21-add-portable-harness/`](../openspec/changes/archive/2026-12-21-add-portable-harness/).
 
+Следующий компонент — статическая проверка `agents.static` в едином checks
+CLI. Её граница принята ADR-0003
+([`decisions/0003-agents-static-check.md`](decisions/0003-agents-static-check.md)),
+контракт подтверждён 2026-12-22
+([`contract-acceptance.md`](../openspec/changes/add-agents-static/contract-acceptance.md));
+поведенческий контракт находится в активном bundle
+[`openspec/changes/add-agents-static/`](../openspec/changes/add-agents-static/proposal.md).
+Реализация ещё не начата: подкоманда `groundwork agents.static` отсутствует, а
+канонической спецификации `agents-static` пока нет.
+
 Если описание в README, отдельной инструкции или change bundle расходится с
 этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
 производные документы. Канонический контракт поведения при этом хранится не
@@ -50,13 +60,17 @@ reconnaissance → architecture SSOT/ADR → OpenSpec bundle → contract accept
 
 ## Карта компонентов
 
+Пометка «принято, реализация не начата» фиксирует принятую границу из ADR и
+contract acceptance, но не реализованный компонент.
+
 ```text
 groundwork
 ├── machine-checkable layer
 │   └── groundwork CLI (единый бинарник)
 │       ├── docs.links
 │       ├── profiles and approval bindings
-│       └── self-check (внутренний/опциональный)
+│       ├── self-check (внутренний/опциональный)
+│       └── agents.static (контракт принят, реализация не начата, ADR-0003)
 ├── portable harness (ADR-0002)
 │   ├── BOOTSTRAP.md — агентская инструкция первичной установки
 │   ├── каталог частей + manifest.json
@@ -84,6 +98,7 @@ groundwork
 | **`docs.links`** | Машинная проверка profile-defined ссылок в документации | `internal/checks/docslinks/`, `docs/docs-links.md`, `docs/profile-schema.md` | Реализовано; вызов `groundwork docs.links` |
 | **Profile authoring** | Инструкции человеку и LLM по подготовке draft profile и evidence | `docs/llm-profile-authoring.md`, `docs/profile-schema.md`, `docs/docs-links.md` | Вне runtime; core LLM не вызывает |
 | **Self-check** | Регрессионная проверка собственных profiles, fixtures и expected results | `internal/selfcheck/`, `internal/testdata/selfcheck/`, `docs/self-check.md`, CI job `self-check` | Внутренний/опциональный инструмент; подкоманда `groundwork self-check`, не отдельный бинарник |
+| **`agents.static` (принято, реализация не начата)** | Read-only статическая проверка управляемого блока правил в файлах инструкций агента и существования объявленных ссылок по явному проектному конфигу | Проектный конфиг `.groundwork/agents-static.json` (план), будущая подкоманда `groundwork agents.static`, bundle [`openspec/changes/add-agents-static/`](../openspec/changes/add-agents-static/proposal.md) | Не реализовано; ADR-0003 принято, контракт подтверждён 2026-12-22. Без LLM, сети и harness runtime |
 | **`core-rules`** | Обязательный минимум обобщённых переносимых правил | каталог частей harness (`harness/core-rules/…`) | Реализовано в v0.4.0 (ADR-0002) |
 | **Agent adapters** | Нейтральный baseline и OpenCode-адаптер; честное описание ограничений | `harness/adapters/…`, `.opencode/` | Реализовано в v0.4.0 (ADR-0002) |
 | **`docs-links` setup skill** | Агентская настройка `docs.links` под проект: поиск семейств, черновик `profile.json`, запуск проверки и помощь с approval | `harness/docs-links/…` (Markdown + шаблон профиля), `.opencode/skills/docs-links/` | Реализовано в v0.4.0 (ADR-0002) |
@@ -108,6 +123,11 @@ groundwork
   manifest/фикстур. Это внутренний/опциональный инструмент владельца профиля
   или продвинутого пользователя; он не является отдельным релизным бинарником
   и не запускается автоматически из `docs.links`.
+- `groundwork agents.static` (контракт принят, не реализовано) — статическая
+  проверка управляемого блока правил в `targets` против `canonical_source` и
+  существования `references` по явному конфигу проекта. Read-only, без LLM,
+  сети, запуска генераторов и зависимости от harness. Подкоманда появится в
+  едином `groundwork` после реализации bundle `add-agents-static`.
 
 ## Переносимый harness
 
@@ -211,6 +231,20 @@ repository-owned manifest и фикстур. Это внутренний/опц�
 универсального пользовательского сканера без собственного manifest нет.
 Обычный `docs.links` scan не запускает self-check автоматически.
 
+### Нужна только статическая проверка `agents.static` (контракт принят)
+
+Пока не реализовано. После реализации будет достаточно того же portable binary
+`groundwork` и явного проектного конфига (по умолчанию
+`.groundwork/agents-static.json`); планируемый вызов:
+
+```sh
+./groundwork agents.static --config path/to/agents-static.json
+```
+
+Проверка читает только объявленные конфигом файлы, не зависит от harness,
+bootstrap, watcher или сети и не запускает генераторы. Границы зафиксированы в
+ADR-0003 и `contract-acceptance.md`; реализация ещё не начата.
+
 ### Нужен только `ci-watcher`
 
 Модуль `ci-watcher` можно взять/установить отдельно от остальных частей
@@ -242,8 +276,12 @@ docs/docs-links.md
 
 ## Границы независимости
 
-- Checks core (`groundwork`: `docs.links`, `self-check`) не зависит от
-  harness, bootstrap-материалов, watcher или адаптеров.
+- Checks core (`groundwork`: `docs.links`, `self-check`; после реализации —
+  `agents.static`) не зависит от harness, bootstrap-материалов, watcher или
+  адаптеров.
+- `agents.static` (контракт принят) не зависит от harness runtime, OpenCode,
+  сети или LLM; `canonical_source`, `markers`, `targets` и `references`
+  задаются только проектным конфигом, а не значениями по умолчанию ядра.
 - Harness может вызывать checks CLI или watcher как отдельные процессы, но
   checks core не вызывает harness.
 - `groundwork-ci-watch` не зависит от bootstrap-инструкции; bootstrap может
