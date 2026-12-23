@@ -236,6 +236,14 @@
   success`, exit `0`, `run_id: 51341749429`, выбранные 13 non-macOS jobs
   `completed/success`; весь run и job `bootstrap macos` дополнительно
   подтверждены через GitHub API как `completed/success`.
+  На evidence-коммите `3dca8a3261e655f898b8b26b46ecb4c8df2d0082` (run
+  `51344402617`, attempt 2 после `rerun-failed-jobs`) все 13 non-macOS jobs
+  завершились `completed/success`, а `bootstrap macos` дважды получил
+  `completed/cancelled` после 15 минут ожидания без назначенного runner
+  (macOS runner недоступен). По явному решению пользователя от 2026-12-23
+  повторно непрошедший macOS job пропускается; проверка кода и реализации
+  опирается на полностью зелёный run `51341749429` на
+  `c839ce43092fc251e1d933df7499c53f894cb64a`.
 - [x] 15. Обновить документацию реализации: создать публичное описание
   `docs/docs-consistency.md` (CLI, конфиг, область, семантика поиска, probes,
   исключения, JSON, exit codes, границы), добавить ссылки в `README.md` и
