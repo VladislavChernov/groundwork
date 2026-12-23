@@ -5,10 +5,20 @@
 machine-checkable checks/profiles/evidence. Он не зависит от внешних проектов,
 их путей, доменных сущностей или конфигураций.
 
+## Верхнеуровневый SSOT
+
+Единый SSOT проекта — корневой [`PROJECT.md`](../PROJECT.md). Он фиксирует
+назначение, границы, инварианты, статусы, текущее состояние и иерархию
+источников истины. Этот файл остаётся каноническим соглашением о ведении
+OpenSpec, формате change bundle и acceptance; архитектурный SSOT —
+`docs/architecture.md`, SSOT принятого поведения — канонические specs в
+`openspec/specs/`.
+
 ## Текущая стадия
 
 Реализована версия v0.4.0: единый checks CLI `groundwork` с подкомандами
-`docs.links` (default-профиль `.groundwork/profile.json`) и `self-check`,
+`docs.links` (default-профиль `.groundwork/profile.json`), `agents.static`
+(default-конфиг `.groundwork/agents-static.json`) и `self-check`,
 переносимый harness (`BOOTSTRAP.md`, каталог частей `harness/` с
 `manifest.json`, адаптеры, модуль настройки `docs-links`, SDD, presets и review
 gate), отдельный настраиваемый бинарник `groundwork-ci-watch` с проектным
@@ -44,10 +54,11 @@ Delta сведена в `openspec/specs/agents-static/spec.md`, bundle пере�
   `BOOTSTRAP.md`, без Go-установщика и lifecycle;
 - machine-checkable — checks, profiles и evidence.
 
-`groundwork` остаётся единым checks CLI (`docs.links` и внутренний/опциональный
-`self-check`); отдельные harness-бинарники (`groundwork-ci-watch`) и
-bootstrap-материалы не смешиваются с core. Harness может вызывать checks как
-отдельный процесс, но checks core не зависит от harness.
+`groundwork` остаётся единым checks CLI (`docs.links`, `agents.static` и
+внутренний/опциональный `self-check`); отдельные harness-бинарники
+(`groundwork-ci-watch`) и bootstrap-материалы не смешиваются с core. Harness
+может вызывать checks как отдельный процесс, но checks core не зависит от
+harness.
 
 ## Структура OpenSpec
 
@@ -69,10 +80,11 @@ openspec/
       YYYY-MM-DD-<change-slug>/   # закрытый принятый bundle целиком
 ```
 
-Архитектурный SSOT проекта находится в `docs/architecture.md`, а история
-архитектурных решений — в `docs/decisions/`. Эти документы находятся рядом с
-OpenSpec, но отвечают на другой вопрос: архитектура описывает состав и границы
-системы, а canonical spec — принятое поведение capability.
+Верхнеуровневый SSOT проекта находится в `PROJECT.md`, архитектурный SSOT —
+в `docs/architecture.md`, а история архитектурных решений — в
+`docs/decisions/`. Эти документы находятся рядом с OpenSpec, но отвечают на
+другой вопрос: архитектура описывает состав и границы системы, а canonical
+spec — принятое поведение capability.
 
 Для изменения требований используются английские kebab-case идентификаторы
 папок и capability; проза ведётся на русском. Имена файлов, идентификаторы
@@ -89,11 +101,11 @@ identifier; описательные заголовки сценариев и в
 bundle, MUST быть зафиксировано архитектурное решение, если изменение вводит
 новый компонент, слой, dependency boundary или вариант независимого использования.
 
-Текущий архитектурный SSOT находится в `docs/architecture.md`, история решений
-— в `docs/decisions/`. OpenSpec bundle описывает следующий поведенческий
-контракт и не должен молча менять архитектурную границу. Если во время
-документационного ревью архитектура меняется, сначала обновляются SSOT/ADR,
-затем proposal/design/spec delta.
+Верхнеуровневый SSOT находится в `PROJECT.md`, архитектурный SSOT — в
+`docs/architecture.md`, история решений — в `docs/decisions/`. OpenSpec bundle
+описывает следующий поведенческий контракт и не должен молча менять
+архитектурную границу. Если во время документационного ревью архитектура
+меняется, сначала обновляются SSOT/ADR, затем proposal/design/spec delta.
 
 Порядок работы:
 

@@ -2,10 +2,12 @@
 
 **Статус:** детальная продуктовая карта исходных проверок. Актуально для
 v0.4.0 (2026-12-22).
+**Верхнеуровневый SSOT:** [`PROJECT.md`](../PROJECT.md).
 **Общий концепт и глобальный план:** [`concept.md`](concept.md).
-**Не является:** архитектурным SSOT или поведенческим контрактом. Состав и
-границы компонентов находятся в [`architecture.md`](architecture.md), история
-решений — в [`decisions/`](decisions/), принятое поведение — в
+**Не является:** верхнеуровневым или архитектурным SSOT, поведенческим
+контрактом. Состав и границы компонентов находятся в
+[`architecture.md`](architecture.md), история решений — в
+[`decisions/`](decisions/), принятое поведение — в
 [`openspec/specs/`](../openspec/specs/), предлагаемые изменения — в
 [`openspec/changes/`](../openspec/changes/).
 
@@ -80,8 +82,9 @@ v0.4.0 (2026-12-22).
    [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)
    архивирован, контракт сведён в
    [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md).
-2. **`docs.consistency`** — следующий вертикальный срез после `agents static`:
-   переиспользует уже принятые контракты профиля/области, JSON и exit codes.
+2. **`docs.consistency`** — следующий возможный вертикальный срез после
+   `agents static`: переиспользует уже принятые контракты профиля/области,
+   JSON и exit codes; ADR и OpenSpec bundle ещё не созданы.
 3. **`docs.freshness`** и **`adr status`** — более дешёвые проверки гигиены
    документации и жизненного цикла решений; опираются на OpenSpec/ADR-структуру
    репозитория.
