@@ -5,9 +5,13 @@
 
 ## Архитектурный SSOT
 
-Этот файл является **текущим SSOT архитектуры**: здесь зафиксированы состав
-компонентов, границы слоёв и варианты независимого использования. История
-почему решения были приняты хранится в [`decisions/`](decisions/).
+Этот файл является **архитектурным SSOT**: здесь зафиксированы состав
+компонентов, границы слоёв и варианты независимого использования в пределах
+инвариантов верхнеуровневого SSOT — [`PROJECT.md`](../PROJECT.md). Иерархия
+источников и делегирование зафиксированы ADR-0004
+([`decisions/0004-project-ssot.md`](decisions/0004-project-ssot.md), статус:
+предложено). История почему решения были приняты хранится в
+[`decisions/`](decisions/).
 
 Границы переносимого harness, агентского bootstrap, модуля `docs-links` и
 настраиваемого CI watcher зафиксированы ADR-0002
@@ -53,7 +57,8 @@ reconnaissance → architecture SSOT/ADR → OpenSpec bundle → contract accept
 
 | Вопрос | SSOT | Что не является SSOT |
 |---|---|---|
-| Текущий состав и границы компонентов | `docs/architecture.md` | README, примеры, старые bundle |
+| Назначение, границы проекта, инварианты, статусы, текущее состояние и правила приоритета | `PROJECT.md` | README, `concept.md`, `goals.md`, старые заметки |
+| Текущий состав и границы компонентов, dependency boundaries | `docs/architecture.md` в пределах `PROJECT.md` | README, примеры, старые bundle |
 | История архитектурных решений | `docs/decisions/*.md` | commit message без ADR |
 | Принятый machine-checkable contract | `openspec/specs/<capability>/spec.md` | active delta и proposal |
 | Предлагаемое изменение | `openspec/changes/<slug>/` | код до contract acceptance |
@@ -313,6 +318,7 @@ docs/docs-links.md
 
 ## Что не является отдельным runtime-компонентом
 
+- `PROJECT.md` — верхнеуровневый SSOT проекта; не runtime-компонент;
 - `README.md` и `docs/` — документация;
 - `openspec/` — контракт и история изменений;
 - `.github/workflows/` — CI automation;
