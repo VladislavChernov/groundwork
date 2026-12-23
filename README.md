@@ -50,9 +50,12 @@
 статусов — в [`docs/goals.md`](docs/goals.md). Выбран путь
 развития полного anti-drift toolkit: `docs.links` реализован глубоко,
 `agents.static` реализован, проверен в CI и принят в поставке 2026-12-22;
-остальные шесть проверок (`docs.consistency`, `docs.asbuilt`,
-`docs.freshness`, `gate`, `adr status`, `instrument check`) запланированы.
-Контракт `agents.static` принят пользователем 2026-12-22 (ADR-0003, bundle
+`docs.consistency` предложен: подготовлены ADR-0005 и OpenSpec bundle
+[`add-docs-consistency`](openspec/changes/add-docs-consistency/proposal.md),
+контракт ещё не принят и реализация не начата. Остальные пять проверок
+(`docs.asbuilt`, `docs.freshness`, `gate`, `adr status`, `instrument check`)
+запланированы. Контракт `agents.static` принят пользователем 2026-12-22
+(ADR-0003, bundle
 [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)).
 
 ## Слои
@@ -180,7 +183,8 @@ scan-affecting определениям семейств. Правка этих 
   варианты использования только нужной части проекта.
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
   включая ADR-0002 о переносимом harness и bootstrap, ADR-0003 о
-  `agents.static` и ADR-0004 о едином проектном SSOT.
+  `agents.static`, ADR-0004 о едином проектном SSOT и предложенный ADR-0005 о
+  `docs.consistency`.
 
 ## Проверка на внешних репозиториях
 

@@ -1,7 +1,7 @@
 # Цели и карта проверок groundwork
 
-**Статус:** детальная продуктовая карта исходных проверок. Актуально для
-v0.4.0 (2026-12-22).
+**Статус:** детальная продуктовая карта исходных проверок. Актуально на
+2026-12-23 (после v0.4.0 и подготовки предложения `docs.consistency`).
 **Верхнеуровневый SSOT:** [`PROJECT.md`](../PROJECT.md).
 **Общий концепт и глобальный план:** [`concept.md`](concept.md).
 **Не является:** верхнеуровневым или архитектурным SSOT, поведенческим
@@ -54,7 +54,7 @@ v0.4.0 (2026-12-22).
 | Проверка | Статус | Назначение и текущее состояние |
 |---|---|---|
 | `docs.links` | `implemented` | Profile-defined структурные ссылки и их разрешение по каталогам записей; guard собственного покрытия через `self-check`. Вне scope: семантика, внешние URL, as-built ссылки, consistency/freshness и оценка LLM. |
-| `docs.consistency` | `planned` | Реестр снятых символов/лексики в одном месте; возврат снятого символа; meta-guard «правило ещё ловит» и «дырка зафиксирована». Не начато. |
+| `docs.consistency` | `proposed` | Реестр снятых символов/лексики в одном месте, обнаружение возврата снятого символа, meta-guard «правило ещё ловит» через probes и явные исключения с обнаружением неиспользованных. Подготовлены ADR-0005 ([`0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md), статус: предложено) и OpenSpec bundle [`add-docs-consistency`](../openspec/changes/add-docs-consistency/proposal.md); ожидается contract acceptance, реализация не начата. |
 | `docs.asbuilt` | `planned` | Ссылки вида `file.py:line-range` указывают на существующий диапазон строк; смысл ссылки не проверяется. Не начато. |
 | `docs.freshness` | `planned` | Версии/даты в шапках против факта изменения, существование файлов из навигационных таблиц, счётчик ADR в шапке лога. Не начато. |
 | `agents static` | `implemented` | Управляемый блок правил в файлах инструкций агента не дублируется, совпадает с каноническим источником, объявленные ссылки на генераторы/скрипты существуют. Реализовано как `agents.static`: ADR-0003 принято, контракт подтверждён 2026-12-22, реализация проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)) и принята в поставке 2026-12-22. Каноническая спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. |
@@ -82,9 +82,12 @@ v0.4.0 (2026-12-22).
    [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)
    архивирован, контракт сведён в
    [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md).
-2. **`docs.consistency`** — следующий возможный вертикальный срез после
-   `agents static`: переиспользует уже принятые контракты профиля/области,
-   JSON и exit codes; ADR и OpenSpec bundle ещё не созданы.
+2. **`docs.consistency`** — `proposed`: переиспользует принятые контракты
+   области селекторов, JSON и exit codes; ADR-0005
+   ([`0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md))
+   и OpenSpec bundle
+   [`add-docs-consistency`](../openspec/changes/add-docs-consistency/proposal.md)
+   подготовлены, ожидается contract acceptance; реализация не начата.
 3. **`docs.freshness`** и **`adr status`** — более дешёвые проверки гигиены
    документации и жизненного цикла решений; опираются на OpenSpec/ADR-структуру
    репозитория.
@@ -95,8 +98,11 @@ v0.4.0 (2026-12-22).
 6. **`instrument check`** — честность измерительных артефактов; требует
    отдельного решения о формате instrument-данных и конфигурации.
 
-Статус в таблице обновляется при финальной приёмке соответствующего bundle; до
-неё проверка остаётся `planned`.
+Статус в таблице отражает стадию жизненного цикла: `planned` — отдельного
+ADR/bundle ещё нет; `proposed` — ADR и/или OpenSpec bundle подготовлены, но
+контракт не принят; `accepted` — контракт принят до реализации; `implemented`
+— есть реализация, CI evidence и финальная приёмка поставки. До контрактной
+приёмки проверка не заявляется реализованной.
 
 ## Сознательные не-цели
 

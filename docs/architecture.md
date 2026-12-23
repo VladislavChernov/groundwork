@@ -35,6 +35,15 @@
 bundle перенесён в
 [`openspec/changes/archive/2026-12-22-add-agents-static/`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md).
 
+Проверка `docs.consistency` предложена ADR-0005
+([`decisions/0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md),
+статус: предложено); OpenSpec bundle —
+[`openspec/changes/add-docs-consistency/`](../openspec/changes/add-docs-consistency/proposal.md).
+Контракт не принят, реализация не начата: CLI, релизный пакет и набор CI jobs
+не меняются. Предложенная граница — подкоманда существующего checks CLI для
+read-only проверки явного реестра снятых символов/лексики, probes и исключений
+без нового бинарника, слоя или зависимости от harness.
+
 Если описание в README, отдельной инструкции или change bundle расходится с
 этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
 производные документы. Канонический контракт поведения при этом хранится не
@@ -77,7 +86,8 @@ groundwork
 │       ├── docs.links
 │       ├── profiles and approval bindings
 │       ├── self-check (внутренний/опциональный)
-│       └── agents.static (реализовано и принято 2026-12-22, ADR-0003)
+│       ├── agents.static (реализовано и принято 2026-12-22, ADR-0003)
+│       └── docs.consistency (предложено, ADR-0005; не реализовано)
 ├── portable harness (ADR-0002)
 │   ├── BOOTSTRAP.md — агентская инструкция первичной установки
 │   ├── каталог частей + manifest.json
@@ -106,6 +116,7 @@ groundwork
 | **Profile authoring** | Инструкции человеку и LLM по подготовке draft profile и evidence | `docs/llm-profile-authoring.md`, `docs/profile-schema.md`, `docs/docs-links.md` | Вне runtime; core LLM не вызывает |
 | **Self-check** | Регрессионная проверка собственных profiles, fixtures и expected results | `internal/selfcheck/`, `internal/testdata/selfcheck/`, `docs/self-check.md`, CI job `self-check` | Внутренний/опциональный инструмент; подкоманда `groundwork self-check`, не отдельный бинарник |
 | **`agents.static`** | Read-only статическая проверка управляемого блока правил в файлах инструкций агента и существования объявленных ссылок по явному проектному конфигу | `internal/checks/agentsstatic/`, `cmd/groundwork/`, `.groundwork/agents-static.json`, `docs/agents-static.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-22; контракт сведён в [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. Вызов `groundwork agents.static`; без LLM, сети и harness runtime |
+| **`docs.consistency`** | Предложенная read-only проверка реестра снятых символов/лексики в одном месте, возврата снятого символа, meta-guard «правило ещё ловит» через probes и явных исключений с обнаружением неиспользованных | Не реализовано; пути появятся после contract acceptance. Планируемая подкоманда `groundwork docs.consistency` и проектный конфиг `.groundwork/docs-consistency.json` — в пределах ADR-0005 и bundle [`add-docs-consistency`](../openspec/changes/add-docs-consistency/proposal.md) | `proposed`: ADR-0005 и OpenSpec bundle подготовлены, ожидается contract acceptance; CLI, релизный пакет и CI jobs не меняются |
 | **`core-rules`** | Обязательный минимум обобщённых переносимых правил | каталог частей harness (`harness/core-rules/…`) | Реализовано в v0.4.0 (ADR-0002) |
 | **Agent adapters** | Нейтральный baseline и OpenCode-адаптер; честное описание ограничений | `harness/adapters/…`, `.opencode/` | Реализовано в v0.4.0 (ADR-0002) |
 | **`docs-links` setup skill** | Агентская настройка `docs.links` под проект: поиск семейств, черновик `profile.json`, запуск проверки и помощь с approval | `harness/docs-links/…` (Markdown + шаблон профиля), `.opencode/skills/docs-links/` | Реализовано в v0.4.0 (ADR-0002) |
@@ -134,6 +145,10 @@ groundwork
   статическая проверка управляемого блока правил в `targets` против
   `canonical_source` и существования `references` по явному конфигу проекта.
   Read-only, без LLM, сети, запуска генераторов и зависимости от harness.
+- `groundwork docs.consistency` (предложено ADR-0005, не реализовано) —
+  планируемая подкоманда для проверки реестра снятых символов/лексики, probes и
+  исключений по явному проектному конфигу; до contract acceptance CLI не
+  меняется и команда не заявляется доступной.
 
 ## Переносимый harness
 
@@ -290,6 +305,10 @@ docs/docs-links.md
 - `agents.static` (реализовано) не зависит от harness runtime, OpenCode, сети
   или LLM; `canonical_source`, `markers`, `targets` и `references` задаются
   только проектным конфигом, а не значениями по умолчанию ядра.
+- Предложенная `docs.consistency` (ADR-0005, не реализована) проектируется как
+  read-only подкоманда того же checks CLI без зависимости от harness runtime,
+  сети, LLM и внешних команд; реестр, область, селекторы и исключения задаются
+  только проектным конфигом.
 - Harness может вызывать checks CLI или watcher как отдельные процессы, но
   checks core не вызывает harness.
 - `groundwork-ci-watch` не зависит от bootstrap-инструкции; bootstrap может
