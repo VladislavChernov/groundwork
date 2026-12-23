@@ -30,8 +30,12 @@
   [`docs/docs-consistency.md`](docs/docs-consistency.md) и шаг `Check docs
   consistency` (`./bin/groundwork docs.consistency`) в существующем CI job
   `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
-  изменялись. Финальная приёмка поставки ещё не подтверждена: статус остаётся
-  `accepted`, каноническая спецификация и архив bundle не созданы.
+  изменялись. CI verification пройдена в run `51341749429`
+  (https://github.com/VladislavChernov/groundwork/actions/runs/51341749429,
+  коммит `c839ce4`, PR #47): все 14 jobs `success`, включая `bootstrap macos`;
+  watcher вернул `state: success`, exit `0`. Финальная приёмка поставки ещё не
+  подтверждена: статус остаётся `accepted`, каноническая спецификация и архив
+  bundle не созданы.
 
 ### 2026-12-22
 

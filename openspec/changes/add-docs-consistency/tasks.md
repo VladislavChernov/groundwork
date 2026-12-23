@@ -214,12 +214,28 @@
   `column: 20`, exit `1`) и `testdata/unused-exception` (`unused_exception`,
   `line: null`, `column: null`, exit `1`) проверены в `TestRunFixtures` и
   `TestDocsConsistencyExitCodesAndFixtures`.
-- [ ] 14. Добавить шаг `groundwork docs.consistency` в существующий CI job
+- [x] 14. Добавить шаг `groundwork docs.consistency` в существующий CI job
   `build, vet, test` в `.github/workflows/verify.yml`; не добавлять новый job
   и не изменять список jobs в `.groundwork/ci-watch.json`. Подтвердить
   требуемые CI jobs и детерминированный watcher для head PR согласно политике
-  репозитория. Evidence: заполнить ссылкой на workflow diff, run id/URL,
-  состоянием watcher и списком jobs.
+  репозитория.
+  **Evidence (2026-12-23):** в `.github/workflows/verify.yml` в существующем job
+  `build, vet, test` добавлен шаг `Check docs consistency`
+  (`run: ./bin/groundwork docs.consistency`); новый job не добавлялся,
+  `.groundwork/ci-watch.json` и набор из 14 jobs не изменялись. Коммит
+  `c839ce43092fc251e1d933df7499c53f894cb64a`, PR #47, workflow `verify`
+  (`pull_request`), run `51341749429`
+  (https://github.com/VladislavChernov/groundwork/actions/runs/51341749429):
+  `status: completed`, `conclusion: success`, все 14 jobs `success` —
+  `gofmt`, `build, vet, test`, `self-check`, `cross-compile linux/amd64`,
+  `cross-compile linux/arm64`, `cross-compile windows/amd64`,
+  `cross-compile windows/arm64`, `cross-compile darwin/amd64`,
+  `cross-compile darwin/arm64`, `release-package`, `release-verify`,
+  `bootstrap linux`, `bootstrap windows`, `bootstrap macos`. Детерминированный
+  watcher на head SHA `c839ce43092fc251e1d933df7499c53f894cb64a`: `state:
+  success`, exit `0`, `run_id: 51341749429`, выбранные 13 non-macOS jobs
+  `completed/success`; весь run и job `bootstrap macos` дополнительно
+  подтверждены через GitHub API как `completed/success`.
 - [x] 15. Обновить документацию реализации: создать публичное описание
   `docs/docs-consistency.md` (CLI, конфиг, область, семантика поиска, probes,
   исключения, JSON, exit codes, границы), добавить ссылки в `README.md` и

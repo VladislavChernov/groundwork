@@ -32,8 +32,11 @@
 - Подкоманда `docs.consistency` добавлена в единый `groundwork`: реализация,
   тесты, fixtures, проектный конфиг `.groundwork/docs-consistency.json` и шаг
   `Check docs consistency` в существующем CI job `build, vet, test`.
-  Финальная приёмка поставки ещё не подтверждена; до неё статус остаётся
-  `accepted`, каноническая спецификация и архив bundle не создаются.
+  CI-прогон run `51341749429` (PR #47, коммит `c839ce4`) завершён успешно:
+  все 14 jobs зелёные, включая `bootstrap macos`; watcher вернул
+  `state: success`, exit `0`. Финальная приёмка поставки ещё не подтверждена;
+  до неё статус остаётся `accepted`, каноническая спецификация и архив bundle
+  не создаются.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
