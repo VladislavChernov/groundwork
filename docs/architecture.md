@@ -9,9 +9,8 @@
 компонентов, границы слоёв и варианты независимого использования в пределах
 инвариантов верхнеуровневого SSOT — [`PROJECT.md`](../PROJECT.md). Иерархия
 источников и делегирование зафиксированы ADR-0004
-([`decisions/0004-project-ssot.md`](decisions/0004-project-ssot.md), статус:
-предложено). История почему решения были приняты хранится в
-[`decisions/`](decisions/).
+([`decisions/0004-project-ssot.md`](decisions/0004-project-ssot.md)). История
+почему решения были приняты хранится в [`decisions/`](decisions/).
 
 Границы переносимого harness, агентского bootstrap, модуля `docs-links` и
 настраиваемого CI watcher зафиксированы ADR-0002
