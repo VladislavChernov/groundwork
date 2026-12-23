@@ -80,6 +80,10 @@ jobs:
         shell: bash
         run: ./bin/groundwork agents.static
 
+      - name: Check docs consistency
+        shell: bash
+        run: ./bin/groundwork docs.consistency
+
       - name: Check harness sync and POSIX-only scripts
         shell: bash
         run: |

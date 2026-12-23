@@ -1,6 +1,6 @@
 # ADR-0005: проверка снятых символов и лексики `docs.consistency`
 
-**Статус:** предложено
+**Статус:** принято
 **Дата:** 2026-12-23
 
 ## Контекст
@@ -190,18 +190,18 @@ LLM-authoring workflow, который требовал бы отдельног�
 
 ## Следствия
 
-- В `openspec/changes/add-docs-consistency/` подготовлен предложенный bundle:
-  proposal, design, delta spec и задачи; `docs.consistency` получает статус
-  `proposed` в `PROJECT.md`, `docs/architecture.md`, `docs/concept.md`,
-  `docs/goals.md`, `README.md` и `openspec/project.md`.
-- До отдельного contract acceptance реализация не начинается, файл
-  `contract-acceptance.md` не создаётся, код и проектный конфиг
-  `.groundwork/docs-consistency.json` не добавляются.
-- После принятия контракта и реализации `docs.consistency` станет подкомандой
-  существующего `groundwork`; `docs.links`, `agents.static`, `self-check`,
-  harness, `groundwork-ci-watch`, релизный пакет и набор из 14 CI jobs не
-  меняются. Добавление шага dogfood-проверки планируется в существующий job
-  `build, vet, test`, без нового job и без изменения `.groundwork/ci-watch.json`.
+- 2026-12-23 пользователь принял ADR-0005 и контракт `docs.consistency`;
+  принятие зафиксировано в
+  [`contract-acceptance.md`](../../openspec/changes/add-docs-consistency/contract-acceptance.md).
+  `docs.consistency` получает статус `accepted` в `PROJECT.md`,
+  `docs/architecture.md`, `docs/concept.md`, `docs/goals.md`, `README.md` и
+  `openspec/project.md`; реализация начинается по задачам bundle.
+- После реализации и финальной приёмки поставки `docs.consistency` станет
+  подкомандой существующего `groundwork`; `docs.links`, `agents.static`,
+  `self-check`, harness, `groundwork-ci-watch`, релизный пакет и набор из 14 CI
+  jobs не меняются. Шаг dogfood-проверки добавляется в существующий job
+  `build, vet, test`, без нового job и без изменения
+  `.groundwork/ci-watch.json`.
 - Границы первого среза: исключения только на точный файл и один `term_id`, без
   glob/line-range исключений, регулярных выражений, стемминга, синонимов,
   морфологии и Unicode case folding; файлы сканируются как байты без разбора

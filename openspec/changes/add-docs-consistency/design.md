@@ -2,11 +2,12 @@
 
 Architecture context: граница предложена ADR-0005
 ([`docs/decisions/0005-docs-consistency-check.md`](../../../docs/decisions/0005-docs-consistency-check.md),
-статус: предложено) и отражена в
-[`docs/architecture.md`](../../../docs/architecture.md). Этот design
-описывает предлагаемое поведение до contract acceptance; каноническая
-спецификация появляется только после реализации, финальной приёмки поставки и
-архивирования bundle.
+статус: принято) и отражена в
+[`docs/architecture.md`](../../../docs/architecture.md). Этот design описывает
+принятое поведение; контракт принят 2026-12-23
+([`contract-acceptance.md`](contract-acceptance.md)), реализация добавлена и
+ожидает финальной приёмки поставки. Каноническая спецификация появляется только
+после финальной приёмки и архивирования bundle.
 
 ## Границы решения
 

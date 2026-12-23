@@ -1,0 +1,54 @@
+{
+  "schema_version": "groundwork-docs-consistency-config-v1",
+  "root": "..",
+  "source_scope": {
+    "include_selectors": [
+      "*.md",
+      "docs/**/*.md",
+      "docs/**/*.json",
+      "openspec/**/*.md",
+      "harness/**/*.md",
+      "harness/**/*.json",
+      ".opencode/**/*.md",
+      "cmd/**/*.go",
+      "internal/**/*.go",
+      "tools/**/*.go",
+      "scripts/**/*.sh",
+      ".github/**/*.yml",
+      ".groundwork/*.json",
+      "go.mod"
+    ],
+    "exclude_selectors": [
+      {
+        "selector": ".groundwork/**",
+        "reason": "Project configuration files declare the retired-term registry and CI settings rather than live source scope."
+      },
+      {
+        "selector": "openspec/changes/archive/**",
+        "reason": "Archived change bundles are historical snapshots outside the live documentation scope."
+      },
+      {
+        "selector": "docs/harness/fixtures/**",
+        "reason": "Harness fixture snapshots preserve historical example text outside the live documentation scope."
+      }
+    ]
+  },
+  "retired": [
+    {
+      "id": "old-project-name",
+      "term": "archkit",
+      "reason": "Renamed to groundwork in commit a2f191f; the old project name must not return to live documentation, comments or scripts.",
+      "match": "word",
+      "case_sensitive": false,
+      "probes": ["archkit", "The ArchKit project"]
+    },
+    {
+      "id": "old-profile-schema",
+      "term": "archkit-profile-logical-v1",
+      "reason": "Replaced by the groundwork docs.links profile schema version; the old schema identifier must not return.",
+      "match": "word",
+      "case_sensitive": true,
+      "probes": ["archkit-profile-logical-v1"]
+    }
+  ]
+}

@@ -6,9 +6,11 @@ Architecture context: change добавляет подкоманду в суще
 [`docs/architecture.md`](../../../docs/architecture.md), решение —
 ADR-0005
 ([`docs/decisions/0005-docs-consistency-check.md`](../../../docs/decisions/0005-docs-consistency-check.md),
-статус: предложено). Это следующий срез выбранного пути развития полного
-anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). До отдельного
-contract acceptance реализация не начинается.
+статус: принято). Это следующий срез выбранного пути развития полного
+anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). Контракт принят
+2026-12-23
+([`contract-acceptance.md`](contract-acceptance.md)); реализация добавлена и
+ожидает финальной приёмки поставки.
 
 ## Почему
 

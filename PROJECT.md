@@ -147,12 +147,12 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md).
 - Harness, `ci-watcher`, `docs-links` setup skill и review gate реализованы и
   описаны каноническими specs в [`openspec/specs/`](openspec/specs/).
-- `docs.consistency` — `proposed`: реестр снятых символов/лексики в одном
-  месте, обнаружение возврата снятого символа, meta-guard «правило ещё ловит»
-  через probes и явные исключения с обнаружением неиспользованных. Подготовлены
-  ADR-0005 и OpenSpec bundle
+- `docs.consistency` — `accepted`: контракт принят 2026-12-23
+  ([`contract-acceptance.md`](openspec/changes/add-docs-consistency/contract-acceptance.md)),
+  реализация, тесты, fixtures и проектный конфиг добавлены по OpenSpec bundle
   [`add-docs-consistency`](openspec/changes/add-docs-consistency/proposal.md);
-  ожидается contract acceptance, реализация ещё не начата.
+  финальная приёмка поставки не подтверждена, поэтому статус остаётся
+  `accepted`.
 - Остальные исходные проверки — `planned`: `docs.asbuilt`, `docs.freshness`,
   `adr status`, `gate`, `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).

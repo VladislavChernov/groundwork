@@ -1,8 +1,9 @@
 # Спецификация: docs-consistency (delta)
 
-Предлагаемая delta capability `docs-consistency`. До contract acceptance и
-реализации это предложение, а не каноническая спецификация; `contract-
-acceptance.md` создаётся только после явного решения пользователя.
+Delta capability `docs-consistency`. Контракт принят 2026-12-23
+([`contract-acceptance.md`](../../contract-acceptance.md)), реализация добавлена и
+ожидает финальной приёмки поставки. До финальной приёмки и архивирования
+bundle это delta, а не каноническая спецификация.
 
 ## ADDED Requirements
 

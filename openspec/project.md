@@ -39,20 +39,24 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 Продуктовая цель, возможные части и порядок работ зафиксированы в
 `docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
 Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
-реализованы `docs.links` и `agents.static`, `docs.consistency` предложен
+реализованы `docs.links` и `agents.static`, `docs.consistency` принят
 (ADR-0005 и bundle
 [`add-docs-consistency`](../openspec/changes/add-docs-consistency/proposal.md),
-контракт не принят, реализация не начата), остальные запланированы.
+контракт принят 2026-12-23, реализация добавлена и ожидает финальной приёмки),
+остальные запланированы.
 `agents.static` (ADR-0003): ADR и контракт приняты 2026-12-22, реализация
 проверена в CI (PR #45, все 14 jobs зелёные) и принята в поставке 2026-12-22.
 Delta сведена в `openspec/specs/agents-static/spec.md`, bundle перенесён в
 `openspec/changes/archive/2026-12-22-add-agents-static/`.
 
-`docs.consistency` подготовлен как `proposed`: ADR-0005
-(`docs/decisions/0005-docs-consistency-check.md`, статус: предложено) и
+`docs.consistency` находится в статусе `accepted`: ADR-0005
+(`docs/decisions/0005-docs-consistency-check.md`, статус: принято) и контракт
+приняты 2026-12-23
+([`contract-acceptance.md`](../openspec/changes/add-docs-consistency/contract-acceptance.md));
 OpenSpec bundle `openspec/changes/add-docs-consistency/` (proposal, design,
-delta spec, задачи). Contract acceptance ещё не выполнен, реализация не
-начата; CLI, релизный пакет и набор CI jobs не меняются.
+delta spec, задачи): реализация, тесты, fixtures и проектный конфиг добавлены.
+Финальная приёмка поставки, канонизация спецификации и архивирование bundle
+ещё не выполнены; CLI, релизный пакет и набор CI jobs не меняются.
 
 ## Разделение слоёв
 
@@ -63,11 +67,11 @@ delta spec, задачи). Contract acceptance ещё не выполнен, р�
   `BOOTSTRAP.md`, без Go-установщика и lifecycle;
 - machine-checkable — checks, profiles и evidence.
 
-`groundwork` остаётся единым checks CLI (`docs.links`, `agents.static` и
-внутренний/опциональный `self-check`); отдельные harness-бинарники
-(`groundwork-ci-watch`) и bootstrap-материалы не смешиваются с core. Harness
-может вызывать checks как отдельный процесс, но checks core не зависит от
-harness.
+`groundwork` остаётся единым checks CLI (`docs.links`, `agents.static`,
+`docs.consistency` и внутренний/опциональный `self-check`); отдельные
+harness-бинарники (`groundwork-ci-watch`) и bootstrap-материалы не смешиваются с
+core. Harness может вызывать checks как отдельный процесс, но checks core не
+зависит от harness.
 
 ## Структура OpenSpec
 

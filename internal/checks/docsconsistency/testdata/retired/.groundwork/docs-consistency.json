@@ -1,0 +1,19 @@
+{
+  "schema_version": "groundwork-docs-consistency-config-v1",
+  "root": "..",
+  "source_scope": {
+    "include_selectors": ["docs/**"],
+    "exclude_selectors": []
+  },
+  "retired": [
+    {
+      "id": "legacy-name",
+      "term": "legacy-name",
+      "reason": "Renamed to current-name; the old name is misleading.",
+      "match": "substring",
+      "case_sensitive": false,
+      "probes": ["legacy-name"]
+    }
+  ],
+  "exceptions": []
+}

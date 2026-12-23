@@ -2,6 +2,37 @@
 
 ## Не выпущено
 
+### 2026-12-23
+
+- Реализована подкоманда `groundwork docs.consistency [--config] [--root]
+  [--output] [--pretty]` в существующем едином checks CLI без нового бинарника,
+  слоя или релизного артефакта. Конфиг `groundwork-docs-consistency-config-v1`
+  строго валидируется (UTF-8 JSON без BOM, закрытые поля, уникальные члены,
+  root-relative `root` и селекторы, реестр `retired`, probes, исключения);
+  по умолчанию используется `.groundwork/docs-consistency.json`, discovery и
+  встроенных предметных значений нет.
+- Реализованы preflight конфига, meta-guard probes, выбора корня, области с
+  объединением include-селекторов и приоритетом exclude-селекторов, чтения
+  выбранных файлов, побайтового поиска `substring`/`word` с ASCII-границами и
+  ASCII-only case folding, подавления исключениями и обнаружения
+  неиспользованных исключений. Findings: `retired_term_found`,
+  `unused_exception`; ошибки: `config_unreadable`, `invalid_configuration`,
+  `probe_not_matched`, `root_invalid`, `include_selector_no_match`,
+  `exclude_selector_no_match`, `empty_scope`, `input_unreadable`.
+- Результат `groundwork-docs-consistency-result-v1` детерминирован: JSON с
+  `status`, `findings`, `errors`, `excluded_sources`, `summary`, коды
+  завершения `0`/`1`/`2`, детерминированная сортировка, инвариант счётчиков,
+  отсутствие временных меток и машинных путей; `--output` не может
+  перезаписать конфиг или выбранный/исключённый исходный файл. Проверка
+  read-only: без LLM, сети, внешних команд и зависимости от harness.
+- Добавлены unit/CLI-тесты, fixtures `clean`, `retired`, `unused-exception`,
+  проектный конфиг `.groundwork/docs-consistency.json`, публичное описание
+  [`docs/docs-consistency.md`](docs/docs-consistency.md) и шаг `Check docs
+  consistency` (`./bin/groundwork docs.consistency`) в существующем CI job
+  `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
+  изменялись. Финальная приёмка поставки ещё не подтверждена: статус остаётся
+  `accepted`, каноническая спецификация и архив bundle не созданы.
+
 ### 2026-12-22
 
 - Реализована подкоманда `groundwork agents.static [--config] [--root]
