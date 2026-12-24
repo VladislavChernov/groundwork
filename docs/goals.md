@@ -1,7 +1,8 @@
 # Цели и карта проверок groundwork
 
 **Статус:** детальная продуктовая карта исходных проверок. Актуально на
-2026-12-23 (после v0.4.0; поставка `docs.consistency` принята 2026-12-23).
+2026-12-24 (после v0.4.0; поставка `docs.consistency` принята 2026-12-23,
+`docs.freshness` предложен).
 **Верхнеуровневый SSOT:** [`PROJECT.md`](../PROJECT.md).
 **Общий концепт и глобальный план:** [`concept.md`](concept.md).
 **Не является:** верхнеуровневым или архитектурным SSOT, поведенческим
@@ -66,7 +67,7 @@
 | `docs.links` | `implemented` | Profile-defined структурные ссылки и их разрешение по каталогам записей; guard собственного покрытия через `self-check`. Вне scope: семантика, внешние URL, as-built ссылки, consistency/freshness и оценка LLM. |
 | `docs.consistency` | `implemented` | Реестр снятых символов/лексики в одном месте, обнаружение возврата снятого символа, meta-guard «правило ещё ловит» через probes и явные исключения с обнаружением неиспользованных. ADR-0005 ([`0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md), статус: принято) и контракт приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)); реализация проверена в CI (PR #47, run `51341749429`, все 14 jobs зелёные) и принята в поставке 2026-12-23. Каноническая спецификация — [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md), bundle [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md) архивирован. |
 | `docs.asbuilt` | `planned` | Ссылки вида `file.py:line-range` указывают на существующий диапазон строк; смысл ссылки не проверяется. Не начато. |
-| `docs.freshness` | `planned` | Версии/даты в шапках против факта изменения, существование файлов из навигационных таблиц, счётчик ADR в шапке лога. Не начато. |
+| `docs.freshness` | `proposed` | Версии/даты/счётчики в шапках против объявленных детерминированных источников и существование локальных целей навигационных таблиц. Подготовлены ADR-0006 ([`0006-docs-freshness-check.md`](decisions/0006-docs-freshness-check.md), статус: предложено) и OpenSpec bundle [`add-docs-freshness`](../openspec/changes/add-docs-freshness/proposal.md); ожидается contract acceptance, реализация не начата. |
 | `agents static` | `implemented` | Управляемый блок правил в файлах инструкций агента не дублируется, совпадает с каноническим источником, объявленные ссылки на генераторы/скрипты существуют. Реализовано как `agents.static`: ADR-0003 принято, контракт подтверждён 2026-12-22, реализация проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)) и принята в поставке 2026-12-22. Каноническая спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. |
 | `gate` | `planned` | Изменённые файлы → области → тесты; неизвестная область → полный прогон; пустой список файлов не успех; frozen-зависимости из lock-файла; явные не-цели. Текущий CI гоняет фиксированную матрицу `verify.yml`, а не area-gate. |
 | `adr status` | `planned` | Статусы `Accepted`/`Draft`/`Superseded`, непрерывность цепочек `Superseded by ...`, словарь решений и evidence-статусы. Политика есть в ADR и review gate, автоматической проверки нет. |
@@ -108,9 +109,14 @@ delta сведена в каноническую спецификацию, bundl
    delta сведена в
    [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md),
    bundle архивирован.
-3. **`docs.freshness`** и **`adr status`** — более дешёвые проверки гигиены
-   документации и жизненного цикла решений; опираются на OpenSpec/ADR-структуру
-   репозитория.
+3. **`docs.freshness`** — `proposed`: гигиена версий/дат/счётчиков в шапках и
+   навигационных таблиц; ADR-0006
+   ([`0006-docs-freshness-check.md`](decisions/0006-docs-freshness-check.md))
+   и OpenSpec bundle
+   [`add-docs-freshness`](../openspec/changes/add-docs-freshness/proposal.md)
+   подготовлены, ожидается contract acceptance, реализация не начата.
+   **`adr status`** — `planned`: проверки жизненного цикла решений; опираются
+   на OpenSpec/ADR-структуру репозитория, отдельного ADR/bundle ещё нет.
 4. **`docs.asbuilt`** — ссылки на диапазоны строк исходников как evidence без
    проверки смысла.
 5. **`gate`** — изменённые файлы → области → тесты; интеграция с CI и

@@ -1,7 +1,7 @@
 # groundwork: единый SSOT проекта
 
 **Статус:** действующий SSOT проекта (принят 2026-12-23, ADR-0004).
-**Дата:** 2026-12-23.
+**Дата:** 2026-12-24.
 **Область:** назначение проекта, границы, инварианты, статусы, текущее
 состояние и иерархия источников истины.
 
@@ -131,7 +131,7 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
 
 ## Текущее состояние
 
-Актуально на 2026-12-23.
+Актуально на 2026-12-24.
 
 - Опубликован релиз `v0.4.0`: checks CLI `groundwork` с `docs.links` и
   `self-check`, переносимый harness с каталогом частей и bootstrap-матрицей,
@@ -158,8 +158,16 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md);
   bundle перенесён в
   [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
-- Остальные исходные проверки — `planned`: `docs.asbuilt`, `docs.freshness`,
-  `adr status`, `gate`, `instrument check`. Порядок и детали — в
+- `docs.freshness` — `proposed`: read-only проверка версий/дат/счётчиков в
+  шапках документов против объявленных детерминированных источников,
+  существования локальных целей навигационных таблиц и закрытых findings/errors
+  по явному проектному конфигу. Подготовлены ADR-0006
+  ([`docs/decisions/0006-docs-freshness-check.md`](docs/decisions/0006-docs-freshness-check.md),
+  статус: предложено) и OpenSpec bundle
+  [`add-docs-freshness`](openspec/changes/add-docs-freshness/proposal.md);
+  ожидается contract acceptance, реализация не начата.
+- Остальные исходные проверки — `planned`: `docs.asbuilt`, `adr status`,
+  `gate`, `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).
 - `candidate`: aggregate `groundwork check`, публичный Go-библиотечный API,
   дополнительные адаптеры агентов и CI-провайдеры.

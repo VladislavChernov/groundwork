@@ -40,6 +40,12 @@
   bundle перенесён в
   [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md);
   статус — `implemented`.
+- Проверка `docs.freshness` предложена: подготовлены ADR-0006
+  ([`docs/decisions/0006-docs-freshness-check.md`](docs/decisions/0006-docs-freshness-check.md),
+  статус: предложено) и OpenSpec bundle
+  [`add-docs-freshness`](openspec/changes/add-docs-freshness/proposal.md)
+  (proposal, design, delta spec, задачи). Ожидается contract acceptance;
+  реализация не начата, CLI, релизный пакет и набор CI jobs не менялись.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -69,8 +75,10 @@
 [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
 bundle перенесён в
 [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
-Остальные пять проверок
-(`docs.asbuilt`, `docs.freshness`, `gate`, `adr status`, `instrument check`)
+`docs.freshness` предложен: ADR-0006 и OpenSpec bundle
+[`add-docs-freshness`](openspec/changes/add-docs-freshness/proposal.md)
+подготовлены, контракт ещё не принят и реализация не начата. Остальные четыре
+проверки (`docs.asbuilt`, `adr status`, `gate`, `instrument check`)
 запланированы. Контракт `agents.static` принят пользователем 2026-12-22
 (ADR-0003, bundle
 [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)).
@@ -215,8 +223,8 @@ scan-affecting определениям семейств. Правка этих 
   варианты использования только нужной части проекта.
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
   включая ADR-0002 о переносимом harness и bootstrap, ADR-0003 о
-  `agents.static`, ADR-0004 о едином проектном SSOT и принятый ADR-0005 о
-  `docs.consistency`.
+  `agents.static`, ADR-0004 о едином проектном SSOT, принятый ADR-0005 о
+  `docs.consistency` и предложенный ADR-0006 о `docs.freshness`.
 
 ## Проверка на внешних репозиториях
 
