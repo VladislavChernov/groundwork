@@ -11,7 +11,7 @@
 `groundwork-ci-watch`. Machine-checkable слой остаётся единым checks CLI
 `groundwork` с подкомандами [`docs.links`](docs/docs-links.md),
 [`agents.static`](docs/agents-static.md), [`docs.consistency`](docs/docs-consistency.md),
-`self-check`, `version` и `help`.
+[`docs.freshness`](docs/docs-freshness.md), `self-check`, `version` и `help`.
 
 ## Статус
 
@@ -40,12 +40,17 @@
   bundle перенесён в
   [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md);
   статус — `implemented`.
-- Проверка `docs.freshness` предложена: подготовлены ADR-0006
-  ([`docs/decisions/0006-docs-freshness-check.md`](docs/decisions/0006-docs-freshness-check.md),
-  статус: предложено) и OpenSpec bundle
+- Контракт `docs.freshness` принят 2026-12-24
+  ([`contract-acceptance.md`](openspec/changes/add-docs-freshness/contract-acceptance.md)):
+  ADR-0006 (статус: принято) и OpenSpec bundle
   [`add-docs-freshness`](openspec/changes/add-docs-freshness/proposal.md)
-  (proposal, design, delta spec, задачи). Ожидается contract acceptance;
-  реализация не начата, CLI, релизный пакет и набор CI jobs не менялись.
+  подготовлены. Реализация добавлена в единый `groundwork`: подкоманда
+  `docs.freshness`, тесты, fixtures, проектный конфиг
+  `.groundwork/docs-freshness.json`, реестр
+  [`docs/decisions/README.md`](docs/decisions/README.md), публичное описание
+  [`docs/docs-freshness.md`](docs/docs-freshness.md) и шаг
+  `Check docs freshness` в существующем CI job `build, vet, test`. CI-проверка
+  и финальная приёмка поставки ожидаются; статус остаётся `accepted`.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -75,11 +80,17 @@
 [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
 bundle перенесён в
 [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
-`docs.freshness` предложен: ADR-0006 и OpenSpec bundle
+`docs.freshness` — `accepted`: контракт зафиксирован 2026-12-24
+([`contract-acceptance.md`](openspec/changes/add-docs-freshness/contract-acceptance.md)),
+ADR-0006 (статус: принято) и OpenSpec bundle
 [`add-docs-freshness`](openspec/changes/add-docs-freshness/proposal.md)
-подготовлены, контракт ещё не принят и реализация не начата. Остальные четыре
-проверки (`docs.asbuilt`, `adr status`, `gate`, `instrument check`)
-запланированы. Контракт `agents.static` принят пользователем 2026-12-22
+подготовлены. Реализация добавлена 2026-12-24 в единый `groundwork`
+(подкоманда `docs.freshness`, проектный конфиг
+`.groundwork/docs-freshness.json`, описание
+[`docs/docs-freshness.md`](docs/docs-freshness.md) и шаг `Check docs freshness`
+в существующем CI job); CI-проверка и финальная приёмка поставки ожидаются.
+Остальные четыре проверки
+(`docs.asbuilt`, `adr status`, `gate`, `instrument check`) запланированы. Контракт `agents.static` принят пользователем 2026-12-22
 (ADR-0003, bundle
 [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)).
 
@@ -172,6 +183,19 @@ Exit codes: `0` — clean, `1` — findings, `2` — ошибка входа и�
 конфига, результат и границы описаны в
 [`docs/docs-consistency.md`](docs/docs-consistency.md).
 
+Проверка объявленных утверждений в шапках и целей навигационных таблиц по
+явному конфигу проекта:
+
+```sh
+./groundwork docs.freshness --config path/to/docs-freshness.json
+```
+
+Без `--config` используется `.groundwork/docs-freshness.json` относительно
+текущего каталога. Проверка read-only: не вызывает LLM, не обращается к сети,
+не запускает `git` и внешние команды и не зависит от harness. Флаги `--root`,
+`--output`, `--pretty`, формат конфига, источники, результат и границы описаны в
+[`docs/docs-freshness.md`](docs/docs-freshness.md).
+
 Настроить профиль под проект помогает агентский skill модуля `docs-links`:
 он сканирует `docs/` и Markdown-файлы, находит семейства ссылок и реестры,
 предлагает черновик профиля и запускает `groundwork docs.links`, не одобряя
@@ -217,6 +241,8 @@ scan-affecting определениям семейств. Правка этих 
   управляемого блока правил агента, проектный конфиг, результат и границы.
 - [`docs/docs-consistency.md`](docs/docs-consistency.md) — проверка реестра
   снятых символов и лексики, config, probes, исключения, результат и границы.
+- [`docs/docs-freshness.md`](docs/docs-freshness.md) — проверка утверждений в
+  шапках и целей навигационных таблиц, config, источники, результат и границы.
 - [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
   плюсы и минусы решений и отложенные расширения.
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
@@ -224,7 +250,7 @@ scan-affecting определениям семейств. Правка этих 
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
   включая ADR-0002 о переносимом harness и bootstrap, ADR-0003 о
   `agents.static`, ADR-0004 о едином проектном SSOT, принятый ADR-0005 о
-  `docs.consistency` и предложенный ADR-0006 о `docs.freshness`.
+  `docs.consistency` и принятый ADR-0006 о `docs.freshness`.
 
 ## Проверка на внешних репозиториях
 

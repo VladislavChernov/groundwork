@@ -39,10 +39,13 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 Продуктовая цель, возможные части и порядок работ зафиксированы в
 `docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
 Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
-реализованы `docs.links`, `agents.static` и `docs.consistency`, `docs.freshness`
-предложен (ADR-0006 и bundle
-[`add-docs-freshness`](../openspec/changes/add-docs-freshness/proposal.md),
-контракт не принят, реализация не начата), остальные запланированы.
+реализованы `docs.links`, `agents.static` и `docs.consistency`. Для
+`docs.freshness` контракт принят 2026-12-24
+([`contract-acceptance.md`](../openspec/changes/add-docs-freshness/contract-acceptance.md),
+ADR-0006 и bundle
+[`add-docs-freshness`](../openspec/changes/add-docs-freshness/proposal.md)), а
+реализация добавлена 2026-12-24; CI verification и финальная приёмка поставки
+ожидаются, остальные проверки запланированы.
 `agents.static` (ADR-0003): ADR и контракт приняты 2026-12-22, реализация
 проверена в CI (PR #45, все 14 jobs зелёные) и принята в поставке 2026-12-22.
 Delta сведена в `openspec/specs/agents-static/spec.md`, bundle перенесён в
@@ -59,11 +62,15 @@ fixtures и проектный конфиг добавлены, CI verification 
 `openspec/changes/archive/2026-12-23-add-docs-consistency/`; CLI, релизный
 пакет и набор CI jobs не менялись.
 
-`docs.freshness` подготовлен как `proposed`: ADR-0006
-(`docs/decisions/0006-docs-freshness-check.md`, статус: предложено) и OpenSpec
-bundle `openspec/changes/add-docs-freshness/` (proposal, design, delta spec,
-задачи). Contract acceptance ещё не выполнен, реализация не начата; CLI,
-релизный пакет и набор CI jobs не меняются.
+`docs.freshness` — `accepted`: ADR-0006
+(`docs/decisions/0006-docs-freshness-check.md`, статус: принято) и контракт
+приняты 2026-12-24
+([`contract-acceptance.md`](../openspec/changes/add-docs-freshness/contract-acceptance.md));
+OpenSpec bundle `openspec/changes/add-docs-freshness/` (proposal, design,
+delta spec, задачи) подготовлен, реализация, тесты, fixtures, проектный
+конфиг и публичное описание добавлены 2026-12-24; CI verification и
+финальная приёмка поставки ожидаются. Новый бинарник, релизный пакет и набор
+CI jobs не вводятся.
 
 ## Разделение слоёв
 
@@ -75,10 +82,10 @@ bundle `openspec/changes/add-docs-freshness/` (proposal, design, delta spec,
 - machine-checkable — checks, profiles и evidence.
 
 `groundwork` остаётся единым checks CLI (`docs.links`, `agents.static`,
-`docs.consistency` и внутренний/опциональный `self-check`); отдельные
-harness-бинарники (`groundwork-ci-watch`) и bootstrap-материалы не смешиваются с
-core. Harness может вызывать checks как отдельный процесс, но checks core не
-зависит от harness.
+`docs.consistency`, `docs.freshness` и внутренний/опциональный `self-check`);
+отдельные harness-бинарники (`groundwork-ci-watch`) и bootstrap-материалы не
+смешиваются с core. Harness может вызывать checks как отдельный процесс, но
+checks core не зависит от harness.
 
 ## Структура OpenSpec
 

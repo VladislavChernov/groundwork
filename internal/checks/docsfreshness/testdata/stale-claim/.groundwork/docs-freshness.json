@@ -1,0 +1,24 @@
+{
+  "schema_version": "groundwork-docs-freshness-config-v1",
+  "root": "..",
+  "sources": [
+    {
+      "id": "release-version",
+      "kind": "trimmed_file",
+      "path": "VERSION"
+    }
+  ],
+  "header_claims": [
+    {
+      "path": "PROJECT.md",
+      "template": "**Дата:** {value}.",
+      "source": "release-version"
+    },
+    {
+      "path": "docs/guide.md",
+      "template": "**Версия:** {value}",
+      "source": "release-version"
+    }
+  ],
+  "navigation_tables": []
+}

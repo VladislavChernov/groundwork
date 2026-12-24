@@ -1,0 +1,40 @@
+{
+  "schema_version": "groundwork-docs-freshness-config-v1",
+  "root": "..",
+  "sources": [
+    {
+      "id": "release-version",
+      "kind": "trimmed_file",
+      "path": "VERSION"
+    },
+    {
+      "id": "latest-change-date",
+      "kind": "first_heading_date",
+      "path": "CHANGELOG.md"
+    },
+    {
+      "id": "zero-count",
+      "kind": "matching_line_count",
+      "path": "NOTES.md",
+      "match": "needle"
+    }
+  ],
+  "header_claims": [
+    {
+      "path": "docs/guide.md",
+      "template": "**Версия:** {value}",
+      "source": "release-version"
+    },
+    {
+      "path": "docs/guide.md",
+      "template": "**Дата:** {value}",
+      "source": "latest-change-date"
+    },
+    {
+      "path": "docs/guide.md",
+      "template": "**Совпадений:** {value}",
+      "source": "zero-count"
+    }
+  ],
+  "navigation_tables": []
+}

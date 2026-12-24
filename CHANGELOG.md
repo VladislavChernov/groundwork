@@ -2,6 +2,41 @@
 
 ## Не выпущено
 
+### 2026-12-24
+
+- Реализована подкоманда `groundwork docs.freshness [--config] [--root]
+  [--output] [--pretty]` в существующем едином checks CLI без нового бинарника,
+  слоя или релизного артефакта. Конфиг `groundwork-docs-freshness-config-v1`
+  строго валидируется (UTF-8 JSON без BOM, закрытые поля, уникальные члены,
+  root-relative `root` и объявленные пути, источники, утверждения,
+  навигационные таблицы); по умолчанию используется
+  `.groundwork/docs-freshness.json`, discovery и встроенных предметных значений
+  нет.
+- Реализованы preflight стадий конфиг → корень → объявленные входы → источники
+  → структура таблиц → findings с перечислением всех ошибок стадии, источники
+  `trimmed_file`, `first_heading_date` и `matching_line_count`, проверка
+  шаблонных утверждений `{value}` и разбор навигационных pipe-таблиц с
+  извлечением и нормализацией локальных root-relative целей. Findings:
+  `stale_header_claim`, `invalid_navigation_target`,
+  `missing_navigation_target`; ошибки: `config_unreadable`,
+  `invalid_configuration`, `root_invalid`, `input_unreadable`,
+  `source_value_unavailable`, `navigation_table_invalid`.
+- Результат `groundwork-docs-freshness-result-v1` детерминирован: JSON с
+  `status`, `findings`, `errors`, `summary`, коды завершения `0`/`1`/`2`,
+  детерминированная сортировка, отсутствие временных меток и машинных путей;
+  `--output` не может перезаписать конфиг, объявленный вход или нормализованную
+  цель навигационной таблицы, включая алиасы путей, жёсткие и символические
+  ссылки. Проверка read-only: без LLM, сети, git, mtime, внешних команд и
+  зависимости от harness.
+- Добавлены unit/CLI-тесты и fixtures `clean`, `stale-claim`, `navigation`,
+  `sources`, `missing-input`, `source-unavailable`, `bad-table`, проектный
+  конфиг `.groundwork/docs-freshness.json`, реестр
+  [`docs/decisions/README.md`](docs/decisions/README.md), публичное описание
+  [`docs/docs-freshness.md`](docs/docs-freshness.md) и шаг
+  `Check docs freshness` (`./bin/groundwork docs.freshness`) в существующем CI
+  job `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
+  изменялись.
+
 ### 2026-12-23
 
 - Реализована подкоманда `groundwork docs.consistency [--config] [--root]

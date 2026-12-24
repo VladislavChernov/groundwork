@@ -84,6 +84,10 @@ jobs:
         shell: bash
         run: ./bin/groundwork docs.consistency
 
+      - name: Check docs freshness
+        shell: bash
+        run: ./bin/groundwork docs.freshness
+
       - name: Check harness sync and POSIX-only scripts
         shell: bash
         run: |
