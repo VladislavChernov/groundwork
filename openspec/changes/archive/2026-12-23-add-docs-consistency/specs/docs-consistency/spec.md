@@ -1,9 +1,11 @@
 # Спецификация: docs-consistency (delta)
 
 Delta capability `docs-consistency`. Контракт принят 2026-12-23
-([`contract-acceptance.md`](../../contract-acceptance.md)), реализация добавлена и
-ожидает финальной приёмки поставки. До финальной приёмки и архивирования
-bundle это delta, а не каноническая спецификация.
+([`contract-acceptance.md`](../../contract-acceptance.md)); реализация, тесты
+и fixtures проверены в CI, финальная приёмка поставки получена 2026-12-23.
+Delta сведена в каноническую спецификацию
+[`openspec/specs/docs-consistency/spec.md`](../../../../../specs/docs-consistency/spec.md);
+этот файл сохранён в архиве как историческая delta.
 
 ## ADDED Requirements
 

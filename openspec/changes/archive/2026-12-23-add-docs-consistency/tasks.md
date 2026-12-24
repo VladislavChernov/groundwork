@@ -2,7 +2,7 @@
 
 Все пункты требуют фактической проверки. ADR-0005 и контракт `docs.consistency`
 приняты пользователем 2026-12-23; реализация добавлена по задачам ниже,
-финальная приёмка поставки ещё не подтверждена. Отметка `[x]` ставится только
+финальная приёмка поставки получена 2026-12-23. Отметка `[x]` ставится только
 после проверенного выполнения с указанным evidence.
 
 ## Документационное ревью и контракт
@@ -265,7 +265,7 @@
 
 ## Финальная приёмка и архивирование
 
-- [ ] 16. После зелёного CI провести implementation review и получить
+- [x] 16. После зелёного CI провести implementation review и получить
   отдельную явную финальную приёмку поставки пользователем; затем свести delta
   в каноническую `openspec/specs/docs-consistency/spec.md`, перенести полный
   bundle в
@@ -274,3 +274,26 @@
   `PROJECT.md`, `docs/concept.md`, `docs/goals.md` и `openspec/project.md`.
   Evidence: заполнить датой приёмки, результатами review, ссылкой на
   каноническую спецификацию, путём архива и обновлёнными статусами.
+  **Evidence (2026-12-23):** implementation review проведён после зелёного CI:
+  проверены строгий разбор конфига, приоритет preflight-стадий, семантика
+  селекторов, побайтовый поиск `substring`/`word` и ASCII case folding, probes,
+  исключения и `unused_exception`, форма результата и инварианты счётчиков,
+  `--output`/`--pretty`, защита от перезаписи входов, exit codes и изоляция;
+  блокирующих дефектов не выявлено. Пользователь подтвердил финальную приёмку
+  поставки 2026-12-23 формулировкой «делай. потом заполни handoff, что бы
+  следующая сессия знала с чего надо начинать работу и что мы вообще делаем».
+  Delta сведена в `openspec/specs/docs-consistency/spec.md`; полный bundle
+  перенесён в `openspec/changes/archive/2026-12-23-add-docs-consistency/`;
+  статус `docs.consistency` переведён в `implemented` в `PROJECT.md`,
+  `README.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/concept.md`,
+  `docs/goals.md`, `docs/docs-consistency.md`,
+  `docs/decisions/0005-docs-consistency-check.md` и `openspec/project.md`,
+  ссылки на delta заменены ссылками на каноническую спецификацию и архив.
+  CI evidence: run `51341749429` на коммите `c839ce4` — все 14 jobs `success`,
+  включая `bootstrap macos`; на head-коммитах `3dca8a3` и `524129a` все 13
+  non-macOS jobs `success`, `bootstrap macos` отменён после 15 минут без
+  runner и пропущен по явному решению пользователя от 2026-12-23. Локально
+  проверены `gofmt -l .`, `go vet ./...`, `go test ./... -count=1`,
+  `go build ./...`, dogfood `docs.consistency` (`clean`), `agents.static`,
+  `self-check`, `harness-validate`, относительные Markdown-ссылки, LF/no BOM и
+  отсутствие машинных абсолютных путей. PR #47 остаётся открытым и не смержен.

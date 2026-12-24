@@ -44,7 +44,7 @@
 
 | Блок | Что входит | Как распространяется | Предлагается при bootstrap |
 |---|---|---|---|
-| Machine-checkable checks | `groundwork`: `docs.links`, `agents.static`, `self-check`, `version`, `help` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: это не часть harness, а отдельный checks CLI; бинарник `groundwork` нужен, если выбран `docs-links` |
+| Machine-checkable checks | `groundwork`: `docs.links`, `agents.static`, `docs.consistency`, `self-check`, `version`, `help` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: это не часть harness, а отдельный checks CLI; бинарник `groundwork` нужен, если выбран `docs-links` |
 | CI watcher runtime | `groundwork-ci-watch` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: отдельный harness-бинарник; нужен, если выбран `ci-watcher` |
 | Workflow harness | `BOOTSTRAP.md`, `harness/manifest.json`, каталог частей `harness/` | агент устанавливает выбранные файлы по `BOOTSTRAP.md` | да: части из таблицы ниже |
 | Контракты и управление | `PROJECT.md`, OpenSpec specs/changes, ADR, документация и процесс | документы репозитория | нет: это не runtime-установка |
@@ -147,12 +147,17 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md).
 - Harness, `ci-watcher`, `docs-links` setup skill и review gate реализованы и
   описаны каноническими specs в [`openspec/specs/`](openspec/specs/).
-- `docs.consistency` — `accepted`: контракт принят 2026-12-23
-  ([`contract-acceptance.md`](openspec/changes/add-docs-consistency/contract-acceptance.md)),
-  реализация, тесты, fixtures и проектный конфиг добавлены по OpenSpec bundle
-  [`add-docs-consistency`](openspec/changes/add-docs-consistency/proposal.md);
-  финальная приёмка поставки не подтверждена, поэтому статус остаётся
-  `accepted`.
+- `docs.consistency` — `implemented`: read-only проверка реестра снятых
+  символов/лексики в одном месте, возврата снятого символа, meta-guard
+  «правило ещё ловит» через probes и явных исключений с обнаружением
+  неиспользованных по явному проектному конфигу. ADR-0005 и контракт приняты
+  2026-12-23
+  ([`contract-acceptance.md`](openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)),
+  реализация проверена в CI (PR #47, run `51341749429`, все 14 jobs зелёные)
+  и принята в поставке 2026-12-23. Контракт —
+  [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md);
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
 - Остальные исходные проверки — `planned`: `docs.asbuilt`, `docs.freshness`,
   `adr status`, `gate`, `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).

@@ -192,16 +192,20 @@ LLM-authoring workflow, который требовал бы отдельног�
 
 - 2026-12-23 пользователь принял ADR-0005 и контракт `docs.consistency`;
   принятие зафиксировано в
-  [`contract-acceptance.md`](../../openspec/changes/add-docs-consistency/contract-acceptance.md).
-  `docs.consistency` получает статус `accepted` в `PROJECT.md`,
+  [`contract-acceptance.md`](../../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md).
+  `docs.consistency` получил статус `accepted` в `PROJECT.md`,
   `docs/architecture.md`, `docs/concept.md`, `docs/goals.md`, `README.md` и
   `openspec/project.md`; реализация начинается по задачам bundle.
-- После реализации и финальной приёмки поставки `docs.consistency` станет
-  подкомандой существующего `groundwork`; `docs.links`, `agents.static`,
-  `self-check`, harness, `groundwork-ci-watch`, релизный пакет и набор из 14 CI
-  jobs не меняются. Шаг dogfood-проверки добавляется в существующий job
+- После реализации, CI verification и финальной приёмки поставки 2026-12-23
+  `docs.consistency` переведён в `implemented` и стал подкомандой
+  существующего `groundwork`; `docs.links`, `agents.static`, `self-check`,
+  harness, `groundwork-ci-watch`, релизный пакет и набор из 14 CI jobs не
+  изменились. Шаг dogfood-проверки добавлен в существующий job
   `build, vet, test`, без нового job и без изменения
-  `.groundwork/ci-watch.json`.
+  `.groundwork/ci-watch.json`. Delta сведена в
+  [`openspec/specs/docs-consistency/spec.md`](../../openspec/specs/docs-consistency/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](../../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
 - Границы первого среза: исключения только на точный файл и один `term_id`, без
   glob/line-range исключений, регулярных выражений, стемминга, синонимов,
   морфологии и Unicode case folding; файлы сканируются как байты без разбора

@@ -3,14 +3,17 @@
 Architecture context: change добавляет подкоманду в существующий checks CLI и
 вводит границу read-only проверки реестра снятых символов без нового
 бинарника, слоя или runtime-зависимости. Архитектурный SSOT —
-[`docs/architecture.md`](../../../docs/architecture.md), решение —
+[`docs/architecture.md`](../../../../docs/architecture.md), решение —
 ADR-0005
-([`docs/decisions/0005-docs-consistency-check.md`](../../../docs/decisions/0005-docs-consistency-check.md),
+([`docs/decisions/0005-docs-consistency-check.md`](../../../../docs/decisions/0005-docs-consistency-check.md),
 статус: принято). Это следующий срез выбранного пути развития полного
-anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). Контракт принят
+anti-drift toolkit ([`docs/goals.md`](../../../../docs/goals.md)). Контракт принят
 2026-12-23
-([`contract-acceptance.md`](contract-acceptance.md)); реализация добавлена и
-ожидает финальной приёмки поставки.
+([`contract-acceptance.md`](contract-acceptance.md)); реализация, тесты и
+fixtures проверены в CI; финальная приёмка поставки получена 2026-12-23,
+delta сведена в
+[`openspec/specs/docs-consistency/spec.md`](../../../specs/docs-consistency/spec.md),
+bundle перенесён в архив.
 
 ## Почему
 

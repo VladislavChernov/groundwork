@@ -2,14 +2,18 @@
 
 **Дата:** 2026-12-23
 **Решение:** принято пользователем до реализации
-**Финальная приёмка поставки:** ещё не запрошена и не подтверждена
+**Финальная приёмка поставки:** подтверждена пользователем 2026-12-23
 
 ## Подтверждение пользователя
 
 2026-12-23 пользователь подтвердил принятие ADR-0005 и контракта
 `docs.consistency` формулировкой: «все принято. делай». Реализация после этого
-решения начата; финальная приёмка поставки, канонизация спецификации и
-архивирование bundle требуют отдельного явного решения пользователя.
+решения начата и завершена; финальная приёмка поставки получена 2026-12-23
+формулировкой: «делай. потом заполни handoff, что бы следующая сессия знала с
+чего надо начинать работу и что мы вообще делаем». После этого delta сведена в
+[`openspec/specs/docs-consistency/spec.md`](../../../specs/docs-consistency/spec.md),
+bundle перенесён в
+[`openspec/changes/archive/2026-12-23-add-docs-consistency/`](proposal.md).
 
 ## Принятые границы
 
@@ -76,7 +80,8 @@
 
 ## Ссылки
 
-- ADR-0005: [`docs/decisions/0005-docs-consistency-check.md`](../../../docs/decisions/0005-docs-consistency-check.md)
+- ADR-0005: [`docs/decisions/0005-docs-consistency-check.md`](../../../../docs/decisions/0005-docs-consistency-check.md)
 - Delta-контракт: [`specs/docs-consistency/spec.md`](specs/docs-consistency/spec.md)
+- Каноническая спецификация: [`openspec/specs/docs-consistency/spec.md`](../../../specs/docs-consistency/spec.md)
 - Design: [`design.md`](design.md)
 - Задачи: [`tasks.md`](tasks.md)

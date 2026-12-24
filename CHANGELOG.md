@@ -33,9 +33,12 @@
   изменялись. CI verification пройдена в run `51341749429`
   (https://github.com/VladislavChernov/groundwork/actions/runs/51341749429,
   коммит `c839ce4`, PR #47): все 14 jobs `success`, включая `bootstrap macos`;
-  watcher вернул `state: success`, exit `0`. Финальная приёмка поставки ещё не
-  подтверждена: статус остаётся `accepted`, каноническая спецификация и архив
-  bundle не созданы.
+  watcher вернул `state: success`, exit `0`. Финальная приёмка поставки
+  получена 2026-12-23: delta сведена в
+  [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md);
+  статус `docs.consistency` — `implemented`.
 
 ### 2026-12-22
 

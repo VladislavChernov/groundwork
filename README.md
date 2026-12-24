@@ -34,9 +34,12 @@
   `Check docs consistency` в существующем CI job `build, vet, test`.
   CI-прогон run `51341749429` (PR #47, коммит `c839ce4`) завершён успешно:
   все 14 jobs зелёные, включая `bootstrap macos`; watcher вернул
-  `state: success`, exit `0`. Финальная приёмка поставки ещё не подтверждена;
-  до неё статус остаётся `accepted`, каноническая спецификация и архив bundle
-  не создаются.
+  `state: success`, exit `0`. Финальная приёмка поставки получена 2026-12-23:
+  delta сведена в
+  [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md);
+  статус — `implemented`.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -59,12 +62,14 @@
 статусов — в [`docs/goals.md`](docs/goals.md). Выбран путь
 развития полного anti-drift toolkit: `docs.links` реализован глубоко,
 `agents.static` реализован, проверен в CI и принят в поставке 2026-12-22;
-`docs.consistency` находится в статусе `accepted`: ADR-0005 и контракт приняты
-2026-12-23
-([`contract-acceptance.md`](openspec/changes/add-docs-consistency/contract-acceptance.md)),
-реализация добавлена и ожидает финальной приёмки поставки по OpenSpec bundle
-[`add-docs-consistency`](openspec/changes/add-docs-consistency/proposal.md);
-до финальной приёмки статус остаётся `accepted`. Остальные пять проверок
+`docs.consistency` — `implemented`: ADR-0005 и контракт приняты 2026-12-23
+([`contract-acceptance.md`](openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)),
+реализация проверена в CI (PR #47, run `51341749429`, все 14 jobs зелёные) и
+принята в поставке 2026-12-23; каноническая спецификация —
+[`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
+bundle перенесён в
+[`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
+Остальные пять проверок
 (`docs.asbuilt`, `docs.freshness`, `gate`, `adr status`, `instrument check`)
 запланированы. Контракт `agents.static` принят пользователем 2026-12-22
 (ADR-0003, bundle

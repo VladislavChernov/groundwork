@@ -1,15 +1,16 @@
 # `docs.consistency`
 
-> **Статус: `accepted`, реализация добавлена и ожидает финальной приёмки
-> поставки.**
+> **Статус: `implemented` (поставка принята 2026-12-23).**
 > Подкоманда `groundwork docs.consistency` входит в единый checks CLI и
 > проверяет проектный реестр снятых символов/лексики, его meta-guard probes и
 > явные исключения по конфигу проекта. Архитектурная граница — ADR-0005
 > ([`decisions/0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md))
 > и [`architecture.md`](architecture.md); принятый контракт зафиксирован в
-> [`contract-acceptance.md`](../openspec/changes/add-docs-consistency/contract-acceptance.md).
-> До отдельной финальной приёмки статус остаётся `accepted`: каноническая
-> спецификация и архив bundle ещё не созданы.
+> [`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md),
+> каноническая спецификация —
+> [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md),
+> bundle перенесён в
+> [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
 
 `docs.consistency` — read-only проверка: она не генерирует и не исправляет
 файлы, не вызывает LLM, не обращается к сети, не запускает внешние команды и не

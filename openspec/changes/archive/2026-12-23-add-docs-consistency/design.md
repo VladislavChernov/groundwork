@@ -1,13 +1,14 @@
 # Design: проверка снятых символов и лексики `docs.consistency`
 
 Architecture context: граница предложена ADR-0005
-([`docs/decisions/0005-docs-consistency-check.md`](../../../docs/decisions/0005-docs-consistency-check.md),
+([`docs/decisions/0005-docs-consistency-check.md`](../../../../docs/decisions/0005-docs-consistency-check.md),
 статус: принято) и отражена в
-[`docs/architecture.md`](../../../docs/architecture.md). Этот design описывает
+[`docs/architecture.md`](../../../../docs/architecture.md). Этот design описывает
 принятое поведение; контракт принят 2026-12-23
-([`contract-acceptance.md`](contract-acceptance.md)), реализация добавлена и
-ожидает финальной приёмки поставки. Каноническая спецификация появляется только
-после финальной приёмки и архивирования bundle.
+([`contract-acceptance.md`](contract-acceptance.md)), реализация добавлена,
+проверена в CI и принята в поставке 2026-12-23. Каноническая спецификация —
+[`openspec/specs/docs-consistency/spec.md`](../../../specs/docs-consistency/spec.md);
+bundle перенесён в архив.
 
 ## Границы решения
 
