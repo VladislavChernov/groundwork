@@ -2,8 +2,9 @@
 
 **Статус:** детальная продуктовая карта исходных проверок. Актуально на
 2026-12-25 (после v0.4.0; поставки `docs.consistency` и `docs.freshness`
-приняты 2026-12-23 и 2026-12-25 соответственно; контракт `adr status` принят,
-реализация не начата).
+приняты 2026-12-23 и 2026-12-25 соответственно; реализация `adr status`
+добавлена 2026-12-25, статус остаётся `accepted` до CI evidence и финальной
+приёмки поставки).
 **Верхнеуровневый SSOT:** [`PROJECT.md`](../PROJECT.md).
 **Общий концепт и глобальный план:** [`concept.md`](concept.md).
 **Не является:** верхнеуровневым или архитектурным SSOT, поведенческим
@@ -78,7 +79,7 @@
 | `docs.freshness` | `implemented` | Версии/даты/счётчики в шапках против объявленных детерминированных источников и существование локальных целей навигационных таблиц. ADR-0006 ([`0006-docs-freshness-check.md`](decisions/0006-docs-freshness-check.md), статус: принято) и контракт приняты 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)); реализация проверена в CI (run `51770214927`, head `82e82a4`, все 14 jobs зелёные) и принята в поставке 2026-12-25. Каноническая спецификация — [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle [`add-docs-freshness`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md) архивирован. |
 | `agents static` | `implemented` | Управляемый блок правил в файлах инструкций агента не дублируется, совпадает с каноническим источником, объявленные ссылки на генераторы/скрипты существуют. Реализовано как `agents.static`: ADR-0003 принято, контракт подтверждён 2026-12-22, реализация проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)) и принята в поставке 2026-12-22. Каноническая спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. |
 | `gate` | `planned` | Изменённые файлы → области → тесты; неизвестная область → полный прогон; пустой список файлов не успех; frozen-зависимости из lock-файла; явные не-цели. Текущий CI гоняет фиксированную матрицу `verify.yml`, а не area-gate. |
-| `adr status` | `accepted` | Жизненный цикл ADR: статусы и словарь, цепочки замен, реестры решений и статусные утверждения. Подготовлены ADR-0007 ([`0007-adr-status-check.md`](decisions/0007-adr-status-check.md), статус: принято) и OpenSpec bundle [`add-adr-status`](../openspec/changes/add-adr-status/proposal.md); контракт принят 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)), реализация не начата. |
+| `adr status` | `accepted` | Жизненный цикл ADR: статусы и словарь, цепочки замен, реестры решений и статусные утверждения. Подготовлены ADR-0007 ([`0007-adr-status-check.md`](decisions/0007-adr-status-check.md), статус: принято) и OpenSpec bundle [`add-adr-status`](../openspec/changes/add-adr-status/proposal.md); контракт принят 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)). Реализация добавлена 2026-12-25 в единый `groundwork` (подкоманда `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный конфиг `.groundwork/adr-status.json`, публичное описание [`docs-adr-status.md`](docs-adr-status.md) и шаг `Check adr status` в существующем CI job `build, vet, test`); статус остаётся `accepted` до CI evidence, финальной приёмки поставки и архивирования bundle, каноническая спецификация пока не создана. |
 | `instrument check` | `planned` | `unknown ≠ 0`, `n=1` не результат, числитель со знаменателем, `--check` ничего не перезаписывает, каждая константа с `seen_in_raw`, version-independent поля отдельно, доменные списки импортируются из production-кода. Не начато. |
 
 `agents static` переведён в `implemented` после финальной приёмки поставки
@@ -103,7 +104,14 @@ delta сведена в каноническую спецификацию, bundl
 [`add-adr-status`](../openspec/changes/add-adr-status/proposal.md) (proposal,
 design, delta spec, задачи) подготовлены, контракт принят
 ([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)).
-Реализация не начата; CLI, релизный пакет и набор CI jobs не меняются.
+В тот же день реализация добавлена в единый `groundwork`: подкоманда
+`adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
+конфиг `.groundwork/adr-status.json`, публичное описание
+[`docs-adr-status.md`](docs-adr-status.md) и шаг `Check adr status` в
+существующем CI job `build, vet, test`. Статус остаётся `accepted` до CI
+evidence, финальной приёмки поставки, сведения delta в каноническую
+спецификацию и архивирования bundle; новый бинарник, слой, релизный пакет и
+набор CI jobs не вводятся.
 
 ## Порядок дальнейшей работы
 
@@ -147,8 +155,9 @@ design, delta spec, задачи) подготовлены, контракт п�
    [`add-adr-status`](../openspec/changes/add-adr-status/proposal.md)
    подготовлены, опираются на OpenSpec/ADR-структуру репозитория; контракт
    принят 2026-12-25
-   ([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)),
-   реализация не начата.
+   ([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)).
+   Реализация добавлена 2026-12-25 и ожидает CI evidence и отдельной финальной
+   приёмки поставки; статус остаётся `accepted`.
 5. **`docs.asbuilt`** — ссылки на диапазоны строк исходников как evidence без
    проверки смысла.
 6. **`gate`** — изменённые файлы → области → тесты; интеграция с CI и
@@ -158,9 +167,11 @@ design, delta spec, задачи) подготовлены, контракт п�
 
 Статус в таблице отражает стадию жизненного цикла: `planned` — отдельного
 ADR/bundle ещё нет; `proposed` — ADR и/или OpenSpec bundle подготовлены, но
-контракт не принят; `accepted` — контракт принят до реализации; `implemented`
-— есть реализация, CI evidence и финальная приёмка поставки. До контрактной
-приёмки проверка не заявляется реализованной.
+контракт не принят; `accepted` — контракт принят, реализация может быть
+добавлена, но финальная приёмка поставки ещё не получена; `implemented` — есть
+реализация, CI evidence и финальная приёмка поставки. До контрактной приёмки
+проверка не заявляется реализованной; до финальной приёмки не заявляется
+`implemented`.
 
 ## Сознательные не-цели
 

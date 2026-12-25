@@ -1,8 +1,9 @@
 # Спецификация: adr-status (delta)
 
 Delta capability `adr-status`. Контракт принят 2026-12-25
-([`contract-acceptance.md`](../../contract-acceptance.md)); реализация ещё не
-начата. Нормативный контекст —
+([`contract-acceptance.md`](../../contract-acceptance.md)); реализация
+добавлена 2026-12-25 и ожидает CI evidence и финальной приёмки поставки;
+статус остаётся `accepted`. Нормативный контекст —
 [`proposal.md`](../../proposal.md), [`design.md`](../../design.md) и ADR-0007
 ([`docs/decisions/0007-adr-status-check.md`](../../../../../docs/decisions/0007-adr-status-check.md)).
 

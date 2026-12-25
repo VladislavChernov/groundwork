@@ -259,12 +259,17 @@ LLM-authoring workflow для этого конфига не требуется.
   [`add-adr-status`](../../openspec/changes/add-adr-status/proposal.md)
   (proposal, design, delta spec, задачи). В тот же день пользователь принял
   ADR-0007 и контракт
-  ([`contract-acceptance.md`](../../openspec/changes/add-adr-status/contract-acceptance.md));
-  реализация ещё не начата, CLI, релизный пакет и набор CI jobs не меняются.
-- После принятия контракта и реализации потребуются тесты, fixtures, проектный
-  конфиг `.groundwork/adr-status.json`, шаг проверки в существующем CI job
-  `build, vet, test`, CI evidence, финальная приёмка поставки, сведение delta
-  в каноническую спецификацию и архивирование bundle.
+  ([`contract-acceptance.md`](../../openspec/changes/add-adr-status/contract-acceptance.md)),
+  после чего реализация была добавлена в существующий `groundwork`: подкоманда
+  `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
+  конфиг `.groundwork/adr-status.json`, публичное описание
+  [`docs/docs-adr-status.md`](../../docs/docs-adr-status.md) и шаг
+  `Check adr status` в существующем CI job `build, vet, test`; CLI, релизный
+  пакет и набор CI jobs не меняются. Реализация ожидает CI evidence и
+  финальной приёмки поставки, статус остаётся `accepted`.
+- Финальная приёмка поставки требует зелёного CI evidence на head SHA,
+  сведения delta в каноническую спецификацию и архивирования bundle; до этого
+  статус `adr status` в статусных документах остаётся `accepted`.
 - Изменение остаётся подкомандой существующего `groundwork`: без нового
   бинарника, harness-части, release-артефакта и без изменения состава 14 CI
   jobs или `.groundwork/ci-watch.json`.

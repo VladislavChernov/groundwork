@@ -184,8 +184,13 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   ([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)).
   Граница — read-only проверка жизненного цикла ADR (статусы и словарь, цепочки
   замен, реестры решений и статусные утверждения) по явному проектному
-  конфигу. Реализация ещё не начата; CLI-команда, проектный конфиг, код и
-  публичное описание ещё не добавлены.
+  конфигу. Реализация добавлена 2026-12-25 в единый `groundwork`: подкоманда
+  `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
+  конфиг `.groundwork/adr-status.json`, публичное описание
+  [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг `Check adr status`
+  в существующем CI job `build, vet, test`. Статус остаётся `accepted` до
+  получения CI evidence, финальной приёмки поставки и архивирования bundle;
+  новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
 - Остальные исходные проверки — `planned`: `docs.asbuilt`, `gate`,
   `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).

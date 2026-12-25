@@ -39,7 +39,7 @@ evidence.
 
 ## Конфиг, корень и CLI
 
-- [ ] 3. Реализовать загрузку и строгую валидацию конфига
+- [x] 3. Реализовать загрузку и строгую валидацию конфига
   `groundwork-adr-status-config-v1`: UTF-8 JSON-объект без BOM, мусора и
   дублирующихся членов на любом уровне, закрытые поля верхнего уровня и
   вложенных объектов, точная версия, `root`, `status_prefix`,
@@ -55,7 +55,18 @@ evidence.
   полей, неверных типов и нарушения непустоты массивов по контракту. Evidence:
   заполнить путями к реализации и тестам валидных/невалидных ветвей,
   результатами `go test ./... -count=1`, `go vet ./...`, `gofmt -l .`.
-- [ ] 4. Реализовать выбор конфига, корня и точных объявленных путей без
+  Evidence: 2026-12-25 реализовано в `internal/checks/adrstatus/config.go`
+  (`parseConfig`, `validateJSONDocument`, `parseStatusVocabulary`,
+  `parseADRs`, `parseRegistries`, `parseStatusClaims`, `validateConfigRoot`,
+  `validateExactPath`, `validatePrefix`, `validateLabel`); валидные и
+  невалидные ветви покрыты `internal/checks/adrstatus/config_test.go`
+  (`TestParseConfigValidDocuments`, `TestParseConfigRawDocumentErrors`,
+  `TestParseConfigRejectsInvalidFields`,
+  `TestParseConfigVocabularyErrorIsDeterministic`). Локально 2026-12-25:
+  `gofmt -l .` — пусто, `go vet ./...` — без вывода, `go test ./... -count=1`
+  — все пакеты `ok`, включая `internal/checks/adrstatus` и
+  `cmd/groundwork`.
+- [x] 4. Реализовать выбор конфига, корня и точных объявленных путей без
   discovery: default `.groundwork/adr-status.json` от текущего каталога,
   приоритет `--config`; `root` конфига от каталога файла конфига; `--root` от
   текущего каталога или абсолютный и приоритетнее; валидация синтаксиса
@@ -64,7 +75,19 @@ evidence.
   `\`, NUL, абсолютного/дискового/UNC-префикса и glob-семантики. Evidence:
   заполнить путями к реализации и тестам приоритета конфига/корня, нормализации
   `root` и отказов объявленных путей.
-- [ ] 5. Добавить подкоманду `groundwork adr.status` в существующий единый
+  Evidence: 2026-12-25 реализовано в `config.go` (`validateConfigRoot`,
+  `validateExactPath`) и `internal/checks/adrstatus/run.go` (`Run`,
+  `resolvePath`, `validateEffectiveRoot`); выбор конфига без discovery и
+  приоритет `--config`/`--root`, нормализация `root` от каталога конфига и
+  отказы объявленных путей покрыты
+  `internal/checks/adrstatus/run_preflight_test.go`
+  (`TestRunConfigUnreadableAndInvalidStopBeforeRoot`,
+  `TestRunRootSelectionAndPreflight`) и тестами CLI
+  `cmd/groundwork/adr_status_test.go`
+  (`TestADRStatusDefaultConfigAndExplicitOverride`,
+  `TestADRStatusRootResolutionAndFlagPrecedence`); `go test ./... -count=1`
+  — все пакеты `ok`.
+- [x] 5. Добавить подкоманду `groundwork adr.status` в существующий единый
   CLI: `--config`, `--root`, `--output`, `--pretty`, `--help`, ошибки
   использования в `stderr` с exit `2`, компактный JSON с завершающим `\n` в
   `stdout` или в файл `--output`, пустой `stdout` при `--output`, отступ в два
@@ -75,10 +98,28 @@ evidence.
   заполнить путями к CLI и тестам всех флагов, кодов выхода, ошибок
   использования и защиты входа/цели от перезаписи; подтвердить, что состав
   релизных бинарников не изменён.
+  Evidence: 2026-12-25 подкоманда добавлена в `cmd/groundwork/main.go`
+  (`adr.status`, default `.groundwork/adr-status.json`, usage, help, exit
+  codes `0`/`1`/`2`, вывод в `stdout`/`--output`, `--pretty`); защита
+  `--output` от перезаписи конфига, объявленных входов и нормализованных
+  целей ссылок реестра, включая алиасы путей, жёсткие и символические ссылки,
+  реализована в `internal/checks/adrstatus/run.go` (`Run`, `samePath`,
+  `ErrOutputOverwritesInput`). Флаги, коды выхода, ошибки использования,
+  запись/ошибка записи `--output`, пустой `stdout` и защита входов покрыты
+  `cmd/groundwork/adr_status_test.go`
+  (`TestADRStatusRootHelpAndUsage`, `TestADRStatusUsageErrors`,
+  `TestADRStatusExitCodesAndFixtures`, `TestADRStatusOutputFileAndPretty`,
+  `TestADRStatusOutputWriteFailure`,
+  `TestADRStatusOutputCollisionDoesNotOverwriteInputs`) и
+  `internal/checks/adrstatus/run_output_test.go`
+  (`TestRunOutputCollisionReturnsError`). `go build ./...` — без ошибок;
+  изменения CLI ограничены существующим `cmd/groundwork`, новые бинарники,
+  релизные артефакты и release jobs не добавлялись (состав релизных
+  бинарников `groundwork` и `groundwork-ci-watch` не менялся).
 
 ## Разбор ADR, статусов и цепочек замены
 
-- [ ] 6. Реализовать разбор ADR-документов: валидный UTF-8, строки по `\n` со
+- [x] 6. Реализовать разбор ADR-документов: валидный UTF-8, строки по `\n` со
   снятием одного завершающего `\r`, 1-based нумерация, обрезка ведущих и
   замыкающих ASCII пробелов и табуляций, поиск ровно одной строки статуса по
   `status_prefix` и не более одной строки замены по `superseded_by_prefix`;
@@ -90,7 +131,17 @@ evidence.
   ADR-документам. Evidence: заполнить путями к реализации и тестам всех форм
   строк, line mapping, невалидного UTF-8, пустой/неизвестной метки, дублей и
   нескольких строк замены.
-- [ ] 7. Реализовать проверки цепочек замены: finding
+  Evidence: 2026-12-25 реализовано в `internal/checks/adrstatus/checks.go`
+  (`splitLines`, `parsedADRFromDocument`, `parseSuccessors`) и
+  `config.go` (`validatePrefix`, `validateLabel`, `isADRIdentifier`);
+  разбор строк, line mapping, невалидный UTF-8, пустая и неизвестная метка,
+  дубли и несколько строк замены, независимый сбор ошибок по всем ADR
+  покрыты `internal/checks/adrstatus/run_parse_test.go` (`TestADRParsingRules`,
+  `TestParsedADRFromDocument`), `checks_test.go` (`TestSplitLines`,
+  `TestParseSuccessors`) и fixture `status` (exit `2`, `status: error`,
+  6 ошибок `adr_document_invalid` и 1 `unknown_adr_status` для ADR-0004).
+  `go test ./... -count=1` — все пакеты `ok`.
+- [x] 7. Реализовать проверки цепочек замены: finding
   `superseded_adr_missing_successor` для `superseded` без строки замены;
   классификация каждого преемника по порядку self → dangling → draft → ok
   (`self_adr_successor`, `dangling_adr_successor`,
@@ -104,10 +155,21 @@ evidence.
   всех видов, multi-successor, self, циклов длины 2/3 и пересекающихся циклов,
   терминальных accepted/draft/missing, счётчиков `superseded_adrs_checked` и
   `supersession_links_checked`.
+  Evidence: 2026-12-25 реализовано в `internal/checks/adrstatus/run.go`
+  (цикл по ADR и преемникам, findings всех шести видов, рёбра графа только от
+  `superseded`, счётчики `superseded_adrs_checked` и
+  `supersession_links_checked`) и `checks.go` (`nodeOnCycle`); все виды,
+  multi-successor, self, циклы длины 2/3, пересекающиеся циклы, терминальные
+  accepted/draft/missing покрыты
+  `internal/checks/adrstatus/run_supersession_test.go`
+  (`TestSupersessionRules`), `checks_test.go` (`TestNodeOnCycle`) и fixture
+  `supersession` (exit `1`, `findings`, 10 findings, 3 `superseded` ADR,
+  6 ссылок замены; цикл ADR-0004/ADR-0005 и отсутствие преемника у ADR-0006).
+  `go test ./... -count=1` — все пакеты `ok`.
 
 ## Реестры решений
 
-- [ ] 8. Реализовать структурный разбор реестров: валидный UTF-8, строки по
+- [x] 8. Реализовать структурный разбор реестров: валидный UTF-8, строки по
   `\n` со снятием одного завершающего `\r`; ATX-заголовок из 1–6 `#` с
   непосредственно следующим ASCII пробелом или табуляцией; текст заголовка —
   остаток после `#` и первого пробельного разделителя с обрезкой ведущих и
@@ -120,7 +182,17 @@ evidence.
   ошибки `registry_invalid` с line mapping и сбор всех ошибок по объявлениям и
   записям. Evidence: заполнить путями к реализации и тестам заголовков, границ
   разделов, токена, ссылок, невалидного UTF-8 и сбора ошибок.
-- [ ] 9. Реализовать семантические проверки реестров: findings
+  Evidence: 2026-12-25 реализовано в `internal/checks/adrstatus/checks.go`
+  (`parseRegistryDocument`, `atxHeadingText`, `extractEntryToken`,
+  `extractEntryLink`, `splitLines`); заголовки, границы разделов, токен,
+  inline-ссылки, невалидный UTF-8 и сбор ошибок по всем объявлениям и записям
+  покрыты `internal/checks/adrstatus/run_registry_test.go`
+  (`TestRegistryStructuralErrors`), `checks_test.go` (`TestATXHeadingText`,
+  `TestExtractEntryToken`, `TestExtractEntryLink`) и fixtures `errors`
+  (exit `2`, 5 ошибок `registry_invalid`: невалидный UTF-8 с `line: null` и
+  строки 6–9) и `status` (структурный разбор реестров не начинается после
+  ошибок ADR). `go test ./... -count=1` — все пакеты `ok`.
+- [x] 9. Реализовать семантические проверки реестров: findings
   `missing_registry_entry`, `duplicate_registry_entry`,
   `unexpected_registry_entry`, `registry_entry_target_mismatch`; нормализация
   локальной цели относительно каталога файла реестра по правилам
@@ -132,10 +204,21 @@ evidence.
   `registry_entries_checked`. Evidence: заполнить путями к реализации и тестам
   всех findings, нормализации `.`/`..`/пустых сегментов/выхода за корень,
   регистра и повторных записей.
+  Evidence: 2026-12-25 реализовано в `internal/checks/adrstatus/run.go`
+  (цикл по реестрам, все четыре вида findings, проверка каждого вхождения,
+  `missing` по объявленным ADR, счётчик `registry_entries_checked`) и
+  `checks.go` (`normalizeRegistryTarget`); нормализация `.`/`..`/пустых
+  сегментов/выхода за корень, регистр, повторные и необъявленные записи
+  покрыты `internal/checks/adrstatus/run_registry_test.go`
+  (`TestRegistryRules`, `TestRegistryStructuralErrors`), `checks_test.go`
+  (`TestNormalizeRegistryTarget`) и fixtures `registry` (exit `1`,
+  `findings`, 9 findings, 7 записей, первое `missing_registry_entry` для
+  ADR-0004 с `line: null`) и `clean` (exit `0`, 4 ADR, 1 реестр, 4 записи).
+  `go test ./... -count=1` — все пакеты `ok`.
 
 ## Статусные утверждения, результат и preflight
 
-- [ ] 10. Реализовать проверку `status_claims`: подстановка единственного
+- [x] 10. Реализовать проверку `status_claims`: подстановка единственного
   `{status}` сырой меткой статуса ADR без экранирования, обрезки или
   нормализации; разбиение файла по `\n`, снятие одного завершающего `\r`,
   обрезка ведущих и замыкающих ASCII пробелов и табуляций; точное байтовое
@@ -145,7 +228,17 @@ evidence.
   Evidence: заполнить путями к реализации и тестам актуальных, устаревших и
   отсутствующих утверждений, CRLF/пробелов, байтовых значений и невалидного
   UTF-8.
-- [ ] 11. Реализовать JSON `groundwork-adr-status-result-v1`: точные
+  Evidence: 2026-12-25 реализовано в `internal/checks/adrstatus/run.go`
+  (`strings.Replace` единственного `{status}` сырой меткой, finding
+  `stale_adr_status_claim` с `line: null`, продолжение по остальным
+  утверждениям) и `checks.go` (`claimSatisfied`); актуальные, устаревшие и
+  отсутствующие утверждения, CRLF/пробелы/табы, байтовые значения и
+  невалидный UTF-8 покрыты `internal/checks/adrstatus/run_claims_test.go`
+  (`TestStatusClaimsRules`), `checks_test.go` (`TestClaimSatisfied`) и
+  fixture `claims` (exit `1`, `findings`, 1 finding, 2 claims, 2 ADR, 1 реестр,
+  2 записи); fixture `clean` подтверждает актуальный claim (exit `0`, 1 claim).
+  `go test ./... -count=1` — все пакеты `ok`.
+- [x] 11. Реализовать JSON `groundwork-adr-status-result-v1`: точные
   верхнеуровневые поля, закрытые списки findings/errors, точные поля записей с
   `null`, детерминированную сортировку `findings`/`errors` (с `null` раньше
   строк и чисел), сводку и все счётчики, статусы `clean`/`findings`/`error` и
@@ -154,7 +247,22 @@ evidence.
   идентификаторов. Evidence: заполнить путями к реализации и тестам точной формы
   JSON, сортировки, счётчиков, exit codes, повторяемости и отсутствия машинных
   путей.
-- [ ] 12. Реализовать строгий приоритет стадий preflight: CLI → чтение
+  Evidence: 2026-12-25 реализовано в `internal/checks/adrstatus/types.go`
+  (`Result`, `Finding`, `Error`, `Summary`, `Canonical`, `ExitCode`,
+  `EncodeJSON`, компараторы сортировки, `MarshalJSON`); точная форма JSON,
+  закрытые списки, `null`, сортировка, счётчики, статусы и exit codes,
+  очистка при ошибке покрыты `internal/checks/adrstatus/types_test.go`
+  (`TestExitCode`, `TestCanonicalErrorPriorityAndCounters`,
+  `TestCanonicalIncompleteScanWithoutErrorsIsError`,
+  `TestCanonicalCountersForCleanAndFindings`, `TestCanonicalSortsFindings`,
+  `TestCanonicalSortsErrors`, `TestResultJSONShapeAndOrder`,
+  `TestEncodeJSONPretty`, `TestCanonicalClonesAndDoesNotMutateInput`),
+  `run_fixtures_test.go` (`TestRunFixtures`,
+  `TestRunDeterministicAndNoMachinePaths`) и CLI-тестами
+  `cmd/groundwork/adr_status_test.go`; fixture-матрица подтверждает exit
+  `0`/`1`/`2` и ожидаемые счётчики. `go test ./... -count=1` — все пакеты
+  `ok`.
+- [x] 12. Реализовать строгий приоритет стадий preflight: CLI → чтение
   конфига (`config_unreadable`) → валидация конфига
   (`invalid_configuration`) → корень (`root_invalid`) → чтение всех уникальных
   объявленных файлов `adrs`/`registries`/`status_claims` (`input_unreadable` по
@@ -165,7 +273,20 @@ evidence.
   `findings`, `scan_complete: false`, нулевые счётчики кроме `error_count`,
   exit `2` и каскадная остановка. Evidence: заполнить путями к реализации и
   тестам приоритета и каскадной остановки каждой стадии.
-- [ ] 13. Добавить fixtures и тесты на read-only поведение, детерминизм,
+  Evidence: 2026-12-25 порядок стадий и каскадная остановка реализованы в
+  `internal/checks/adrstatus/run.go` (`Run`: конфиг → root → уникальные
+  объявленные входы → ADR → реестры → findings; `errorResult` в `types.go`);
+  приоритет и остановка каждой стадии покрыты
+  `internal/checks/adrstatus/run_preflight_test.go`
+  (`TestRunConfigUnreadableAndInvalidStopBeforeRoot`,
+  `TestRunRootSelectionAndPreflight`, `TestRunPreflightPriority`) и
+  `run_output_test.go` (`TestRunOutputCollisionReturnsError`); fixtures
+  `missing-input` (exit `2`, 3 `input_unreadable`: `README.md`,
+  `docs/decisions/0002-missing.md`, `docs/decisions/README.md`), `status`
+  (exit `2`, 7 ошибок ADR, реестры не разбираются) и `errors` (exit `2`,
+  5 ошибок `registry_invalid`, findings отсутствуют) подтверждают приоритет.
+  `go test ./... -count=1` — все пакеты `ok`.
+- [x] 13. Добавить fixtures и тесты на read-only поведение, детерминизм,
   отсутствие обращений к harness-манифесту, сети, LLM, git, mtime и внешним
   командам, переносимость путей и переводов строк, ошибки CLI и `--output`,
   неизменность входов и отсутствие скрытых файлов состояния. Evidence:
@@ -173,23 +294,57 @@ evidence.
   `registry`, `claims`, `errors` и др.), сравнением снимка входов до/после и
   результатами `go build ./...`, `go vet ./...`, `go test ./... -count=1`,
   `gofmt -l .`.
+  Evidence: 2026-12-25 добавлены fixtures `clean`, `claims`, `supersession`,
+  `registry`, `status`, `errors`, `missing-input` в
+  `internal/checks/adrstatus/testdata/`; read-only снимок входов до/после
+  (`TestRunReadOnlySnapshot`), детерминизм и отсутствие машинных путей
+  (`TestRunDeterministicAndNoMachinePaths`), отсутствие сети, внешних команд,
+  времени, окружения и harness-ссылок в production-коде
+  (`TestPackageAvoidsNetworkExternalCommandsTimeAndHarnessReferences`,
+  `TestProductionCodeEmbedsNoProjectSpecificValues`), LF/no BOM fixtures
+  (`TestFixturesUseLFWithoutBOM`), ошибки CLI/`--output` и защита входов
+  покрыты `cmd/groundwork/adr_status_test.go` и
+  `internal/checks/adrstatus/run_output_test.go`; скрытые файлы состояния не
+  создаются (`TestRunReadOnlySnapshot`, `TestADRStatusOutputWriteFailure`).
+  Локально 2026-12-25: `gofmt -l .` — пусто, `go vet ./...` — без вывода,
+  `go build ./...` — без ошибок, `go test ./... -count=1` — все пакеты `ok`.
 
 ## Интеграция в репозиторий и CI
 
-- [ ] 14. Добавить проектный конфиг `.groundwork/adr-status.json` с явными
+- [x] 14. Добавить проектный конфиг `.groundwork/adr-status.json` с явными
   ADR (`ADR-0001`–`ADR-0007`), словарём статусов, реестром
   `docs/decisions/README.md` и объявленными статусными утверждениями;
   dogfood-проверка на текущем репозитории MUST возвращать `clean`, exit `0`;
   намеренно внесённые fixture-дефекты MUST давать соответствующие
   findings/errors и коды выхода. Evidence: заполнить путями к конфигу,
   локальным выводом счётчиков и результатами fixture-проверок.
+  Evidence: 2026-12-25 создан `.groundwork/adr-status.json` (`root: ".."`,
+  `status_prefix: "**Статус:**"`, `superseded_by_prefix: "**Заменён:**"`,
+  словарь `принято`/`предложено`/`заменено` → `accepted`/`draft`/`superseded`,
+  ADR-0001–ADR-0007, реестр `docs/decisions/README.md` с разделом
+  `Список ADR` и префиксом `- [`, три статусных утверждения
+  `**Статус ADR-0007:** {status}` в `docs/docs-adr-status.md`,
+  `docs/architecture.md`, `README.md`). Dogfood-прогон
+  `go run ./cmd/groundwork adr.status` — `status: clean`, exit `0`, summary:
+  `scan_complete=true`, `adrs_checked=7`, `superseded_adrs_checked=0`,
+  `supersession_links_checked=0`, `registries_checked=1`,
+  `registry_entries_checked=7`, `status_claims_checked=3`, `finding_count=0`,
+  `error_count=0` (`TestADRStatusDogfoodConfig` также проходит). Локальная
+  fixture-матрица (`bin/groundwork.exe adr.status --config ... --root ...`):
+  `clean` — exit `0`/`clean`, 4 ADR, 2 superseded, 3 ссылки, 1 реестр,
+  4 записи, 1 claim, 0 findings/0 errors; `claims` — exit `1`/`findings`,
+  1 finding, 0 errors; `supersession` — exit `1`/`findings`, 10 findings,
+  0 errors; `registry` — exit `1`/`findings`, 9 findings, 0 errors;
+  `status` — exit `2`/`error`, 0 findings, 7 errors; `errors` — exit
+  `2`/`error`, 0 findings, 5 errors; `missing-input` — exit `2`/`error`,
+  0 findings, 3 errors.
 - [ ] 15. Добавить шаг `groundwork adr.status` в существующий CI job
   `build, vet, test` в `.github/workflows/verify.yml`; не добавлять новый job
   и не изменять список jobs в `.groundwork/ci-watch.json`. Подтвердить
   требуемые CI jobs и детерминированный watcher для head PR согласно политике
   репозитория. Evidence: заполнить коммитом, PR/run id, статусами всех 14 jobs
   и состоянием watcher на head SHA.
-- [ ] 16. Обновить документацию реализации: создать публичное описание
+- [x] 16. Обновить документацию реализации: создать публичное описание
   `docs/docs-adr-status.md` (CLI, конфиг, статусы и цепочки замены, реестры,
   status claims, JSON, findings/errors, exit codes, границы), добавить ссылки в
   `README.md` и `CHANGELOG.md`, отразить реализованный компонент и пути в
@@ -197,6 +352,23 @@ evidence.
   противоречий с delta spec. Evidence: заполнить списком созданных и
   обновлённых документов, проверкой ссылок, LF/no BOM, отсутствия машинных
   путей и dogfood-результатом.
+  Evidence: 2026-12-25 создан `docs/docs-adr-status.md` (зачем нужен, что
+  ловит и что не делает, команда и флаги, конфиг, preflight, статусы и
+  словарь, цепочки замены, реестры, status claims, JSON, 11 findings,
+  7 errors, summary, сортировка, exit codes, dogfood-конфиг и CI-шаг,
+  границы, навигация). Обновлены `README.md`, `CHANGELOG.md`,
+  `docs/architecture.md`, `PROJECT.md`, `docs/concept.md`, `docs/goals.md`,
+  `openspec/project.md`, `docs/decisions/0007-adr-status-check.md`,
+  `openspec/changes/add-adr-status/{proposal.md,design.md,specs/adr-status/spec.md}`;
+  статус `adr status` остаётся `accepted`, финальная приёмка и архив не
+  заявлены, каноническая спецификация пока не создана. Проверка 2026-12-25:
+  относительные Markdown-ссылки в изменённых документах — 274 проверено,
+  0 отсутствующих; LF/no BOM — нарушений нет; абсолютных машинных путей в
+  изменённых общих документах нет; dogfood `adr.status` — `clean`, exit `0`;
+  `docs.freshness` — `clean`, exit `0`; `docs.consistency` — `clean`,
+  exit `0`; `agents.static` — `clean`, exit `0`; `self-check --manifest
+  internal/testdata/selfcheck/manifest.json` — `passed`, exit `0`;
+  валидация harness-манифеста и `.groundwork/ci-watch.json` — `ok`.
 
 ## Финальная приёмка и архивирование
 

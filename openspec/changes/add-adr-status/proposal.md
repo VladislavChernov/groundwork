@@ -8,8 +8,9 @@ runtime-зависимости. Архитектурный SSOT —
 ([`docs/decisions/0007-adr-status-check.md`](../../../docs/decisions/0007-adr-status-check.md),
 статус: принято). Это следующий срез выбранного пути развития полного
 anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). Контракт принят
-2026-12-25 ([`contract-acceptance.md`](contract-acceptance.md)); реализация
-ещё не начата, CLI, релизный пакет и набор CI jobs не меняются.
+2026-12-25 ([`contract-acceptance.md`](contract-acceptance.md)). Реализация
+добавлена 2026-12-25 в единый `groundwork` и ожидает CI evidence и финальной
+приёмки поставки; CLI, релизный пакет и набор CI jobs не меняются.
 
 ## Почему
 

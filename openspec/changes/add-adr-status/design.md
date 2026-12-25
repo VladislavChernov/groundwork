@@ -5,8 +5,9 @@ Architecture context: граница принята ADR-0007
 статус: принято) и отражена в
 [`docs/architecture.md`](../../../docs/architecture.md). Этот design описывает
 принятое поведение после contract acceptance 2026-12-25
-([`contract-acceptance.md`](contract-acceptance.md)); реализация ещё не
-начата, CLI, релизный пакет и набор CI jobs не меняются. Bundle —
+([`contract-acceptance.md`](contract-acceptance.md)). Реализация добавлена
+2026-12-25 и ожидает CI evidence и финальной приёмки поставки; CLI, релизный
+пакет и набор CI jobs не меняются. Bundle —
 [`proposal.md`](proposal.md), delta spec —
 [`specs/adr-status/spec.md`](specs/adr-status/spec.md), задачи —
 [`tasks.md`](tasks.md).

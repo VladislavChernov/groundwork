@@ -88,6 +88,10 @@ jobs:
         shell: bash
         run: ./bin/groundwork docs.freshness
 
+      - name: Check adr status
+        shell: bash
+        run: ./bin/groundwork adr.status
+
       - name: Check harness sync and POSIX-only scripts
         shell: bash
         run: |

@@ -11,7 +11,10 @@
 `groundwork-ci-watch`. Machine-checkable слой остаётся единым checks CLI
 `groundwork` с подкомандами [`docs.links`](docs/docs-links.md),
 [`agents.static`](docs/agents-static.md), [`docs.consistency`](docs/docs-consistency.md),
-[`docs.freshness`](docs/docs-freshness.md), `self-check`, `version` и `help`.
+[`docs.freshness`](docs/docs-freshness.md), [`adr.status`](docs/docs-adr-status.md),
+`self-check`, `version` и `help`.
+
+**Статус ADR-0007:** принято
 
 ## Статус
 
@@ -54,12 +57,16 @@
   статус — `implemented`.
 - `adr status` — `accepted`: ADR-0007
   ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
-  статус: принято) и OpenSpec bundle
-  [`openspec/changes/add-adr-status/`](openspec/changes/add-adr-status/proposal.md)
-  подготовлены; контракт принят 2026-12-25
+  статус: принято) и контракт приняты 2026-12-25
   ([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)).
-  Реализация ещё не начата; CLI-команда, проектный конфиг, код и публичное
-  описание ещё не добавлены.
+  Реализация добавлена в существующий `groundwork`: подкоманда
+  `groundwork adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures,
+  проектный конфиг `.groundwork/adr-status.json`, публичное описание
+  [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг `Check adr status`
+  в CI job `build, vet, test`. Финальная приёмка поставки и архивирование
+  bundle [`openspec/changes/add-adr-status/`](openspec/changes/add-adr-status/proposal.md)
+  ещё не выполнены; новый бинарник, слой, релизный артефакт и набор CI jobs не
+  вводятся.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -99,11 +106,14 @@ bundle перенесён в
 [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
 `adr status` — `accepted`: ADR-0007
 ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
-статус: принято) и OpenSpec bundle
-[`add-adr-status`](openspec/changes/add-adr-status/proposal.md) подготовлены,
-контракт принят 2026-12-25
+статус: принято) и контракт приняты 2026-12-25
 ([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)),
-реализация ещё не начата. Остальные три проверки
+реализация добавлена в единый `groundwork` (подкоманда `adr.status`, проектный
+конфиг, тесты, fixtures, публичное описание
+[`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг в существующем CI job
+`build, vet, test`) и ожидает финальной приёмки поставки и архивирования
+bundle [`add-adr-status`](openspec/changes/add-adr-status/proposal.md).
+Остальные три проверки
 (`docs.asbuilt`, `gate`, `instrument check`) запланированы. Контракт
 `agents.static` принят пользователем 2026-12-22
 (ADR-0003, bundle
@@ -211,6 +221,20 @@ Exit codes: `0` — clean, `1` — findings, `2` — ошибка входа и�
 `--output`, `--pretty`, формат конфига, источники, результат и границы описаны в
 [`docs/docs-freshness.md`](docs/docs-freshness.md).
 
+Проверка жизненного цикла ADR, цепочек замен, реестров решений и статусных
+утверждений по явному конфигу проекта:
+
+```sh
+./groundwork adr.status --config path/to/adr-status.json
+```
+
+Без `--config` используется `.groundwork/adr-status.json` относительно
+текущего каталога. Проверка read-only: не вызывает LLM, не обращается к сети,
+не запускает `git` и внешние команды, не исполняет содержимое целей ссылок
+реестра и не зависит от harness. Флаги `--root`, `--output`, `--pretty`,
+формат конфига, статусы и цепочки замены, реестры, status claims, результат и
+границы описаны в [`docs/docs-adr-status.md`](docs/docs-adr-status.md).
+
 Настроить профиль под проект помогает агентский skill модуля `docs-links`:
 он сканирует `docs/` и Markdown-файлы, находит семейства ссылок и реестры,
 предлагает черновик профиля и запускает `groundwork docs.links`, не одобряя
@@ -258,6 +282,9 @@ scan-affecting определениям семейств. Правка этих 
   снятых символов и лексики, config, probes, исключения, результат и границы.
 - [`docs/docs-freshness.md`](docs/docs-freshness.md) — проверка утверждений в
   шапках и целей навигационных таблиц, config, источники, результат и границы.
+- [`docs/docs-adr-status.md`](docs/docs-adr-status.md) — проверка жизненного
+  цикла ADR, цепочек замены, реестров решений и статусных утверждений, config,
+  результат и границы.
 - [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
   плюсы и минусы решений и отложенные расширения.
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
@@ -265,7 +292,8 @@ scan-affecting определениям семейств. Правка этих 
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
   включая ADR-0002 о переносимом harness и bootstrap, ADR-0003 о
   `agents.static`, ADR-0004 о едином проектном SSOT, принятый ADR-0005 о
-  `docs.consistency` и принятый ADR-0006 о `docs.freshness`.
+  `docs.consistency`, принятый ADR-0006 о `docs.freshness` и принятый ADR-0007
+  о `adr.status`.
 
 ## Проверка на внешних репозиториях
 

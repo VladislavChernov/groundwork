@@ -4,6 +4,42 @@
 
 ### 2026-12-25
 
+- Реализована подкоманда `groundwork adr.status [--config] [--root]
+  [--output] [--pretty]` в существующем едином checks CLI без нового бинарника,
+  слоя или релизного артефакта. Конфиг `groundwork-adr-status-config-v1`
+  строго валидируется (UTF-8 JSON без BOM, закрытые поля, уникальные члены,
+  root-relative `root` и объявленные пути, префиксы, словарь статусов, ADR,
+  реестры и статусные утверждения); по умолчанию используется
+  `.groundwork/adr-status.json`, discovery и встроенных предметных значений
+  нет.
+- Реализованы preflight стадий конфиг → корень → объявленные входы → ADR →
+  структурный разбор реестров → findings с перечислением всех ошибок стадии,
+  проверки статуса и строки замены, цепочек замены, реестров решений и
+  статусных утверждений. Findings (11):
+  `stale_adr_status_claim`, `superseded_adr_missing_successor`,
+  `unexpected_adr_successor`, `self_adr_successor`, `dangling_adr_successor`,
+  `incomplete_superseded_chain`, `superseded_chain_cycle`,
+  `missing_registry_entry`, `duplicate_registry_entry`,
+  `unexpected_registry_entry`, `registry_entry_target_mismatch`; ошибки (7):
+  `config_unreadable`, `invalid_configuration`, `root_invalid`,
+  `input_unreadable`, `adr_document_invalid`, `unknown_adr_status`,
+  `registry_invalid`.
+- Результат `groundwork-adr-status-result-v1` детерминирован: JSON с
+  `status`, `findings`, `errors`, `summary`, коды завершения `0`/`1`/`2`,
+  детерминированная сортировка, отсутствие временных меток и машинных путей;
+  `--output` не может перезаписать конфиг, объявленный вход или нормализованную
+  локальную цель ссылки реестра для объявленного ADR, включая алиасы путей,
+  жёсткие и символические ссылки. Проверка read-only: без LLM, сети, git,
+  mtime, внешних команд и зависимости от harness; цели ссылок реестра не
+  читаются и не исполняются.
+- Добавлены unit/CLI-тесты и fixtures `clean`, `claims`, `supersession`,
+  `registry`, `status`, `errors`, `missing-input`, проектный конфиг
+  `.groundwork/adr-status.json`, публичное описание
+  [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг
+  `Check adr status` (`./bin/groundwork adr.status`) в существующем CI job
+  `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
+  изменялись. Реализация ожидает CI evidence, финальной приёмки поставки и
+  архивирования bundle; статус `adr status` остаётся `accepted`.
 - Завершена поставка `docs.freshness`: CI verification пройдена в run
   `51770214927` (head `82e82a4`, все 14 jobs `success`, включая
   `bootstrap macos`; run `51545108612` на `70ee62f` также все 14 jobs
