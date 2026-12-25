@@ -1,11 +1,12 @@
 # Design: проверка жизненного цикла ADR `adr status`
 
-Architecture context: граница предложена ADR-0007
+Architecture context: граница принята ADR-0007
 ([`docs/decisions/0007-adr-status-check.md`](../../../docs/decisions/0007-adr-status-check.md),
-статус: предложено) и отражена в
+статус: принято) и отражена в
 [`docs/architecture.md`](../../../docs/architecture.md). Этот design описывает
-предлагаемое поведение до contract acceptance: контракт не принят, реализация
-не начата, CLI, релизный пакет и набор CI jobs не меняются. Bundle —
+принятое поведение после contract acceptance 2026-12-25
+([`contract-acceptance.md`](contract-acceptance.md)); реализация ещё не
+начата, CLI, релизный пакет и набор CI jobs не меняются. Bundle —
 [`proposal.md`](proposal.md), delta spec —
 [`specs/adr-status/spec.md`](specs/adr-status/spec.md), задачи —
 [`tasks.md`](tasks.md).

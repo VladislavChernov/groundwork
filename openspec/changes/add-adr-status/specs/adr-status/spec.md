@@ -1,7 +1,8 @@
 # Спецификация: adr-status (delta)
 
-Delta capability `adr-status`. Bundle подготовлен как `proposed`: контракт не
-принят, реализация не начата. Нормативный контекст —
+Delta capability `adr-status`. Контракт принят 2026-12-25
+([`contract-acceptance.md`](../../contract-acceptance.md)); реализация ещё не
+начата. Нормативный контекст —
 [`proposal.md`](../../proposal.md), [`design.md`](../../design.md) и ADR-0007
 ([`docs/decisions/0007-adr-status-check.md`](../../../../../docs/decisions/0007-adr-status-check.md)).
 

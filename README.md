@@ -52,13 +52,14 @@
   bundle перенесён в
   [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md);
   статус — `implemented`.
-- `adr status` — `proposed`: подготовлены ADR-0007
+- `adr status` — `accepted`: ADR-0007
   ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
-  статус: предложено) и OpenSpec bundle
+  статус: принято) и OpenSpec bundle
   [`openspec/changes/add-adr-status/`](openspec/changes/add-adr-status/proposal.md)
-  (proposal, design, delta spec, задачи). Ожидается документационное ревью и
-  contract acceptance; CLI-команда, проектный конфиг, код и публичное описание
-  ещё не добавлены.
+  подготовлены; контракт принят 2026-12-25
+  ([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)).
+  Реализация ещё не начата; CLI-команда, проектный конфиг, код и публичное
+  описание ещё не добавлены.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -96,11 +97,13 @@ ADR-0006 (статус: принято), реализация проверена
 [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md),
 bundle перенесён в
 [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
-`adr status` — `proposed`: ADR-0007
+`adr status` — `accepted`: ADR-0007
 ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
-статус: предложено) и OpenSpec bundle
+статус: принято) и OpenSpec bundle
 [`add-adr-status`](openspec/changes/add-adr-status/proposal.md) подготовлены,
-контракт ещё не принят и реализация не начата. Остальные три проверки
+контракт принят 2026-12-25
+([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)),
+реализация ещё не начата. Остальные три проверки
 (`docs.asbuilt`, `gate`, `instrument check`) запланированы. Контракт
 `agents.static` принят пользователем 2026-12-22
 (ADR-0003, bundle

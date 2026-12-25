@@ -1,6 +1,6 @@
 # ADR-0007: проверка жизненного цикла ADR `adr status`
 
-**Статус:** предложено
+**Статус:** принято
 **Дата:** 2026-12-25
 
 ## Контекст
@@ -257,9 +257,10 @@ LLM-authoring workflow для этого конфига не требуется.
 
 - 2026-12-25 подготовлены ADR-0007 и OpenSpec bundle
   [`add-adr-status`](../../openspec/changes/add-adr-status/proposal.md)
-  (proposal, design, delta spec, задачи). ADR и контракт находятся в статусе
-  предложения; до отдельного contract acceptance реализация не начинается,
-  CLI, релизный пакет и набор CI jobs не меняются.
+  (proposal, design, delta spec, задачи). В тот же день пользователь принял
+  ADR-0007 и контракт
+  ([`contract-acceptance.md`](../../openspec/changes/add-adr-status/contract-acceptance.md));
+  реализация ещё не начата, CLI, релизный пакет и набор CI jobs не меняются.
 - После принятия контракта и реализации потребуются тесты, fixtures, проектный
   конфиг `.groundwork/adr-status.json`, шаг проверки в существующем CI job
   `build, vet, test`, CI evidence, финальная приёмка поставки, сведение delta

@@ -175,13 +175,17 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md);
   bundle перенесён в
   [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
-- `adr status` — `proposed`: подготовлены ADR-0007
+- `adr status` — `accepted`: ADR-0007
   ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
-  статус: предложено) и OpenSpec bundle
+  статус: принято) и OpenSpec bundle
   [`openspec/changes/add-adr-status/`](openspec/changes/add-adr-status/proposal.md)
-  (proposal, design, delta spec, задачи). Ожидается документационное ревью и
-  contract acceptance; CLI-команда, проектный конфиг, код и публичное описание
-  ещё не добавлены.
+  (proposal, design, delta spec, задачи) подготовлены; контракт принят
+  2026-12-25
+  ([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)).
+  Граница — read-only проверка жизненного цикла ADR (статусы и словарь, цепочки
+  замен, реестры решений и статусные утверждения) по явному проектному
+  конфигу. Реализация ещё не начата; CLI-команда, проектный конфиг, код и
+  публичное описание ещё не добавлены.
 - Остальные исходные проверки — `planned`: `docs.asbuilt`, `gate`,
   `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).
