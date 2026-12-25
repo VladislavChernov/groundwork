@@ -40,7 +40,8 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 `docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
 Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
 реализованы `docs.links`, `agents.static`, `docs.consistency` и
-`docs.freshness`. Для `docs.freshness` контракт принят 2026-12-24
+`docs.freshness`, `adr status` предложен. Для `docs.freshness` контракт принят
+2026-12-24
 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md),
 ADR-0006), реализация проверена в CI (run `51770214927`, head `82e82a4`, все
 14 jobs зелёные), финальная приёмка поставки получена 2026-12-25; остальные
@@ -72,6 +73,13 @@ fixtures и проектный конфиг добавлены, CI verification 
 перенесён в
 `openspec/changes/archive/2026-12-25-add-docs-freshness/`; новый бинарник,
 релизный пакет и набор CI jobs не вводились.
+
+`adr status` подготовлен как `proposed`: ADR-0007
+([`0007-adr-status-check.md`](../docs/decisions/0007-adr-status-check.md),
+статус: предложено) и OpenSpec bundle
+[`add-adr-status`](../openspec/changes/add-adr-status/proposal.md) (proposal,
+design, delta spec, задачи). Contract acceptance не выполнен, реализация не
+начата; CLI, релизный пакет и набор CI jobs не меняются.
 
 ## Разделение слоёв
 
