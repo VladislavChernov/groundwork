@@ -190,10 +190,13 @@ LLM-authoring workflow для этого конфига не требуется.
 ## Следствия
 
 - Контракт `docs.freshness` принят 2026-12-24
-  ([`contract-acceptance.md`](../../openspec/changes/add-docs-freshness/contract-acceptance.md)),
-  реализация добавлена 2026-12-24; CI verification и отдельная финальная
-  приёмка поставки ожидаются, затем delta будет сведена в каноническую
-  спецификацию, а bundle архивирован.
+  ([`contract-acceptance.md`](../../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)),
+  реализация добавлена 2026-12-24 и проверена в CI (run `51770214927`, все 14
+  jobs зелёные, включая `bootstrap macos`); финальная приёмка поставки получена
+  2026-12-25. Delta сведена в каноническую спецификацию
+  [`openspec/specs/docs-freshness/spec.md`](../../openspec/specs/docs-freshness/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](../../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
 - Изменение остаётся подкомандой существующего `groundwork`: без нового
   бинарника, harness-части, release-артефакта и без изменения состава 14 CI
   jobs или `.groundwork/ci-watch.json`.

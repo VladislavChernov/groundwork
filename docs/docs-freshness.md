@@ -2,17 +2,17 @@
 
 **Версия:** 0.4.0
 
-> **Статус: реализация добавлена 2026-12-24; CI-проверка и финальная приёмка поставки ожидаются.**
+> **Статус: реализовано и принято в поставке 2026-12-25.**
 > Подкоманда `groundwork docs.freshness` входит в единый checks CLI и
 > проверяет объявленные в проектном конфиге утверждения в шапках документов и
 > цели навигационных таблиц. Архитектурная граница — ADR-0006
 > ([`decisions/0006-docs-freshness-check.md`](decisions/0006-docs-freshness-check.md))
 > и [`architecture.md`](architecture.md); принятый контракт зафиксирован в
-> [`contract-acceptance.md`](../openspec/changes/add-docs-freshness/contract-acceptance.md),
+> [`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md),
 > bundle изменения —
-> [`openspec/changes/add-docs-freshness/`](../openspec/changes/add-docs-freshness/proposal.md).
-> Каноническая спецификация и архив bundle появятся после финальной приёмки
-> поставки.
+> [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
+> Каноническая спецификация —
+> [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md).
 
 `docs.freshness` — read-only проверка: она не генерирует и не исправляет файлы,
 не вызывает LLM, не обращается к сети, не запускает `git` и внешние команды,
@@ -417,4 +417,4 @@ job, бинарник или изменение `.groundwork/ci-watch.json` не
 | Документ | Путь |
 |---|---|
 | Архитектура | `docs/architecture.md` |
-| Контракт `docs.freshness` | `openspec/changes/add-docs-freshness/contract-acceptance.md` |
+| Контракт `docs.freshness` | `openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md` |

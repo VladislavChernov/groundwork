@@ -1,8 +1,8 @@
 # Задачи: проверка гигиены документации `docs.freshness`
 
 Все пункты требуют фактической проверки. ADR-0006 и контракт `docs.freshness`
-приняты пользователем 2026-12-24; реализация добавлена 2026-12-24, CI
-verification и финальная приёмка поставки ожидаются. Отметка `[x]` ставится
+приняты пользователем 2026-12-24; реализация добавлена 2026-12-24, проверена
+в CI, финальная приёмка поставки получена 2026-12-25. Отметка `[x]` ставится
 только после проверенного выполнения с указанным evidence.
 
 ## Документационное ревью и контракт
@@ -347,7 +347,7 @@ verification и финальная приёмка поставки ожидаю�
   `cmd/groundwork/`, `.groundwork/docs-freshness.json`), статусные документы
   `PROJECT.md`, `docs/concept.md`, `docs/goals.md`, `openspec/project.md`,
   `docs/decisions/0006-docs-freshness-check.md`, а также
-  `openspec/changes/add-docs-freshness/{proposal.md,design.md,contract-acceptance.md,tasks.md}`.
+  `openspec/changes/archive/2026-12-25-add-docs-freshness/{proposal.md,design.md,contract-acceptance.md,tasks.md}`.
   Проверено 2026-12-24: относительные Markdown-ссылки в изменённых и новых
   документах — 0 битых (исправлена ссылка на ADR-0006 в
   `contract-acceptance.md`); LF/no BOM у 12 изменённых и новых файлов
@@ -359,7 +359,7 @@ verification и финальная приёмка поставки ожидаю�
 
 ## Финальная приёмка и архивирование
 
-- [ ] 16. После зелёного CI провести implementation review и получить
+- [x] 16. После зелёного CI провести implementation review и получить
   отдельную явную финальную приёмку поставки пользователем; затем свести delta
   в каноническую `openspec/specs/docs-freshness/spec.md`, перенести полный
   bundle в `openspec/changes/archive/YYYY-MM-DD-add-docs-freshness/`,
@@ -368,3 +368,30 @@ verification и финальная приёмка поставки ожидаю�
   `openspec/project.md`. Evidence: заполнить датой приёмки, результатами
   review, ссылкой на каноническую спецификацию, путём архива и обновлёнными
   статусами.
+  **Evidence (2026-12-25):** implementation review проведено после зелёного
+  CI вручную: сверены код, тесты и fixtures с `contract-acceptance.md` и
+  delta `specs/docs-freshness/spec.md`, закрытые списки findings/errors,
+  порядок preflight-стадий, форма JSON и сортировка, счётчики и exit codes,
+  защита `--output` от перезаписи входов и read-only изоляция; блокирующих
+  расхождений не выявлено (автоматический reviewer-субагент был недоступен
+  из-за лимита бесплатной модели). Пользователь подтвердил финальную приёмку
+  поставки 2026-12-25 формулировкой: «принимаю. продолжи». Delta сведена в
+  [`openspec/specs/docs-freshness/spec.md`](../../../specs/docs-freshness/spec.md);
+  полный bundle перенесён в
+  `openspec/changes/archive/2026-12-25-add-docs-freshness/`; статус
+  `docs.freshness` переведён в `implemented` в `PROJECT.md`, `README.md`,
+  `CHANGELOG.md`, `docs/architecture.md`, `docs/concept.md`, `docs/goals.md`,
+  `docs/docs-freshness.md`,
+  `docs/decisions/0006-docs-freshness-check.md` и `openspec/project.md`,
+  ссылки на активный bundle заменены ссылками на каноническую спецификацию и
+  архив. CI evidence: run `51545108612` на коммите `70ee62f` и run
+  `51770214927` на коммите `82e82a4` (`verify`, event `push`, attempt 1) —
+  `completed`/`success`, все 14 jobs `completed`/`success`, включая
+  `bootstrap macos`; детерминированный watcher по 13 non-macOS jobs на обоих
+  head SHA — `state: success`, exit `0`; сырые отчёты сохранены вне
+  репозитория. Локально проверены `gofmt -l .`, `go vet ./...`,
+  `go test ./... -count=1`, `go build ./...`, dogfood `docs.freshness`
+  (`clean`, exit `0`), `docs.consistency`, `agents.static`, `self-check`,
+  относительные ссылки, LF/no BOM и отсутствие машинных абсолютных путей.
+  PR #47 остаётся открытым и не смержен; PR для `feat/add-docs-freshness` не
+  создавался.

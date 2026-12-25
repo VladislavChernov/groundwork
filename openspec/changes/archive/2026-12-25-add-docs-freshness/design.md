@@ -1,13 +1,15 @@
 # Design: проверка гигиены документации `docs.freshness`
 
 Architecture context: граница принята ADR-0006
-([`docs/decisions/0006-docs-freshness-check.md`](../../../docs/decisions/0006-docs-freshness-check.md),
+([`docs/decisions/0006-docs-freshness-check.md`](../../../../docs/decisions/0006-docs-freshness-check.md),
 статус: принято) и отражена в
-[`docs/architecture.md`](../../../docs/architecture.md). Этот design
+[`docs/architecture.md`](../../../../docs/architecture.md). Этот design
 описывает поведение после contract acceptance 2026-12-24
-([`contract-acceptance.md`](contract-acceptance.md)); каноническая
-спецификация появляется только после CI verification, финальной приёмки
-поставки и архивирования bundle.
+([`contract-acceptance.md`](contract-acceptance.md)), реализации и проверки
+в CI; финальная приёмка поставки получена 2026-12-25. Каноническая
+спецификация —
+[`openspec/specs/docs-freshness/spec.md`](../../../specs/docs-freshness/spec.md);
+bundle перенесён в архив.
 
 ## Границы решения
 

@@ -53,17 +53,21 @@ CLI, релизный пакет и набор CI jobs не меняются. Г
 Проверка `docs.freshness` принята ADR-0006
 ([`decisions/0006-docs-freshness-check.md`](decisions/0006-docs-freshness-check.md),
 статус: принято); контракт принят 2026-12-24
-([`contract-acceptance.md`](../openspec/changes/add-docs-freshness/contract-acceptance.md)),
-реализация добавлена 2026-12-24 в существующий `groundwork`: подкоманда
-`docs.freshness`, проектный конфиг `.groundwork/docs-freshness.json`, тесты,
-fixtures, публичное описание `docs/docs-freshness.md` и шаг
-`Check docs freshness` в CI job `build, vet, test`. CI-проверка и финальная
-приёмка поставки ожидаются; статус остаётся `accepted`, каноническая
-спецификация и архив bundle ещё не оформлены. Новый бинарник, слой, релизный
-пакет и набор CI jobs не вводятся. Граница — подкоманда существующего checks
-CLI для read-only проверки объявленных детерминированных источников значений,
-утверждений в шапках и существования локальных целей навигационных таблиц по
-явному проектному конфигу без зависимости от harness.
+([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)),
+реализация добавлена 2026-12-24 в существующий `groundwork` и проверена в CI
+(run `51770214927`, head `82e82a4`, все 14 jobs зелёные, включая
+`bootstrap macos`), поставка принята 2026-12-25. Каноническая спецификация —
+[`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md);
+bundle перенесён в
+[`openspec/changes/archive/2026-12-25-add-docs-freshness/`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
+В поставке: подкоманда `docs.freshness`, проектный конфиг
+`.groundwork/docs-freshness.json`, тесты, fixtures, публичное описание
+`docs/docs-freshness.md` и шаг `Check docs freshness` в CI job
+`build, vet, test`. Новый бинарник, слой, релизный пакет и набор CI jobs не
+вводятся. Граница — подкоманда существующего checks CLI для read-only проверки
+объявленных детерминированных источников значений, утверждений в шапках и
+существования локальных целей навигационных таблиц по явному проектному
+конфигу без зависимости от harness.
 
 Если описание в README, отдельной инструкции или change bundle расходится с
 этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
@@ -109,7 +113,7 @@ groundwork
 │       ├── self-check (внутренний/опциональный)
 │       ├── agents.static (реализовано и принято 2026-12-22, ADR-0003)
 │       ├── docs.consistency (реализовано и принято 2026-12-23, ADR-0005)
-│       └── docs.freshness (реализовано 2026-12-24, ADR-0006; CI и финальная приёмка ожидаются)
+│       └── docs.freshness (реализовано и принято 2026-12-25, ADR-0006)
 ├── portable harness (ADR-0002)
 │   ├── BOOTSTRAP.md — агентская инструкция первичной установки
 │   ├── каталог частей + manifest.json
@@ -139,7 +143,7 @@ groundwork
 | **Self-check** | Регрессионная проверка собственных profiles, fixtures и expected results | `internal/selfcheck/`, `internal/testdata/selfcheck/`, `docs/self-check.md`, CI job `self-check` | Внутренний/опциональный инструмент; подкоманда `groundwork self-check`, не отдельный бинарник |
 | **`agents.static`** | Read-only статическая проверка управляемого блока правил в файлах инструкций агента и существования объявленных ссылок по явному проектному конфигу | `internal/checks/agentsstatic/`, `cmd/groundwork/`, `.groundwork/agents-static.json`, `docs/agents-static.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-22; контракт сведён в [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. Вызов `groundwork agents.static`; без LLM, сети и harness runtime |
 | **`docs.consistency`** | Read-only проверка реестра снятых символов/лексики в одном месте, возврата снятого символа, meta-guard «правило ещё ловит» через probes и явных исключений с обнаружением неиспользованных | `internal/checks/docsconsistency/`, `cmd/groundwork/`, `.groundwork/docs-consistency.json`, `docs/docs-consistency.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-23: ADR-0005 и контракт приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)); контракт сведён в [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md), bundle [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md) архивирован |
-| **`docs.freshness`** | Read-only проверка объявленных детерминированных источников значений, утверждений в шапках и существования локальных целей навигационных таблиц | `internal/checks/docsfreshness/`, `cmd/groundwork/`, `.groundwork/docs-freshness.json`, `docs/docs-freshness.md`, CI job `build, vet, test` | `accepted`: ADR-0006 и контракт приняты 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/add-docs-freshness/contract-acceptance.md)); реализация добавлена 2026-12-24, CI-проверка и финальная приёмка поставки ожидаются; каноническая спецификация и архив bundle ещё не оформлены. Вызов `groundwork docs.freshness`; без LLM, сети, git, mtime и harness runtime |
+| **`docs.freshness`** | Read-only проверка объявленных детерминированных источников значений, утверждений в шапках и существования локальных целей навигационных таблиц | `internal/checks/docsfreshness/`, `cmd/groundwork/`, `.groundwork/docs-freshness.json`, `docs/docs-freshness.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-25: ADR-0006 и контракт приняты 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)); контракт сведён в [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle [`add-docs-freshness`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md) архивирован. Вызов `groundwork docs.freshness`; без LLM, сети, git, mtime и harness runtime |
 | **`core-rules`** | Обязательный минимум обобщённых переносимых правил | каталог частей harness (`harness/core-rules/…`) | Реализовано в v0.4.0 (ADR-0002) |
 | **Agent adapters** | Нейтральный baseline и OpenCode-адаптер; честное описание ограничений | `harness/adapters/…`, `.opencode/` | Реализовано в v0.4.0 (ADR-0002) |
 | **`docs-links` setup skill** | Агентская настройка `docs.links` под проект: поиск семейств, черновик `profile.json`, запуск проверки и помощь с approval | `harness/docs-links/…` (Markdown + шаблон профиля), `.opencode/skills/docs-links/` | Реализовано в v0.4.0 (ADR-0002) |
@@ -173,11 +177,11 @@ groundwork
   — подкоманда для проверки реестра снятых символов/лексики, probes и
   исключений по явному проектному конфигу. Read-only, без LLM, сети и
   зависимости от harness.
-- `groundwork docs.freshness` (реализовано 2026-12-24, ADR-0006; CI и финальная
-  приёмка ожидаются) — подкоманда для проверки объявленных источников
-  значений, утверждений в шапках и существования локальных целей навигационных
-  таблиц по явному проектному конфигу. Read-only, без LLM, сети, git, mtime,
-  внешних команд и зависимости от harness.
+- `groundwork docs.freshness` (реализовано и принято 2026-12-25, ADR-0006) —
+  подкоманда для проверки объявленных источников значений, утверждений в
+  шапках и существования локальных целей навигационных таблиц по явному
+  проектному конфигу. Read-only, без LLM, сети, git, mtime, внешних команд и
+  зависимости от harness.
 
 ## Переносимый harness
 
@@ -330,9 +334,11 @@ bundle архивирован в
 навигационные таблицы; она не зависит от harness, bootstrap, watcher, сети, git
 и mtime и не запускает внешние команды. Границы зафиксированы в ADR-0006 и
 `contract-acceptance.md`, детали — в
-[`docs/docs-freshness.md`](docs-freshness.md). Реализация добавлена 2026-12-24;
-CI verification и финальная приёмка поставки ожидаются, после них будут
-оформлены каноническая спецификация и архив bundle.
+[`docs/docs-freshness.md`](docs-freshness.md). Поставка принята 2026-12-25;
+canonical spec —
+[`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md),
+bundle архивирован в
+[`openspec/changes/archive/2026-12-25-add-docs-freshness/`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
 
 ### Нужен только `ci-watcher`
 
@@ -375,10 +381,10 @@ docs/docs-links.md
   read-only подкоманда того же checks CLI без зависимости
   от harness runtime, сети, LLM и внешних команд; реестр, область, селекторы и
   исключения задаются только проектным конфигом.
-- `docs.freshness` (реализовано 2026-12-24, ADR-0006; CI и финальная приёмка
-  ожидаются) — read-only подкоманда того же checks CLI без зависимости от
-  harness runtime, сети, LLM, git, mtime и внешних команд; источники,
-  утверждения и навигационные таблицы задаются только проектным конфигом.
+- `docs.freshness` (реализовано и принято 2026-12-25, ADR-0006) — read-only
+  подкоманда того же checks CLI без зависимости от harness runtime, сети, LLM,
+  git, mtime и внешних команд; источники, утверждения и навигационные таблицы
+  задаются только проектным конфигом.
 - Harness может вызывать checks CLI или watcher как отдельные процессы, но
   checks core не вызывает harness.
 - `groundwork-ci-watch` не зависит от bootstrap-инструкции; bootstrap может

@@ -1,8 +1,11 @@
 # Спецификация: docs-freshness (delta)
 
-Предлагаемая delta capability `docs-freshness`. До contract acceptance и
-реализации это предложение, а не каноническая спецификация;
-`contract-acceptance.md` создаётся только после явного решения пользователя.
+Delta capability `docs-freshness`. Контракт принят 2026-12-24
+([`contract-acceptance.md`](../../contract-acceptance.md)); реализация, тесты
+и fixtures проверены в CI, финальная приёмка поставки получена 2026-12-25.
+Delta сведена в каноническую спецификацию
+[`openspec/specs/docs-freshness/spec.md`](../../../../../specs/docs-freshness/spec.md);
+этот файл сохранён в архиве как историческая delta.
 
 ## ADDED Requirements
 

@@ -4,13 +4,16 @@ Architecture context: change добавляет подкоманду в суще
 вводит границу read-only проверки версий/дат/счётчиков в шапках и локальных
 целей навигационных таблиц без нового бинарника, слоя или runtime-зависимости.
 Архитектурный SSOT —
-[`docs/architecture.md`](../../../docs/architecture.md), решение — ADR-0006
-([`docs/decisions/0006-docs-freshness-check.md`](../../../docs/decisions/0006-docs-freshness-check.md),
+[`docs/architecture.md`](../../../../docs/architecture.md), решение — ADR-0006
+([`docs/decisions/0006-docs-freshness-check.md`](../../../../docs/decisions/0006-docs-freshness-check.md),
 статус: принято). Это следующий срез выбранного пути развития полного
-anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). Контракт принят
+anti-drift toolkit ([`docs/goals.md`](../../../../docs/goals.md)). Контракт принят
 2026-12-24 до реализации
 ([`contract-acceptance.md`](contract-acceptance.md)); реализация добавлена
-2026-12-24, CI verification и финальная приёмка поставки ожидаются.
+2026-12-24, проверена в CI; финальная приёмка поставки получена 2026-12-25,
+delta сведена в
+[`openspec/specs/docs-freshness/spec.md`](../../../specs/docs-freshness/spec.md),
+bundle перенесён в архив.
 
 ## Почему
 

@@ -2,6 +2,18 @@
 
 ## Не выпущено
 
+### 2026-12-25
+
+- Завершена поставка `docs.freshness`: CI verification пройдена в run
+  `51770214927` (head `82e82a4`, все 14 jobs `success`, включая
+  `bootstrap macos`; run `51545108612` на `70ee62f` также все 14 jobs
+  `success`), watcher на обоих head вернул `state: success`, exit `0`.
+  Финальная приёмка поставки получена 2026-12-25: delta сведена в
+  [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md);
+  статус `docs.freshness` — `implemented`.
+
 ### 2026-12-24
 
 - Реализована подкоманда `groundwork docs.freshness [--config] [--root]

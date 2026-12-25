@@ -40,17 +40,18 @@
   bundle перенесён в
   [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md);
   статус — `implemented`.
-- Контракт `docs.freshness` принят 2026-12-24
-  ([`contract-acceptance.md`](openspec/changes/add-docs-freshness/contract-acceptance.md)):
-  ADR-0006 (статус: принято) и OpenSpec bundle
-  [`add-docs-freshness`](openspec/changes/add-docs-freshness/proposal.md)
-  подготовлены. Реализация добавлена в единый `groundwork`: подкоманда
-  `docs.freshness`, тесты, fixtures, проектный конфиг
-  `.groundwork/docs-freshness.json`, реестр
+- Подкоманда `docs.freshness` добавлена в единый `groundwork`: реализация,
+  тесты, fixtures, проектный конфиг `.groundwork/docs-freshness.json`, реестр
   [`docs/decisions/README.md`](docs/decisions/README.md), публичное описание
   [`docs/docs-freshness.md`](docs/docs-freshness.md) и шаг
-  `Check docs freshness` в существующем CI job `build, vet, test`. CI-проверка
-  и финальная приёмка поставки ожидаются; статус остаётся `accepted`.
+  `Check docs freshness` в существующем CI job `build, vet, test`.
+  CI-прогон run `51770214927` (head `82e82a4`) завершён успешно: все 14 jobs
+  зелёные, включая `bootstrap macos`; watcher вернул `state: success`, exit
+  `0`. Финальная приёмка поставки получена 2026-12-25: delta сведена в
+  [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md);
+  статус — `implemented`.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -80,15 +81,14 @@
 [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
 bundle перенесён в
 [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
-`docs.freshness` — `accepted`: контракт зафиксирован 2026-12-24
-([`contract-acceptance.md`](openspec/changes/add-docs-freshness/contract-acceptance.md)),
-ADR-0006 (статус: принято) и OpenSpec bundle
-[`add-docs-freshness`](openspec/changes/add-docs-freshness/proposal.md)
-подготовлены. Реализация добавлена 2026-12-24 в единый `groundwork`
-(подкоманда `docs.freshness`, проектный конфиг
-`.groundwork/docs-freshness.json`, описание
-[`docs/docs-freshness.md`](docs/docs-freshness.md) и шаг `Check docs freshness`
-в существующем CI job); CI-проверка и финальная приёмка поставки ожидаются.
+`docs.freshness` — `implemented`: контракт зафиксирован 2026-12-24
+([`contract-acceptance.md`](openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)),
+ADR-0006 (статус: принято), реализация проверена в CI (run `51770214927`, head
+`82e82a4`, все 14 jobs зелёные) и принята в поставке 2026-12-25; каноническая
+спецификация —
+[`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md),
+bundle перенесён в
+[`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
 Остальные четыре проверки
 (`docs.asbuilt`, `adr status`, `gate`, `instrument check`) запланированы. Контракт `agents.static` принят пользователем 2026-12-22
 (ADR-0003, bundle

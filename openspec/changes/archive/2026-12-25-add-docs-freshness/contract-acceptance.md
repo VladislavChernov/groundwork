@@ -2,7 +2,7 @@
 
 **Дата:** 2026-12-24
 **Решение:** принято пользователем до реализации
-**Финальная приёмка поставки:** не подтверждена
+**Финальная приёмка поставки:** подтверждена пользователем 2026-12-25
 
 ## Подтверждение пользователя
 
@@ -10,8 +10,11 @@
 контрактом `docs.freshness` формулировкой: «адр принимаю. продолжай» после
 предложения ADR-0006 и OpenSpec bundle [`add-docs-freshness`](proposal.md).
 До этого решения реализация не начиналась; contract acceptance зафиксирован до
-реализации. Финальная приёмка поставки будет записана отдельно после проверки
-реализации в CI.
+реализации. Финальная приёмка поставки получена 2026-12-25 формулировкой:
+«принимаю. продолжи». После этого delta сведена в
+[`openspec/specs/docs-freshness/spec.md`](../../../specs/docs-freshness/spec.md),
+bundle перенесён в
+[`openspec/changes/archive/2026-12-25-add-docs-freshness/`](proposal.md).
 
 ## Принятые границы
 
@@ -101,7 +104,8 @@
 
 ## Ссылки
 
-- ADR-0006: [`docs/decisions/0006-docs-freshness-check.md`](../../../docs/decisions/0006-docs-freshness-check.md)
+- ADR-0006: [`docs/decisions/0006-docs-freshness-check.md`](../../../../docs/decisions/0006-docs-freshness-check.md)
 - Delta-контракт: [`specs/docs-freshness/spec.md`](specs/docs-freshness/spec.md)
+- Каноническая спецификация: [`openspec/specs/docs-freshness/spec.md`](../../../specs/docs-freshness/spec.md)
 - Design: [`design.md`](design.md)
 - Задачи: [`tasks.md`](tasks.md)
