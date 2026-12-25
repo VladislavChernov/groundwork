@@ -338,12 +338,35 @@ evidence.
   `status` — exit `2`/`error`, 0 findings, 7 errors; `errors` — exit
   `2`/`error`, 0 findings, 5 errors; `missing-input` — exit `2`/`error`,
   0 findings, 3 errors.
-- [ ] 15. Добавить шаг `groundwork adr.status` в существующий CI job
+- [x] 15. Добавить шаг `groundwork adr.status` в существующий CI job
   `build, vet, test` в `.github/workflows/verify.yml`; не добавлять новый job
   и не изменять список jobs в `.groundwork/ci-watch.json`. Подтвердить
   требуемые CI jobs и детерминированный watcher для head PR согласно политике
   репозитория. Evidence: заполнить коммитом, PR/run id, статусами всех 14 jobs
   и состоянием watcher на head SHA.
+  Evidence: 2026-12-25 коммит `b4c8a59f1006c58040ca62609f7ff9f8a95f17a6`
+  (`feat: implement adr.status check`) запушен в `origin/feat/add-adr-status`;
+  открыт PR #48 (`feat/add-adr-status` -> `feat/add-docs-freshness`,
+  https://github.com/VladislavChernov/groundwork/pull/48). В
+  `.github/workflows/verify.yml` в существующий job `build, vet, test` после
+  `Check docs freshness` добавлен шаг `Check adr status`
+  (`./bin/groundwork adr.status`); новый job не добавлялся,
+  `.groundwork/ci-watch.json` и список 14 jobs не менялись. Первый запуск PR
+  run `51784494666` (attempt 1) завершился `failure`: 13 jobs `success`,
+  `bootstrap macos` — `cancelled` после ~901 с в очереди GitHub-hosted
+  runner без запуска шагов (инфраструктурная очередь `macos-latest`, не
+  ошибка проверки). После `rerun-failed-jobs` attempt 2 — `completed`/
+  `success`, все 14 jobs `completed`/`success`: `gofmt`, `build, vet, test`,
+  `self-check`, `cross-compile linux/amd64`, `cross-compile linux/arm64`,
+  `cross-compile windows/amd64`, `cross-compile windows/arm64`,
+  `cross-compile darwin/amd64`, `cross-compile darwin/arm64`,
+  `release-package`, `release-verify`, `bootstrap linux`,
+  `bootstrap windows`, `bootstrap macos`. Детерминированный watcher
+  (`go run ./cmd/groundwork-ci-watch --config .groundwork/ci-watch.json --sha
+  b4c8a59f1006c58040ca62609f7ff9f8a95f17a6 --pull-request 48 --event
+  pull_request --pretty`, токен из `git credential fill` без вывода)
+  вернул `state: success`, `run_id: 51784494666`, exit `0`; все 14 jobs в
+  отчёте `completed`/`success`, включая `bootstrap macos`.
 - [x] 16. Обновить документацию реализации: создать публичное описание
   `docs/docs-adr-status.md` (CLI, конфиг, статусы и цепочки замены, реестры,
   status claims, JSON, findings/errors, exit codes, границы), добавить ссылки в

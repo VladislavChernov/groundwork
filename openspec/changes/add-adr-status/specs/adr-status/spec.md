@@ -2,8 +2,10 @@
 
 Delta capability `adr-status`. Контракт принят 2026-12-25
 ([`contract-acceptance.md`](../../contract-acceptance.md)); реализация
-добавлена 2026-12-25 и ожидает CI evidence и финальной приёмки поставки;
-статус остаётся `accepted`. Нормативный контекст —
+добавлена 2026-12-25 и проверена в CI (PR #48, run `51784494666`, attempt 2,
+head `b4c8a59`, все 14 jobs `success`, включая `bootstrap macos`; watcher —
+`state: success`, exit `0`); ожидается финальная приёмка поставки; статус
+остаётся `accepted`. Нормативный контекст —
 [`proposal.md`](../../proposal.md), [`design.md`](../../design.md) и ADR-0007
 ([`docs/decisions/0007-adr-status-check.md`](../../../../../docs/decisions/0007-adr-status-check.md)).
 

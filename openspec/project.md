@@ -40,8 +40,8 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 `docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
 Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
 реализованы `docs.links`, `agents.static`, `docs.consistency` и
-`docs.freshness`, а реализация `adr status` добавлена и ожидает финальной
-приёмки. Для `docs.freshness` контракт принят
+`docs.freshness`, а реализация `adr status` добавлена, проверена в CI и
+ожидает финальной приёмки. Для `docs.freshness` контракт принят
 2026-12-24
 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md),
 ADR-0006), реализация проверена в CI (run `51770214927`, head `82e82a4`, все
@@ -85,10 +85,12 @@ design, delta spec, задачи) подготовлены; контракт п�
 `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
 конфиг `.groundwork/adr-status.json`, публичное описание
 [`docs/docs-adr-status.md`](../docs/docs-adr-status.md) и шаг
-`Check adr status` в существующем CI job `build, vet, test`. Статус остаётся
-`accepted` до CI evidence, финальной приёмки поставки, сведения delta в
-каноническую спецификацию и архивирования bundle; новый бинарник, слой,
-релизный пакет и набор CI jobs не вводятся.
+`Check adr status` в существующем CI job `build, vet, test`. Реализация
+проверена в CI (PR #48, run `51784494666`, attempt 2, head `b4c8a59`, все
+14 jobs зелёные, включая `bootstrap macos`; watcher — `state: success`,
+exit `0`). Статус остаётся `accepted` до финальной приёмки поставки,
+сведения delta в каноническую спецификацию и архивирования bundle; новый
+бинарник, слой, релизный пакет и набор CI jobs не вводятся.
 
 ## Разделение слоёв
 

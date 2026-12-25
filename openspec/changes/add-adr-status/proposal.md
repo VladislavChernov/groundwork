@@ -9,8 +9,10 @@ runtime-зависимости. Архитектурный SSOT —
 статус: принято). Это следующий срез выбранного пути развития полного
 anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). Контракт принят
 2026-12-25 ([`contract-acceptance.md`](contract-acceptance.md)). Реализация
-добавлена 2026-12-25 в единый `groundwork` и ожидает CI evidence и финальной
-приёмки поставки; CLI, релизный пакет и набор CI jobs не меняются.
+добавлена 2026-12-25 в единый `groundwork` и проверена в CI (PR #48,
+run `51784494666`, attempt 2, head `b4c8a59`, все 14 jobs `success`, включая
+`bootstrap macos`; watcher — `state: success`, exit `0`); ожидается финальная
+приёмка поставки; CLI, релизный пакет и набор CI jobs не меняются.
 
 ## Почему
 

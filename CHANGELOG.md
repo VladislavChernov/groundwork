@@ -38,8 +38,11 @@
   [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг
   `Check adr status` (`./bin/groundwork adr.status`) в существующем CI job
   `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
-  изменялись. Реализация ожидает CI evidence, финальной приёмки поставки и
-  архивирования bundle; статус `adr status` остаётся `accepted`.
+  изменялись. CI verification пройдена в PR #48: run `51784494666`
+  (attempt 2), head `b4c8a59`, все 14 jobs `success`, включая
+  `bootstrap macos`; детерминированный watcher вернул `state: success`,
+  exit `0`. Статус `adr status` остаётся `accepted` до финальной приёмки
+  поставки и архивирования bundle.
 - Завершена поставка `docs.freshness`: CI verification пройдена в run
   `51770214927` (head `82e82a4`, все 14 jobs `success`, включая
   `bootstrap macos`; run `51545108612` на `70ee62f` также все 14 jobs

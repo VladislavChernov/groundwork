@@ -188,9 +188,11 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
   конфиг `.groundwork/adr-status.json`, публичное описание
   [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг `Check adr status`
-  в существующем CI job `build, vet, test`. Статус остаётся `accepted` до
-  получения CI evidence, финальной приёмки поставки и архивирования bundle;
-  новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
+  в существующем CI job `build, vet, test`. Реализация проверена в CI (PR #48,
+  run `51784494666`, attempt 2, head `b4c8a59`, все 14 jobs `success`, включая
+  `bootstrap macos`; watcher — `state: success`, exit `0`). Статус остаётся
+  `accepted` до финальной приёмки поставки и архивирования bundle; новый
+  бинарник, слой, релизный пакет и набор CI jobs не вводятся.
 - Остальные исходные проверки — `planned`: `docs.asbuilt`, `gate`,
   `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).

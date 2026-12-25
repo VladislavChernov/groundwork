@@ -265,8 +265,10 @@ LLM-authoring workflow для этого конфига не требуется.
   конфиг `.groundwork/adr-status.json`, публичное описание
   [`docs/docs-adr-status.md`](../../docs/docs-adr-status.md) и шаг
   `Check adr status` в существующем CI job `build, vet, test`; CLI, релизный
-  пакет и набор CI jobs не меняются. Реализация ожидает CI evidence и
-  финальной приёмки поставки, статус остаётся `accepted`.
+  пакет и набор CI jobs не меняются. Реализация проверена в CI: PR #48,
+  run `51784494666` (attempt 2), head `b4c8a59`, все 14 jobs `success`,
+  включая `bootstrap macos`; watcher вернул `state: success`, exit `0`.
+  Ожидается финальная приёмка поставки, статус остаётся `accepted`.
 - Финальная приёмка поставки требует зелёного CI evidence на head SHA,
   сведения delta в каноническую спецификацию и архивирования bundle; до этого
   статус `adr status` в статусных документах остаётся `accepted`.
