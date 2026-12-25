@@ -307,12 +307,32 @@ verification и финальная приёмка поставки ожидаю�
   `sources` — exit 0/`clean`; `missing-input` — exit 2/`error`/3 errors;
   `source-unavailable` — exit 2/`error`/2 errors;
   `bad-table` — exit 2/`error`/2 errors.
-- [ ] 14. Добавить шаг `groundwork docs.freshness` в существующий CI job
+- [x] 14. Добавить шаг `groundwork docs.freshness` в существующий CI job
   `build, vet, test` в `.github/workflows/verify.yml`; не добавлять новый job
   и не изменять список jobs в `.groundwork/ci-watch.json`. Подтвердить
   требуемые CI jobs и детерминированный watcher для head PR согласно политике
   репозитория. Evidence: заполнить коммитом, PR/run id, статусами всех 14 jobs
   и состоянием watcher на head SHA.
+  **Evidence (2026-12-24, run 51545108612):** коммит
+  `70ee62ff7a11a826c1f3475944c9fb4c4a29aaaf` (`feat: implement docs.freshness
+  check`) запушен в `origin/feat/add-docs-freshness`; в
+  `.github/workflows/verify.yml` в существующий job `build, vet, test`
+  добавлен шаг `Check docs freshness` (`./bin/groundwork docs.freshness`);
+  новый job не добавлялся, `.groundwork/ci-watch.json` и список 14 jobs не
+  менялись. GitHub Actions run `51545108612` (`verify`, event `push`,
+  attempt 1, head `70ee62f`) — `completed`/`success`; все 14 jobs
+  `completed`/`success`: `gofmt`, `build, vet, test`, `self-check`,
+  `cross-compile linux/amd64`, `cross-compile linux/arm64`,
+  `cross-compile windows/amd64`, `cross-compile windows/arm64`,
+  `cross-compile darwin/amd64`, `cross-compile darwin/arm64`,
+  `release-package`, `release-verify`, `bootstrap linux`,
+  `bootstrap windows`, `bootstrap macos`. Детерминированный watcher
+  (`groundwork-ci-watch` с `.groundwork/ci-watch.json`, `--event push`,
+  `--sha 70ee62ff7a11a826c1f3475944c9fb4c4a29aaaf`, явные 13 non-macOS jobs)
+  завершился `state: success`, `run_id: 51545108612`, exit `0`;
+  `bootstrap macos` отдельно подтверждён через API как
+  `completed`/`success` (без перезапуска старых macOS jobs); сырой отчёт
+  watcher сохранён вне репозитория. PR для ветки не создавался и не мержился.
 - [x] 15. Обновить документацию реализации: создать публичное описание
   `docs/docs-freshness.md` (CLI, конфиг, источники, утверждения,
   навигационные таблицы, JSON, findings/errors, exit codes, границы), добавить
