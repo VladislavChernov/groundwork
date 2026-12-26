@@ -21,6 +21,7 @@
 
 - [x] 8. Проверки: `go test ./...`, `go vet ./...`, gofmt, `git diff --check`; строгая `openspec validate fix-ciwatch-response-and-report-persistence --strict` и `go run ./tools/harness-validate --ci-watch-config .groundwork/ci-watch.json --root .` прошли.
 - [x] 9. Проверить diff относительно исходного `HEAD`; подтверждено, что два ранее незакоммиченных bundles не изменены и не включаются в эту задачу.
-- [ ] 10. Закоммитить только принятый bundle и код/тесты/инструкции этой задачи, затем отправить ветку `review` по прежней просьбе пользователя; не включать два прежних OpenSpec bundles.
-- [ ] 11. После push запустить штатный watcher для точного GitHub commit и дождаться терминального состояния; если watcher недоступен — явно оставить CI непроверенным.
-- [ ] 12. Получить отдельную финальную приёмку поставки; до неё не менять каноническую спеку и не архивировать активный bundle.
+- [x] 10. Закоммитить и отправить реализацию в `review` (`a0a6a2402e4492e2b76a8d5574d7f6b69afc1af5`). Первый CI run выявил рассинхронизацию зеркал инструкции в `.opencode/`.
+- [x] 11. Синхронизировать `.opencode/commands/ci-watch.md` и `.opencode/skills/ci-watcher/SKILL.md`; `sh scripts/check-harness-sync.sh`, `sh scripts/check-no-powershell.sh`, `git diff --check` и строгая проверка OpenSpec прошли.
+- [ ] 12. Закоммитить и отправить исправление зеркал, затем запустить штатный watcher для нового SHA. Попытка watcher для `a0a6a2402e4492e2b76a8d5574d7f6b69afc1af5` завершилась `StateError` до запроса GitHub: `git credential fill failed`; список сохранённых секретов пуст. GitHub run `51985739468` завершил job `build, vet, test` с ошибкой на шаге синхронизации зеркал; последующие шаги этого job были пропущены. Новую проверку требуется запустить после публикации исправления.
+- [ ] 13. Получить отдельную финальную приёмку поставки; до неё не менять каноническую спеку и не архивировать активный bundle.
