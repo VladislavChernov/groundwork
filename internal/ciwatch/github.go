@@ -56,11 +56,19 @@ type apiJobsResponse struct {
 }
 
 type apiJob struct {
-	ID         int64   `json:"id"`
+	ID         int64     `json:"id"`
+	Name       string    `json:"name"`
+	Status     string    `json:"status"`
+	Conclusion *string   `json:"conclusion"`
+	HTMLURL    string    `json:"html_url"`
+	Steps      []apiStep `json:"steps"`
+}
+
+type apiStep struct {
+	Number     int     `json:"number"`
 	Name       string  `json:"name"`
 	Status     string  `json:"status"`
 	Conclusion *string `json:"conclusion"`
-	HTMLURL    string  `json:"html_url"`
 }
 
 func newGitHubClient(ctx context.Context, cfg Config, options Options) (*gitHubClient, error) {
@@ -204,8 +212,8 @@ func (c *gitHubClient) listJobs(ctx context.Context, runID int64) ([]apiJob, err
 	return nil, fmt.Errorf("GitHub API returned more than %d job pages", maxPages)
 }
 
-func (c *gitHubClient) downloadJobLog(ctx context.Context, jobID int64) ([]byte, error) {
-	path := c.repoPath(fmt.Sprintf("/actions/jobs/%d/logs", jobID))
+func (c *gitHubClient) downloadStepLog(ctx context.Context, jobID int64, stepNumber int) ([]byte, error) {
+	path := c.repoPath(fmt.Sprintf("/actions/jobs/%d/steps/%d/logs", jobID, stepNumber))
 	return c.getBytes(ctx, path, nil)
 }
 
@@ -243,9 +251,12 @@ func (c *gitHubClient) getBytes(ctx context.Context, path string, query url.Valu
 	defer response.Body.Close()
 
 	const maxBody = 32 << 20
-	body, readErr := io.ReadAll(io.LimitReader(response.Body, maxBody))
+	body, readErr := io.ReadAll(io.LimitReader(response.Body, maxBody+1))
 	if readErr != nil {
 		return nil, c.sanitize(fmt.Errorf("read GitHub API response for %s: %w", path, readErr))
+	}
+	if len(body) > maxBody {
+		return nil, c.sanitize(fmt.Errorf("GitHub API response for %s exceeds the 32 MiB limit", path))
 	}
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		return nil, c.sanitize(gitHubAPIError(response.StatusCode, path, body))

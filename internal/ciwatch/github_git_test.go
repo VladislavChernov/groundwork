@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"os/exec"
 	"strings"
@@ -204,6 +205,52 @@ func TestGitHubClientErrorWithoutMessage(t *testing.T) {
 	_, err = logical.listRuns(context.Background(), "abc123", "pull_request")
 	if err == nil || !strings.Contains(err.Error(), "returned HTTP 500") {
 		t.Fatalf("err=%v, want HTTP 500 error", err)
+	}
+}
+
+func TestGitHubClientDownloadStepLog(t *testing.T) {
+	server, recorder := newFakeAPI(t, http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.URL.Path != "/repos/acme/demo/actions/jobs/42/steps/3/logs" {
+			t.Errorf("step-log path=%q, unexpected", req.URL.Path)
+			http.NotFound(w, req)
+			return
+		}
+		_, _ = w.Write([]byte("only selected step"))
+	}))
+	client, err := newGitHubClient(context.Background(), Config{Repository: "acme/demo", Provider: ProviderGitHubActions}, Options{APIBaseURL: server.URL, Token: "token"})
+	if err != nil {
+		t.Fatalf("newGitHubClient: %v", err)
+	}
+	body, err := client.downloadStepLog(context.Background(), 42, 3)
+	if err != nil {
+		t.Fatalf("downloadStepLog: %v", err)
+	}
+	if string(body) != "only selected step" || recorder.countPath("/repos/acme/demo/actions/jobs/42/steps/3/logs") != 1 {
+		t.Fatalf("body=%q requests=%+v", body, recorder.snapshot())
+	}
+}
+
+func TestGitHubClientRejectsResponseOver32MiB(t *testing.T) {
+	for _, size := range []int{32 << 20, (32 << 20) + 1} {
+		t.Run(itoa(int64(size)), func(t *testing.T) {
+			server, _ := newFakeAPI(t, http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+				_, _ = io.WriteString(w, strings.Repeat("x", size))
+			}))
+			client, err := newGitHubClient(context.Background(), Config{Repository: "acme/demo", Provider: ProviderGitHubActions}, Options{APIBaseURL: server.URL, Token: "token"})
+			if err != nil {
+				t.Fatalf("newGitHubClient: %v", err)
+			}
+			body, err := client.getBytes(context.Background(), "/large", nil)
+			if size == 32<<20 {
+				if err != nil || len(body) != size {
+					t.Fatalf("body length=%d err=%v, want complete body of %d bytes", len(body), err, size)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), "32 MiB limit") || body != nil {
+				t.Fatalf("body length=%d err=%v, want explicit error and no partial body", len(body), err)
+			}
+		})
 	}
 }
 

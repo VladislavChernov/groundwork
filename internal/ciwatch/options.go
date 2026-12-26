@@ -21,6 +21,7 @@ type Options struct {
 	SHA         string
 	ReportPath  string
 	LogsDir     string
+	StepLogs    []string
 	Pretty      bool
 
 	PollSeconds         int

@@ -28,6 +28,16 @@ type Job struct {
 	Conclusion *string `json:"conclusion"`
 	URL        *string `json:"url"`
 	LogURL     *string `json:"log_url"`
+	JobID      *int64  `json:"job_id"`
+	Steps      []Step  `json:"steps"`
+}
+
+// Step is the metadata GitHub exposes for one workflow job step.
+type Step struct {
+	Number     int     `json:"number"`
+	Name       string  `json:"name"`
+	Status     string  `json:"status"`
+	Conclusion *string `json:"conclusion"`
 }
 
 // Report is the stable machine-readable watcher result.
@@ -64,6 +74,12 @@ func EncodeReport(report Report, pretty bool) ([]byte, error) {
 	report.Jobs = append([]Job{}, report.Jobs...)
 	if report.Jobs == nil {
 		report.Jobs = []Job{}
+	}
+	for i := range report.Jobs {
+		report.Jobs[i].Steps = append([]Step{}, report.Jobs[i].Steps...)
+		if report.Jobs[i].Steps == nil {
+			report.Jobs[i].Steps = []Step{}
+		}
 	}
 	var (
 		data []byte
@@ -174,6 +190,17 @@ func setMessage(report *Report, message string) {
 	report.Message = &value
 }
 
+func appendMessage(report *Report, message string) {
+	if strings.TrimSpace(message) == "" {
+		return
+	}
+	if report.Message == nil || strings.TrimSpace(*report.Message) == "" {
+		setMessage(report, message)
+		return
+	}
+	setMessage(report, *report.Message+"; "+message)
+}
+
 func stringPtr(value string) *string {
 	if value == "" {
 		return nil
@@ -186,7 +213,7 @@ func int64Ptr(value int64) *int64 { return &value }
 func missingJobs(required []string) []Job {
 	jobs := make([]Job, 0, len(required))
 	for _, name := range required {
-		jobs = append(jobs, Job{Name: name, Status: "missing"})
+		jobs = append(jobs, Job{Name: name, Status: "missing", Steps: []Step{}})
 	}
 	return jobs
 }
