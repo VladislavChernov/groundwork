@@ -823,6 +823,42 @@ func TestADRStatusOutputCollisionDoesNotOverwriteInputs(t *testing.T) {
 	})
 }
 
+func TestADRStatusOutputCollisionWithRegistryInvalidDoesNotOverwriteTarget(t *testing.T) {
+	base := t.TempDir()
+	targetContent := "ORIGINAL TARGET CONTENT\n"
+	writeDocsCLIFile(t, base, "docs/decisions/0001-first.md", "# ADR-0001\n\n**Статус:** принято\n")
+	writeDocsCLIFile(t, base, "docs/decisions/0002-second.md", "# ADR-0002\n\n**Статус:** принято\n")
+	writeDocsCLIFile(t, base, "docs/decisions/other.md", targetContent)
+	writeDocsCLIFile(t, base, "docs/decisions/README.md",
+		"# Registry\n\n## Список ADR\n\n"+
+			"- [ADR-0001: First](0001-first.md)\n"+
+			"- [ADR-0002: Second](0002-second.md)\n"+
+			"- [ADR-0001: Other](other.md)\n")
+	writeDocsCLIFile(t, base, "docs/decisions/BROKEN.md", "# Broken\n\nno section heading here\n")
+	config := adrStatusCLIConfig()
+	config["registries"] = []any{
+		map[string]any{"path": "docs/decisions/README.md", "section": "Список ADR", "entry_prefix": "- ["},
+		map[string]any{"path": "docs/decisions/BROKEN.md", "section": "Список ADR", "entry_prefix": "- ["},
+	}
+	writeDocsCLIJSON(t, filepath.Join(base, ".groundwork", "adr-status.json"), config)
+	t.Chdir(base)
+
+	code, stdout, stderr := runCLI(t, "adr.status", "--output", "docs/decisions/other.md")
+	if code != 2 || stdout != "" || stderr == "" {
+		t.Fatalf("code=%d stdout=%q stderr=%q, want 2/empty/diagnostic", code, stdout, stderr)
+	}
+	if !strings.Contains(stderr, "output path must not overwrite") {
+		t.Errorf("stderr=%q, want output collision diagnostic", stderr)
+	}
+	data, err := os.ReadFile(filepath.Join(base, "docs", "decisions", "other.md"))
+	if err != nil {
+		t.Fatalf("read target: %v", err)
+	}
+	if string(data) != targetContent {
+		t.Errorf("target changed: %q", string(data))
+	}
+}
+
 func TestADRStatusDogfoodConfig(t *testing.T) {
 	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {

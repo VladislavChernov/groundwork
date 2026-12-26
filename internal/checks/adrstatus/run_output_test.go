@@ -263,3 +263,97 @@ func TestRunOutputCollisionReturnsError(t *testing.T) {
 		}
 	})
 }
+
+func TestRunOutputCollisionWithRegistryInvalid(t *testing.T) {
+	const targetContent = "ORIGINAL TARGET CONTENT\n"
+	validRegistry := "# Registry\n\n## Список ADR\n\n" +
+		"- [ADR-0001: First](0001-first.md)\n" +
+		"- [ADR-0002: Second](0002-second.md)\n" +
+		"- [ADR-0001: Other](other.md)\n"
+	baseFiles := func(registry string) map[string]string {
+		return map[string]string{
+			"docs/decisions/0001-first.md":  "# ADR-0001\n\n**Статус:** принято\n",
+			"docs/decisions/0002-second.md": "# ADR-0002\n\n**Статус:** принято\n",
+			"docs/decisions/other.md":       targetContent,
+			"docs/decisions/README.md":      registry,
+		}
+	}
+	assertCollision := func(t *testing.T, base string) {
+		t.Helper()
+		result, err := Run(Options{
+			ConfigPath: ".groundwork/adr-status.json",
+			WorkingDir: base,
+			OutputPath: "docs/decisions/other.md",
+		})
+		if !errors.Is(err, ErrOutputOverwritesInput) {
+			t.Fatalf("Run error=%v result=%+v, want ErrOutputOverwritesInput", err, result)
+		}
+		if result.Status != "" || len(result.Findings) != 0 || len(result.Errors) != 0 {
+			t.Errorf("result=%+v on collision, want zero result", result)
+		}
+		data, readErr := os.ReadFile(filepath.Join(base, "docs", "decisions", "other.md"))
+		if readErr != nil {
+			t.Fatalf("read target: %v", readErr)
+		}
+		if string(data) != targetContent {
+			t.Errorf("target changed: %q", string(data))
+		}
+	}
+
+	t.Run("registry_invalid in another registry", func(t *testing.T) {
+		base := t.TempDir()
+		config := baseRunConfig()
+		config["registries"] = []any{
+			registryDef("docs/decisions/README.md", "Список ADR", "- ["),
+			registryDef("docs/decisions/BROKEN.md", "Список ADR", "- ["),
+		}
+		files := baseFiles(validRegistry)
+		files["docs/decisions/BROKEN.md"] = "# Broken\n\nno section heading here\n"
+		writeADRRunProject(t, base, config, files)
+		assertCollision(t, base)
+	})
+
+	t.Run("registry_invalid in same registry", func(t *testing.T) {
+		base := t.TempDir()
+		registry := "# Registry\n\n## Список ADR\n\n" +
+			"- [ADR-0001: First](0001-first.md)\n" +
+			"- [ADR-0002: Bad]()\n" +
+			"- [ADR-0002: Second](0002-second.md)\n" +
+			"- [ADR-0001: Other](other.md)\n"
+		writeADRRunProject(t, base, baseRunConfig(), baseFiles(registry))
+		assertCollision(t, base)
+	})
+
+	t.Run("safe output still returns registry_invalid", func(t *testing.T) {
+		base := t.TempDir()
+		config := baseRunConfig()
+		config["registries"] = []any{
+			registryDef("docs/decisions/README.md", "Список ADR", "- ["),
+			registryDef("docs/decisions/BROKEN.md", "Список ADR", "- ["),
+		}
+		files := baseFiles(validRegistry)
+		files["docs/decisions/BROKEN.md"] = "# Broken\n\nno section heading here\n"
+		writeADRRunProject(t, base, config, files)
+		result, err := Run(Options{
+			ConfigPath: ".groundwork/adr-status.json",
+			WorkingDir: base,
+			OutputPath: "result.json",
+		})
+		if err != nil {
+			t.Fatalf("unexpected Run error: %v", err)
+		}
+		if result.Status != StatusError || len(result.Errors) == 0 {
+			t.Fatalf("result=%+v, want registry_invalid error result", result)
+		}
+		found := false
+		for _, item := range result.Errors {
+			if item.Kind == ErrorRegistryInvalid {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("errors=%+v, want registry_invalid", result.Errors)
+		}
+	})
+}

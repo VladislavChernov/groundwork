@@ -137,30 +137,16 @@ func Run(options Options) (Result, error) {
 		parsedRegistries[index] = entries
 		registryErrors = append(registryErrors, parseErrors...)
 	}
-	if len(registryErrors) > 0 {
-		return errorResult(registryErrors...), nil
-	}
-
 	adrIndexByID := make(map[string]int, len(adrs))
 	for index, adr := range adrs {
 		adrIndexByID[adr.ID] = index
 	}
 
-	if outputAbs != "" {
-		for index, registry := range config.Registries {
-			for _, entry := range parsedRegistries[index] {
-				if _, declaredADR := adrIndexByID[entry.ADRID]; !declaredADR {
-					continue
-				}
-				normalized, ok := normalizeRegistryTarget(registry.Path, entry.Target)
-				if !ok {
-					continue
-				}
-				if samePath(outputAbs, resolvePath(rootDir, normalized)) {
-					return Result{}, ErrOutputOverwritesInput
-				}
-			}
-		}
+	if outputOverwritesRegistryTarget(outputAbs, rootDir, config.Registries, parsedRegistries, adrIndexByID) {
+		return Result{}, ErrOutputOverwritesInput
+	}
+	if len(registryErrors) > 0 {
+		return errorResult(registryErrors...), nil
 	}
 
 	findings := []Finding{}
@@ -359,6 +345,27 @@ func Run(options Options) (Result, error) {
 		},
 	}
 	return result.Canonical(), nil
+}
+
+func outputOverwritesRegistryTarget(outputAbs, rootDir string, registries []Registry, parsedRegistries [][]registryEntry, adrIndexByID map[string]int) bool {
+	if outputAbs == "" {
+		return false
+	}
+	for index, registry := range registries {
+		for _, entry := range parsedRegistries[index] {
+			if _, declaredADR := adrIndexByID[entry.ADRID]; !declaredADR {
+				continue
+			}
+			normalized, ok := normalizeRegistryTarget(registry.Path, entry.Target)
+			if !ok {
+				continue
+			}
+			if samePath(outputAbs, resolvePath(rootDir, normalized)) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func declaredInputPaths(config Config) []string {
