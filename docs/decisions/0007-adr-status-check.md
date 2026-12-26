@@ -256,22 +256,27 @@ LLM-authoring workflow для этого конфига не требуется.
 ## Следствия
 
 - 2026-12-25 подготовлены ADR-0007 и OpenSpec bundle
-  [`add-adr-status`](../../openspec/changes/add-adr-status/proposal.md)
-  (proposal, design, delta spec, задачи). В тот же день пользователь принял
-  ADR-0007 и контракт
-  ([`contract-acceptance.md`](../../openspec/changes/add-adr-status/contract-acceptance.md)),
+  `add-adr-status` (proposal, design, delta spec, задачи). В тот же день
+  пользователь принял ADR-0007 и контракт
+  ([`contract-acceptance.md`](../../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)),
   после чего реализация была добавлена в существующий `groundwork`: подкоманда
   `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
   конфиг `.groundwork/adr-status.json`, публичное описание
   [`docs/docs-adr-status.md`](../../docs/docs-adr-status.md) и шаг
   `Check adr status` в существующем CI job `build, vet, test`; CLI, релизный
-  пакет и набор CI jobs не меняются. Реализация проверена в CI: PR #48,
-  run `51784494666` (attempt 2), head `b4c8a59`, все 14 jobs `success`,
-  включая `bootstrap macos`; watcher вернул `state: success`, exit `0`.
-  Ожидается финальная приёмка поставки, статус остаётся `accepted`.
-- Финальная приёмка поставки требует зелёного CI evidence на head SHA,
-  сведения delta в каноническую спецификацию и архивирования bundle; до этого
-  статус `adr status` в статусных документах остаётся `accepted`.
+  пакет и набор CI jobs не меняются. Implementation review PR #48 выявил
+  blocker перезаписи `--output` нормализованной цели реестра при
+  `registry_invalid`; blocker закрыт коммитом `48e722b` с regression-тестами,
+  повторный review — `APPROVE-WITH-NITS`. Реализация проверена в CI: PR #48,
+  runs `51927309094` (head `48e722b`) и `51927731559` (head `7cf6f6b`), все 14
+  jobs `success`, включая `bootstrap macos`; watcher вернул `state: success`,
+  exit `0`.
+- Финальная приёмка поставки получена 2026-12-26 после зелёного CI evidence,
+  review fix и сведения delta: каноническая спецификация —
+  [`openspec/specs/adr-status/spec.md`](../../openspec/specs/adr-status/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-26-add-adr-status/`](../../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
+  статус `adr status` в статусных документах — `implemented`.
 - Изменение остаётся подкомандой существующего `groundwork`: без нового
   бинарника, harness-части, release-артефакта и без изменения состава 14 CI
   jobs или `.groundwork/ci-watch.json`.

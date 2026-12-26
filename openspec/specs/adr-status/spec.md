@@ -1,15 +1,13 @@
-# Спецификация: adr-status (delta)
+# Спецификация: adr-status
 
-Delta capability `adr-status`. Контракт принят 2026-12-25
-([`contract-acceptance.md`](../../contract-acceptance.md)); реализация
-добавлена 2026-12-25 и проверена в CI (PR #48, run `51784494666`, attempt 2,
-head `b4c8a59`, все 14 jobs `success`, включая `bootstrap macos`; watcher —
-`state: success`, exit `0`); ожидается финальная приёмка поставки; статус
-остаётся `accepted`. Нормативный контекст —
-[`proposal.md`](../../proposal.md), [`design.md`](../../design.md) и ADR-0007
-([`docs/decisions/0007-adr-status-check.md`](../../../../../docs/decisions/0007-adr-status-check.md)).
+Канонический контракт проверки жизненного цикла ADR `adr.status`: явный
+проектный конфиг, разбор ADR, строки и цепочки замены, реестры решений,
+статусные утверждения, детерминированный JSON, коды завершения, CLI и границы
+изоляции. Контракт принят 2026-12-25; финальная приёмка поставки подтверждена
+2026-12-26; bundle архивирован в
+[`openspec/changes/archive/2026-12-26-add-adr-status/`](../../changes/archive/2026-12-26-add-adr-status/proposal.md).
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: explicit-project-config
 

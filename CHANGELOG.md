@@ -2,6 +2,22 @@
 
 ## Не выпущено
 
+### 2026-12-26
+
+- Завершена поставка `adr.status`: implementation review PR #48 выявил blocker
+  перезаписи `--output` нормализованной цели реестра при `registry_invalid`;
+  исправление `48e722b` (`fix(adrstatus): guard registry targets before error
+  return`) с regression-тестами закрыло blocker, повторный review —
+  `APPROVE-WITH-NITS`, блокеров нет. CI verification: run `51927309094`
+  (head `48e722b`) и run `51927731559` (head `7cf6f6b`) — все 14 jobs
+  `success`, включая `bootstrap macos`; watcher на обоих head —
+  `state: success`, exit `0`.
+- Финальная приёмка поставки получена 2026-12-26: delta `adr.status` сведена
+  в [`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
+  статус `adr status` переведён в `implemented` в статусных документах.
+
 ### 2026-12-25
 
 - Реализована подкоманда `groundwork adr.status [--config] [--root]

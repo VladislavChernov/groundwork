@@ -74,20 +74,26 @@ bundle перенесён в
 Проверка `adr status` принята ADR-0007
 ([`decisions/0007-adr-status-check.md`](decisions/0007-adr-status-check.md),
 статус: принято); контракт принят 2026-12-25
-([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md));
+([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md));
 OpenSpec bundle —
-[`openspec/changes/add-adr-status/`](../openspec/changes/add-adr-status/proposal.md).
+[`openspec/changes/archive/2026-12-26-add-adr-status/`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
 Реализация добавлена 2026-12-25 в существующий `groundwork`: подкоманда
 `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
 конфиг `.groundwork/adr-status.json`, публичное описание
 `docs/docs-adr-status.md` и шаг `Check adr status` в CI job
-`build, vet, test`. Финальная приёмка поставки и архивирование bundle ещё не
-выполнены, поэтому статус остаётся `accepted`; каноническая спецификация пока
-не создана. Новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
-Граница — подкоманда существующего checks CLI для read-only проверки
-жизненного цикла ADR (статусов и словаря, цепочек замен, реестров решений и
-статусных утверждений) по явному проектному конфигу без нового бинарника, слоя
-или зависимости от harness.
+`build, vet, test`. Implementation review PR #48 выявил blocker перезаписи
+`--output` нормализованной цели реестра при `registry_invalid`; blocker закрыт
+коммитом `48e722b` с regression-тестами, повторный review —
+`APPROVE-WITH-NITS`. CI verification пройдена (PR #48, runs `51927309094` на
+`48e722b` и `51927731559` на `7cf6f6b`, все 14 jobs зелёные, включая
+`bootstrap macos`; watcher — `state: success`, exit `0`), финальная приёмка
+поставки получена 2026-12-26; статус — `implemented`. Каноническая
+спецификация — [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md),
+bundle перенесён в архив. Новый бинарник, слой, релизный пакет и набор CI
+jobs не вводятся. Граница — подкоманда существующего checks CLI для
+read-only проверки жизненного цикла ADR (статусов и словаря, цепочек замен,
+реестров решений и статусных утверждений) по явному проектному конфигу без
+нового бинарника, слоя или зависимости от harness.
 
 Если описание в README, отдельной инструкции или change bundle расходится с
 этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
@@ -134,7 +140,7 @@ groundwork
 │       ├── agents.static (реализовано и принято 2026-12-22, ADR-0003)
 │       ├── docs.consistency (реализовано и принято 2026-12-23, ADR-0005)
 │       ├── docs.freshness (реализовано и принято 2026-12-25, ADR-0006)
-│       └── adr.status (реализовано 2026-12-25, ожидает финальной приёмки; ADR-0007)
+│       └── adr.status (реализовано и принято 2026-12-26, ADR-0007)
 ├── portable harness (ADR-0002)
 │   ├── BOOTSTRAP.md — агентская инструкция первичной установки
 │   ├── каталог частей + manifest.json
@@ -165,7 +171,7 @@ groundwork
 | **`agents.static`** | Read-only статическая проверка управляемого блока правил в файлах инструкций агента и существования объявленных ссылок по явному проектному конфигу | `internal/checks/agentsstatic/`, `cmd/groundwork/`, `.groundwork/agents-static.json`, `docs/agents-static.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-22; контракт сведён в [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. Вызов `groundwork agents.static`; без LLM, сети и harness runtime |
 | **`docs.consistency`** | Read-only проверка реестра снятых символов/лексики в одном месте, возврата снятого символа, meta-guard «правило ещё ловит» через probes и явных исключений с обнаружением неиспользованных | `internal/checks/docsconsistency/`, `cmd/groundwork/`, `.groundwork/docs-consistency.json`, `docs/docs-consistency.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-23: ADR-0005 и контракт приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)); контракт сведён в [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md), bundle [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md) архивирован |
 | **`docs.freshness`** | Read-only проверка объявленных детерминированных источников значений, утверждений в шапках и существования локальных целей навигационных таблиц | `internal/checks/docsfreshness/`, `cmd/groundwork/`, `.groundwork/docs-freshness.json`, `docs/docs-freshness.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-25: ADR-0006 и контракт приняты 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)); контракт сведён в [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle [`add-docs-freshness`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md) архивирован. Вызов `groundwork docs.freshness`; без LLM, сети, git, mtime и harness runtime |
-| **`adr.status`** | Read-only проверка жизненного цикла ADR: статусы и словарь, цепочки замен, реестры решений и статусные утверждения по явному проектному конфигу | `internal/checks/adrstatus/`, `cmd/groundwork/`, `.groundwork/adr-status.json`, `docs/docs-adr-status.md`, CI job `build, vet, test` | Реализовано 2026-12-25, ожидает финальной приёмки: ADR-0007 и контракт приняты 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)); bundle [`add-adr-status`](../openspec/changes/add-adr-status/proposal.md) остаётся активным, каноническая спецификация пока не создана. Статус в `PROJECT.md` — `accepted` до финальной приёмки и архива. Вызов `groundwork adr.status`; read-only, без LLM, сети, git, mtime, внешних команд и harness runtime |
+| **`adr.status`** | Read-only проверка жизненного цикла ADR: статусы и словарь, цепочки замен, реестры решений и статусные утверждения по явному проектному конфигу | `internal/checks/adrstatus/`, `cmd/groundwork/`, `.groundwork/adr-status.json`, `docs/docs-adr-status.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-26: ADR-0007 и контракт приняты 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)); контракт сведён в [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md), bundle [`add-adr-status`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md) архивирован. Вызов `groundwork adr.status`; read-only, без LLM, сети, git, mtime, внешних команд и harness runtime |
 | **`core-rules`** | Обязательный минимум обобщённых переносимых правил | каталог частей harness (`harness/core-rules/…`) | Реализовано в v0.4.0 (ADR-0002) |
 | **Agent adapters** | Нейтральный baseline и OpenCode-адаптер; честное описание ограничений | `harness/adapters/…`, `.opencode/` | Реализовано в v0.4.0 (ADR-0002) |
 | **`docs-links` setup skill** | Агентская настройка `docs.links` под проект: поиск семейств, черновик `profile.json`, запуск проверки и помощь с approval | `harness/docs-links/…` (Markdown + шаблон профиля), `.opencode/skills/docs-links/` | Реализовано в v0.4.0 (ADR-0002) |
@@ -205,11 +211,10 @@ groundwork
   шапках и существования локальных целей навигационных таблиц по явному
   проектному конфигу. Read-only, без LLM, сети, git, mtime, внешних команд и
   зависимости от harness.
-- `groundwork adr.status` (реализовано 2026-12-25, ожидает финальной приёмки;
-  ADR-0007) — подкоманда для проверки статусов и словаря ADR, цепочек замен,
-  реестров решений и статусных утверждений по явному проектному конфигу.
-  Read-only, без LLM, сети, git, mtime, внешних команд и зависимости от
-  harness.
+- `groundwork adr.status` (реализовано и принято 2026-12-26, ADR-0007) —
+  подкоманда для проверки статусов и словаря ADR, цепочек замен, реестров
+  решений и статусных утверждений по явному проектному конфигу. Read-only, без
+  LLM, сети, git, mtime, внешних команд и зависимости от harness.
 
 ## Переносимый harness
 
@@ -382,9 +387,11 @@ bundle архивирован в
 содержимое целей ссылок реестра, не зависит от harness, bootstrap, watcher,
 сети, git и mtime и не запускает внешние команды. Границы зафиксированы в
 ADR-0007 и `contract-acceptance.md`, детали — в
-[`docs/docs-adr-status.md`](docs-adr-status.md). Реализация добавлена
-2026-12-25; финальная приёмка поставки и архивирование bundle ещё не
-выполнены, статус остаётся `accepted`.
+[`docs/docs-adr-status.md`](docs-adr-status.md). Поставка принята 2026-12-26;
+canonical spec —
+[`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md),
+bundle архивирован в
+[`openspec/changes/archive/2026-12-26-add-adr-status/`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
 
 ### Нужен только `ci-watcher`
 
@@ -431,11 +438,11 @@ docs/docs-links.md
   подкоманда того же checks CLI без зависимости от harness runtime, сети, LLM,
   git, mtime и внешних команд; источники, утверждения и навигационные таблицы
   задаются только проектным конфигом.
-- `adr.status` (реализовано 2026-12-25, ожидает финальной приёмки, ADR-0007) —
-  read-only подкоманда того же checks CLI без зависимости от harness runtime,
-  сети, LLM, git, mtime и внешних команд; префиксы, словарь, ADR, реестры и
-  статусные утверждения задаются только проектным конфигом, а содержимое целей
-  ссылок реестра не читается и не исполняется.
+- `adr.status` (реализовано и принято 2026-12-26, ADR-0007) — read-only
+  подкоманда того же checks CLI без зависимости от harness runtime, сети, LLM,
+  git, mtime и внешних команд; префиксы, словарь, ADR, реестры и статусные
+  утверждения задаются только проектным конфигом, а содержимое целей ссылок
+  реестра не читается и не исполняется.
 - Harness может вызывать checks CLI или watcher как отдельные процессы, но
   checks core не вызывает harness.
 - `groundwork-ci-watch` не зависит от bootstrap-инструкции; bootstrap может

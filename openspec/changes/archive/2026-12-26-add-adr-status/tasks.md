@@ -1,9 +1,10 @@
 # Задачи: проверка жизненного цикла ADR `adr status`
 
 Все пункты требуют фактической проверки. ADR-0007 и контракт `adr status`
-приняты 2026-12-25 ([`contract-acceptance.md`](contract-acceptance.md)).
-Отметка `[x]` ставится только после проверенного выполнения с указанным
-evidence.
+приняты 2026-12-25 ([`contract-acceptance.md`](contract-acceptance.md));
+реализация добавлена 2026-12-25, проверена в CI и прошла implementation review;
+финальная приёмка поставки получена 2026-12-26. Отметка `[x]` ставится только
+после проверенного выполнения с указанным evidence.
 
 ## Документационное ревью и контракт
 
@@ -389,7 +390,7 @@ evidence.
   границы, навигация). Обновлены `README.md`, `CHANGELOG.md`,
   `docs/architecture.md`, `PROJECT.md`, `docs/concept.md`, `docs/goals.md`,
   `openspec/project.md`, `docs/decisions/0007-adr-status-check.md`,
-  `openspec/changes/add-adr-status/{proposal.md,design.md,specs/adr-status/spec.md}`;
+  `openspec/changes/archive/2026-12-26-add-adr-status/{proposal.md,design.md,specs/adr-status/spec.md}`;
   статус `adr status` остаётся `accepted`, финальная приёмка и архив не
   заявлены, каноническая спецификация пока не создана. Проверка 2026-12-25:
   относительные Markdown-ссылки в изменённых документах — 274 проверено,
@@ -402,7 +403,7 @@ evidence.
 
 ## Финальная приёмка и архивирование
 
-- [ ] 17. После зелёного CI провести implementation review и получить
+- [x] 17. После зелёного CI провести implementation review и получить
   отдельную явную финальную приёмку поставки пользователем; затем свести delta
   в каноническую `openspec/specs/adr-status/spec.md`, перенести полный bundle
   в `openspec/changes/archive/YYYY-MM-DD-add-adr-status/`, перевести
@@ -411,3 +412,29 @@ evidence.
   `openspec/project.md`. Evidence: заполнить датой приёмки, результатами
   review, ссылкой на каноническую спецификацию, путём архива и обновлёнными
   статусами.
+  Evidence: 2026-12-26 implementation review PR #48 выявил blocker: `--output`
+  мог перезаписать нормализованную цель ссылки реестра при ошибке
+  `registry_invalid`; blocker закрыт коммитом
+  `48e722bbc007990e3707ca3e450dd48baa88800f`
+  (`fix(adrstatus): guard registry targets before error return`) с
+  regression-тестами; повторный review — `APPROVE-WITH-NITS`, блокеров нет.
+  CI: PR #48 run `51927309094` (attempt 1), head `48e722b` — все 14 jobs
+  `completed`/`success`, включая `bootstrap macos`; run `51927731559`
+  (attempt 1), head `7cf6f6b266ec43a42d5af9ef3d83b60248e071c4`
+  (`docs(openspec): record adr.status review fix evidence`) — все 14 jobs
+  `completed`/`success`, включая `bootstrap macos`; детерминированный watcher
+  на обоих head вернул `state: success`, exit `0`. Финальная приёмка поставки
+  получена пользователем 2026-12-26 формулировкой: «принимаю продолжай.».
+  Delta сведена в каноническую спецификацию
+  [`openspec/specs/adr-status/spec.md`](../../../specs/adr-status/spec.md)
+  (`# Спецификация: adr-status`, `## Requirements`); полный bundle перенесён
+  в
+  [`openspec/changes/archive/2026-12-26-add-adr-status/`](proposal.md);
+  заголовки и относительные ссылки архивных `proposal.md`, `design.md`,
+  `contract-acceptance.md` и delta spec актуализированы. Статус `adr status`
+  переведён в `implemented` (принято 2026-12-26) в `PROJECT.md`, `README.md`,
+  `CHANGELOG.md`, `docs/architecture.md`, `docs/concept.md`, `docs/goals.md`,
+  `docs/docs-adr-status.md`, `docs/decisions/0007-adr-status-check.md` и
+  `openspec/project.md`; ссылки на активный bundle заменены ссылками на
+  каноническую спецификацию и архив. PR #48 остаётся открытым и не смержен:
+  merge — отдельное нерешённое решение пользователя.

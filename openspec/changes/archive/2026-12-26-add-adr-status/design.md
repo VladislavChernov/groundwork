@@ -1,18 +1,15 @@
 # Design: проверка жизненного цикла ADR `adr status`
 
 Architecture context: граница принята ADR-0007
-([`docs/decisions/0007-adr-status-check.md`](../../../docs/decisions/0007-adr-status-check.md),
+([`docs/decisions/0007-adr-status-check.md`](../../../../docs/decisions/0007-adr-status-check.md),
 статус: принято) и отражена в
-[`docs/architecture.md`](../../../docs/architecture.md). Этот design описывает
-принятое поведение после contract acceptance 2026-12-25
-([`contract-acceptance.md`](contract-acceptance.md)). Реализация добавлена
-2026-12-25 и проверена в CI (PR #48, run `51784494666`, attempt 2, head
-`b4c8a59`, все 14 jobs `success`, включая `bootstrap macos`; watcher —
-`state: success`, exit `0`); ожидается финальная приёмка поставки; CLI,
-релизный пакет и набор CI jobs не меняются. Bundle —
-[`proposal.md`](proposal.md), delta spec —
-[`specs/adr-status/spec.md`](specs/adr-status/spec.md), задачи —
-[`tasks.md`](tasks.md).
+[`docs/architecture.md`](../../../../docs/architecture.md). Этот design
+описывает поведение после contract acceptance 2026-12-25
+([`contract-acceptance.md`](contract-acceptance.md)), реализации и проверки
+в CI; финальная приёмка поставки получена 2026-12-26. Каноническая
+спецификация —
+[`openspec/specs/adr-status/spec.md`](../../../specs/adr-status/spec.md);
+bundle перенесён в архив.
 
 ## Границы решения
 

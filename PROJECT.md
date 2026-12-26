@@ -1,7 +1,7 @@
 # groundwork: единый SSOT проекта
 
 **Статус:** действующий SSOT проекта (принят 2026-12-23, ADR-0004).
-**Дата:** 2026-12-25.
+**Дата:** 2026-12-26.
 **Область:** назначение проекта, границы, инварианты, статусы, текущее
 состояние и иерархия источников истины.
 
@@ -131,9 +131,10 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
 
 ## Текущее состояние
 
-Актуально на 2026-12-25.
+Актуально на 2026-12-26.
 
-- Опубликован релиз `v0.4.0`: checks CLI `groundwork` с `docs.links` и
+- Опубликован релиз `v0.4.0`: checks CLI `groundwork` с `docs.links`,
+  `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status` и
   `self-check`, переносимый harness с каталогом частей и bootstrap-матрицей,
   отдельный `groundwork-ci-watch`, шесть целей сборки, release-архивы и
   `SHA256SUMS`.
@@ -175,24 +176,27 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md);
   bundle перенесён в
   [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
-- `adr status` — `accepted`: ADR-0007
+- `adr status` — `implemented`: ADR-0007
   ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
-  статус: принято) и OpenSpec bundle
-  [`openspec/changes/add-adr-status/`](openspec/changes/add-adr-status/proposal.md)
-  (proposal, design, delta spec, задачи) подготовлены; контракт принят
-  2026-12-25
-  ([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)).
+  статус: принято) и контракт приняты 2026-12-25
+  ([`contract-acceptance.md`](openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)).
   Граница — read-only проверка жизненного цикла ADR (статусы и словарь, цепочки
   замен, реестры решений и статусные утверждения) по явному проектному
   конфигу. Реализация добавлена 2026-12-25 в единый `groundwork`: подкоманда
   `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
   конфиг `.groundwork/adr-status.json`, публичное описание
   [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг `Check adr status`
-  в существующем CI job `build, vet, test`. Реализация проверена в CI (PR #48,
-  run `51784494666`, attempt 2, head `b4c8a59`, все 14 jobs `success`, включая
-  `bootstrap macos`; watcher — `state: success`, exit `0`). Статус остаётся
-  `accepted` до финальной приёмки поставки и архивирования bundle; новый
-  бинарник, слой, релизный пакет и набор CI jobs не вводятся.
+  в существующем CI job `build, vet, test`. Implementation review PR #48
+  выявил blocker перезаписи `--output` нормализованной цели реестра при
+  `registry_invalid`; blocker закрыт коммитом `48e722b` с regression-тестами,
+  повторный review — `APPROVE-WITH-NITS`. CI verification пройдена (PR #48,
+  runs `51927309094` на `48e722b` и `51927731559` на `7cf6f6b`, все 14 jobs
+  `success`, включая `bootstrap macos`; watcher — `state: success`, exit `0`),
+  финальная приёмка поставки получена 2026-12-26. Контракт —
+  [`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md);
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
+  Новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
 - Остальные исходные проверки — `planned`: `docs.asbuilt`, `gate`,
   `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).

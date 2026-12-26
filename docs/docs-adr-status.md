@@ -2,21 +2,25 @@
 
 **Статус ADR-0007:** принято
 
-> **Статус: `accepted` — ADR-0007 и контракт приняты 2026-12-25, реализация
-> добавлена в единый checks CLI и проверена в CI; ожидается финальная приёмка
-> поставки.**
-> CI verification: PR #48, run `51784494666` (attempt 2), head `b4c8a59`, все
-> 14 jobs `success`, включая `bootstrap macos`; watcher — `state: success`,
-> exit `0`.
+> **Статус: `implemented` — ADR-0007 и контракт приняты 2026-12-25, поставка
+> принята 2026-12-26.**
+> Implementation review PR #48 выявил blocker перезаписи `--output`
+> нормализованной цели реестра при `registry_invalid`; blocker закрыт
+> коммитом `48e722b` с regression-тестами, повторный review —
+> `APPROVE-WITH-NITS`.
+> CI verification: PR #48, runs `51927309094` (head `48e722b`) и `51927731559`
+> (head `7cf6f6b`), все 14 jobs `success`, включая `bootstrap macos`; watcher
+> — `state: success`, exit `0`.
 > Подкоманда `groundwork adr.status` проверяет объявленный в проектном конфиге
 > жизненный цикл ADR: статусы и словарь, строки и цепочки замены, реестры
 > решений и связанные статусные утверждения. Архитектурная граница — ADR-0007
 > ([`decisions/0007-adr-status-check.md`](decisions/0007-adr-status-check.md))
 > и [`architecture.md`](architecture.md); принятый контракт зафиксирован в
-> [`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md),
-> активный bundle изменения —
-> [`openspec/changes/add-adr-status/`](../openspec/changes/add-adr-status/proposal.md).
-> Каноническая спецификация будет создана после финальной приёмки поставки.
+> [`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md),
+> bundle изменения архивирован в
+> [`openspec/changes/archive/2026-12-26-add-adr-status/`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
+> Каноническая спецификация —
+> [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md).
 
 `adr.status` — read-only проверка: она не генерирует и не исправляет файлы, не
 меняет статусы ADR, не вызывает LLM, не обращается к сети, не запускает `git`
@@ -537,7 +541,9 @@ job, бинарник, релизный артефакт или изменени
 `0` и summary: `adrs_checked: 7`, `superseded_adrs_checked: 0`,
 `supersession_links_checked: 0`, `registries_checked: 1`,
 `registry_entries_checked: 7`, `status_claims_checked: 3`, `finding_count: 0`,
-`error_count: 0`.
+`error_count: 0`. CI verification подтверждена PR #48 runs `51927309094` (head
+`48e722b`) и `51927731559` (head `7cf6f6b`): все 14 jobs `success`, включая
+`bootstrap macos`; watcher вернул `state: success`, exit `0`.
 
 ## Границы и ограничения
 
@@ -574,5 +580,6 @@ job, бинарник, релизный артефакт или изменени
 |---|---|
 | Архитектура | `docs/architecture.md` |
 | ADR-0007 | `docs/decisions/0007-adr-status-check.md` |
-| Контракт `adr.status` | `openspec/changes/add-adr-status/contract-acceptance.md` |
-| Активный bundle `add-adr-status` | `openspec/changes/add-adr-status/proposal.md` |
+| Каноническая спецификация `adr.status` | `openspec/specs/adr-status/spec.md` |
+| Контракт `adr.status` | `openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md` |
+| Архив bundle `add-adr-status` | `openspec/changes/archive/2026-12-26-add-adr-status/proposal.md` |

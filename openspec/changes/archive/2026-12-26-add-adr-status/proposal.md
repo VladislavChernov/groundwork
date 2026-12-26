@@ -4,15 +4,16 @@ Architecture context: change добавляет подкоманду в суще
 вводит границу read-only проверки жизненного цикла ADR, цепочек замен,
 реестров решений и статусных утверждений без нового бинарника, слоя или
 runtime-зависимости. Архитектурный SSOT —
-[`docs/architecture.md`](../../../docs/architecture.md), решение — ADR-0007
-([`docs/decisions/0007-adr-status-check.md`](../../../docs/decisions/0007-adr-status-check.md),
+[`docs/architecture.md`](../../../../docs/architecture.md), решение — ADR-0007
+([`docs/decisions/0007-adr-status-check.md`](../../../../docs/decisions/0007-adr-status-check.md),
 статус: принято). Это следующий срез выбранного пути развития полного
-anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). Контракт принят
-2026-12-25 ([`contract-acceptance.md`](contract-acceptance.md)). Реализация
-добавлена 2026-12-25 в единый `groundwork` и проверена в CI (PR #48,
-run `51784494666`, attempt 2, head `b4c8a59`, все 14 jobs `success`, включая
-`bootstrap macos`; watcher — `state: success`, exit `0`); ожидается финальная
-приёмка поставки; CLI, релизный пакет и набор CI jobs не меняются.
+anti-drift toolkit ([`docs/goals.md`](../../../../docs/goals.md)). Контракт принят
+2026-12-25 до реализации
+([`contract-acceptance.md`](contract-acceptance.md)); реализация добавлена
+2026-12-25, проверена в CI и прошла implementation review; финальная приёмка
+поставки получена 2026-12-26, delta сведена в
+[`openspec/specs/adr-status/spec.md`](../../../specs/adr-status/spec.md), bundle
+перенесён в архив.
 
 ## Почему
 

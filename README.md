@@ -55,18 +55,22 @@
   bundle перенесён в
   [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md);
   статус — `implemented`.
-- `adr status` — `accepted`: ADR-0007
-  ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
-  статус: принято) и контракт приняты 2026-12-25
-  ([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)).
-  Реализация добавлена в существующий `groundwork`: подкоманда
-  `groundwork adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures,
-  проектный конфиг `.groundwork/adr-status.json`, публичное описание
+- Подкоманда `adr.status` добавлена в единый `groundwork`: реализация, тесты,
+  fixtures, проектный конфиг `.groundwork/adr-status.json`, публичное описание
   [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг `Check adr status`
-  в CI job `build, vet, test`. Финальная приёмка поставки и архивирование
-  bundle [`openspec/changes/add-adr-status/`](openspec/changes/add-adr-status/proposal.md)
-  ещё не выполнены; новый бинарник, слой, релизный артефакт и набор CI jobs не
-  вводятся.
+  в существующем CI job `build, vet, test`. Implementation review PR #48
+  выявил blocker: `--output` мог перезаписать нормализованную цель ссылки
+  реестра при `registry_invalid`; исправлено коммитом `48e722b` с
+  regression-тестами, повторный review — `APPROVE-WITH-NITS`, блокеров нет.
+  CI-прогоны: run `51927309094` (head `48e722b`) и run `51927731559` (head
+  `7cf6f6b`) завершены успешно — все 14 jobs зелёные, включая
+  `bootstrap macos`; watcher вернул `state: success`, exit `0`. Финальная
+  приёмка поставки получена 2026-12-26: delta сведена в
+  [`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
+  статус — `implemented`. Новый бинарник, слой, релизный артефакт и набор CI
+  jobs не вводятся.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -104,15 +108,19 @@ ADR-0006 (статус: принято), реализация проверена
 [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md),
 bundle перенесён в
 [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
-`adr status` — `accepted`: ADR-0007
+`adr status` — `implemented`: ADR-0007
 ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
 статус: принято) и контракт приняты 2026-12-25
-([`contract-acceptance.md`](openspec/changes/add-adr-status/contract-acceptance.md)),
+([`contract-acceptance.md`](openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)),
 реализация добавлена в единый `groundwork` (подкоманда `adr.status`, проектный
 конфиг, тесты, fixtures, публичное описание
 [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг в существующем CI job
-`build, vet, test`) и ожидает финальной приёмки поставки и архивирования
-bundle [`add-adr-status`](openspec/changes/add-adr-status/proposal.md).
+`build, vet, test`), review fix `48e722b` и CI-прогоны `51927309094`/`51927731559`
+(все 14 jobs зелёные, включая `bootstrap macos`) подтвердили поставку, финальная
+приёмка получена 2026-12-26; каноническая спецификация —
+[`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md), bundle
+перенесён в
+[`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
 Остальные три проверки
 (`docs.asbuilt`, `gate`, `instrument check`) запланированы. Контракт
 `agents.static` принят пользователем 2026-12-22

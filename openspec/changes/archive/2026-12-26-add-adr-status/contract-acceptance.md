@@ -2,6 +2,7 @@
 
 **Дата:** 2026-12-25
 **Решение:** принято пользователем до реализации
+**Финальная приёмка поставки:** подтверждена пользователем 2026-12-26
 
 ## Подтверждение пользователя
 
@@ -10,7 +11,11 @@
 шагам.» после предложения ADR-0007 и OpenSpec bundle
 [`add-adr-status`](proposal.md). До этого решения реализация не начиналась;
 contract acceptance зафиксирован до реализации. Финальная приёмка поставки
-ещё не получена.
+получена 2026-12-26 формулировкой: «принимаю продолжай.». После этого delta
+сведена в
+[`openspec/specs/adr-status/spec.md`](../../../specs/adr-status/spec.md),
+bundle перенесён в
+[`openspec/changes/archive/2026-12-26-add-adr-status/`](proposal.md).
 
 ## Принятые границы
 
@@ -123,7 +128,8 @@ contract acceptance зафиксирован до реализации. Фина
 
 ## Ссылки
 
-- ADR-0007: [`docs/decisions/0007-adr-status-check.md`](../../../docs/decisions/0007-adr-status-check.md)
+- ADR-0007: [`docs/decisions/0007-adr-status-check.md`](../../../../docs/decisions/0007-adr-status-check.md)
+- Каноническая спецификация: [`openspec/specs/adr-status/spec.md`](../../../specs/adr-status/spec.md)
 - Delta-контракт: [`specs/adr-status/spec.md`](specs/adr-status/spec.md)
 - Design: [`design.md`](design.md)
 - Задачи: [`tasks.md`](tasks.md)

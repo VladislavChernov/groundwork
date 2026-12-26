@@ -1,10 +1,8 @@
 # Цели и карта проверок groundwork
 
 **Статус:** детальная продуктовая карта исходных проверок. Актуально на
-2026-12-25 (после v0.4.0; поставки `docs.consistency` и `docs.freshness`
-приняты 2026-12-23 и 2026-12-25 соответственно; реализация `adr status`
-добавлена 2026-12-25 и проверена в CI, статус остаётся `accepted` до
-финальной приёмки поставки).
+2026-12-26 (после v0.4.0; поставки `docs.consistency`, `docs.freshness` и
+`adr status` приняты 2026-12-23, 2026-12-25 и 2026-12-26 соответственно).
 **Верхнеуровневый SSOT:** [`PROJECT.md`](../PROJECT.md).
 **Общий концепт и глобальный план:** [`concept.md`](concept.md).
 **Не является:** верхнеуровневым или архитектурным SSOT, поведенческим
@@ -56,6 +54,13 @@
   описание — [`docs-freshness.md`](docs-freshness.md), bundle
   [`add-docs-freshness`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md)
   архивирован.
+- **`adr.status`** — проверка жизненного цикла ADR: статусы и словарь, цепочки
+  замен, реестры решений и статусные утверждения по явному проектному конфигу;
+  принята в поставке 2026-12-26. Контракт —
+  [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md),
+  описание — [`docs-adr-status.md`](docs-adr-status.md), bundle
+  [`add-adr-status`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md)
+  архивирован.
 - **`self-check`** — внутренний/опциональный инструмент регрессионной проверки
   собственных profiles, fixtures и expected results; не является одной из
   восьми исходных проверок и не заменяет пользовательский scan.
@@ -79,7 +84,7 @@
 | `docs.freshness` | `implemented` | Версии/даты/счётчики в шапках против объявленных детерминированных источников и существование локальных целей навигационных таблиц. ADR-0006 ([`0006-docs-freshness-check.md`](decisions/0006-docs-freshness-check.md), статус: принято) и контракт приняты 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)); реализация проверена в CI (run `51770214927`, head `82e82a4`, все 14 jobs зелёные) и принята в поставке 2026-12-25. Каноническая спецификация — [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle [`add-docs-freshness`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md) архивирован. |
 | `agents static` | `implemented` | Управляемый блок правил в файлах инструкций агента не дублируется, совпадает с каноническим источником, объявленные ссылки на генераторы/скрипты существуют. Реализовано как `agents.static`: ADR-0003 принято, контракт подтверждён 2026-12-22, реализация проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)) и принята в поставке 2026-12-22. Каноническая спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. |
 | `gate` | `planned` | Изменённые файлы → области → тесты; неизвестная область → полный прогон; пустой список файлов не успех; frozen-зависимости из lock-файла; явные не-цели. Текущий CI гоняет фиксированную матрицу `verify.yml`, а не area-gate. |
-| `adr status` | `accepted` | Жизненный цикл ADR: статусы и словарь, цепочки замен, реестры решений и статусные утверждения. Подготовлены ADR-0007 ([`0007-adr-status-check.md`](decisions/0007-adr-status-check.md), статус: принято) и OpenSpec bundle [`add-adr-status`](../openspec/changes/add-adr-status/proposal.md); контракт принят 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)). Реализация добавлена 2026-12-25 в единый `groundwork` (подкоманда `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный конфиг `.groundwork/adr-status.json`, публичное описание [`docs-adr-status.md`](docs-adr-status.md) и шаг `Check adr status` в существующем CI job `build, vet, test`); реализация проверена в CI (PR #48, run `51784494666`, attempt 2, head `b4c8a59`, все 14 jobs зелёные, включая `bootstrap macos`; watcher — `state: success`, exit `0`); статус остаётся `accepted` до финальной приёмки поставки и архивирования bundle, каноническая спецификация пока не создана. |
+| `adr status` | `implemented` | Жизненный цикл ADR: статусы и словарь, цепочки замен, реестры решений и статусные утверждения. ADR-0007 ([`0007-adr-status-check.md`](decisions/0007-adr-status-check.md), статус: принято) и контракт приняты 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)). Реализация добавлена 2026-12-25 в единый `groundwork` (подкоманда `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный конфиг `.groundwork/adr-status.json`, публичное описание [`docs-adr-status.md`](docs-adr-status.md) и шаг `Check adr status` в существующем CI job `build, vet, test`); review fix `48e722b` закрыл blocker перезаписи `--output`, реализация проверена в CI (PR #48, runs `51927309094` и `51927731559`, все 14 jobs зелёные, включая `bootstrap macos`; watcher — `state: success`, exit `0`) и принята в поставке 2026-12-26. Каноническая спецификация — [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md), bundle [`add-adr-status`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md) архивирован. |
 | `instrument check` | `planned` | `unknown ≠ 0`, `n=1` не результат, числитель со знаменателем, `--check` ничего не перезаписывает, каждая константа с `seen_in_raw`, version-independent поля отдельно, доменные списки импортируются из production-кода. Не начато. |
 
 `agents static` переведён в `implemented` после финальной приёмки поставки
@@ -98,20 +103,26 @@ delta сведена в каноническую спецификацию, bundl
 спецификацию, bundle архивирован. Контракт зафиксирован в
 [`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md),
 описание реализации — в [`docs-freshness.md`](docs-freshness.md).
-`adr status` переведён в `accepted` 2026-12-25: ADR-0007
+`adr status` переведён в `implemented` после финальной приёмки поставки
+2026-12-26: ADR-0007
 ([`0007-adr-status-check.md`](decisions/0007-adr-status-check.md), статус:
-принято) и OpenSpec bundle
-[`add-adr-status`](../openspec/changes/add-adr-status/proposal.md) (proposal,
-design, delta spec, задачи) подготовлены, контракт принят
-([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)).
-В тот же день реализация добавлена в единый `groundwork`: подкоманда
+принято) и контракт приняты 2026-12-25
+([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)).
+Реализация добавлена 2026-12-25 в единый `groundwork`: подкоманда
 `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
 конфиг `.groundwork/adr-status.json`, публичное описание
 [`docs-adr-status.md`](docs-adr-status.md) и шаг `Check adr status` в
-существующем CI job `build, vet, test`. Статус остаётся `accepted` до CI
-evidence, финальной приёмки поставки, сведения delta в каноническую
-спецификацию и архивирования bundle; новый бинарник, слой, релизный пакет и
-набор CI jobs не вводятся.
+существующем CI job `build, vet, test`. Implementation review PR #48 выявил
+blocker перезаписи `--output` нормализованной цели реестра при
+`registry_invalid`; blocker закрыт коммитом `48e722b` с regression-тестами,
+повторный review — `APPROVE-WITH-NITS`. CI verification пройдена (PR #48, runs
+`51927309094` на `48e722b` и `51927731559` на `7cf6f6b`, все 14 jobs зелёные,
+включая `bootstrap macos`; watcher — `state: success`, exit `0`), delta
+сведена в
+[`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md),
+bundle архивирован в
+[`add-adr-status`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
+новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
 
 ## Порядок дальнейшей работы
 
@@ -149,17 +160,17 @@ evidence, финальной приёмки поставки, сведения d
    сведена в
    [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md),
    bundle архивирован.
-4. **`adr status`** — `accepted`: проверки жизненного цикла решений; ADR-0007
+4. **`adr status`** — реализовано и принято 2026-12-26; проверки жизненного
+   цикла решений. ADR-0007
    ([`0007-adr-status-check.md`](decisions/0007-adr-status-check.md), статус:
-   принято) и OpenSpec bundle
-   [`add-adr-status`](../openspec/changes/add-adr-status/proposal.md)
-   подготовлены, опираются на OpenSpec/ADR-структуру репозитория; контракт
-   принят 2026-12-25
-   ([`contract-acceptance.md`](../openspec/changes/add-adr-status/contract-acceptance.md)).
-   Реализация добавлена 2026-12-25 и проверена в CI (PR #48, run
-   `51784494666`, attempt 2, head `b4c8a59`, все 14 jobs зелёные, включая
-   `bootstrap macos`; watcher — `state: success`, exit `0`); ожидается
-   отдельная финальная приёмка поставки, статус остаётся `accepted`.
+   принято) и контракт приняты 2026-12-25
+   ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md));
+   реализация проверена в CI (PR #48, runs `51927309094` и `51927731559`, все
+   14 jobs зелёные, включая `bootstrap macos`), delta сведена в
+   [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md),
+   bundle
+   [`add-adr-status`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md)
+   архивирован.
 5. **`docs.asbuilt`** — ссылки на диапазоны строк исходников как evidence без
    проверки смысла.
 6. **`gate`** — изменённые файлы → области → тесты; интеграция с CI и
