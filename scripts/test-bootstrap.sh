@@ -358,6 +358,29 @@ capture "$log" sh "$postcheck" --target "$p" --source "$source_root" \
   --selection extended --adapter opencode
 assert_status "merged config passes post-check" 0 "$capture_status" "$log"
 
+# A generic merge must not silently replace a customized non-JSON file.
+p="$work/e-conflict-merge-text"
+create_project "$p"
+create_workflow "$p"
+log="$work/e-text-setup.log"
+capture "$log" sh "$fixture" --source "$source_root" --target "$p" \
+  --selection extended --adapter opencode
+assert_status "text merge setup install exits 0" 0 "$capture_status" "$log"
+custom_file="$p/.opencode/commands/ci-watch.md"
+printf '\nUser-owned customization.\n' >> "$custom_file"
+before_text=$(cksum "$custom_file")
+log="$work/e-text-merge.log"
+capture "$log" sh "$fixture" --source "$source_root" --target "$p" \
+  --selection extended --adapter opencode --on-conflict merge
+assert_status "non-JSON merge conflict is refused" 1 "$capture_status" "$log"
+assert_contains "non-JSON conflict explains manual merge" "cannot be merged automatically" "$log"
+after_text=$(cksum "$custom_file")
+if [ "$before_text" = "$after_text" ]; then
+  pass "non-JSON merge refusal preserves customized file"
+else
+  fail "non-JSON merge refusal changed customized file"
+fi
+
 # F. Managed block: append, replace stale block, preserve outside text, idempotent.
 p="$work/f-managed"
 create_project "$p"

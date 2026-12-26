@@ -243,3 +243,89 @@ func TestGitHubClientListJobsPaginates(t *testing.T) {
 		t.Fatalf("requests=%+v, want 2 job pages", recorder.snapshot())
 	}
 }
+
+func TestGitHubClientListRunsPaginates(t *testing.T) {
+	server, recorder := newFakeAPI(t, http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.URL.Path != "/repos/acme/demo/actions/runs" {
+			http.NotFound(w, req)
+			return
+		}
+		if req.URL.Query().Get("head_sha") != "abc123" || req.URL.Query().Get("event") != "pull_request" {
+			t.Errorf("query = %v, want matching head_sha and event", req.URL.Query())
+		}
+		switch req.URL.Query().Get("page") {
+		case "1":
+			writeJSONResponse(w, http.StatusOK, map[string]any{
+				"total_count":   2,
+				"workflow_runs": []map[string]any{{"id": 1, "name": "older"}},
+			})
+		case "2":
+			writeJSONResponse(w, http.StatusOK, map[string]any{
+				"total_count":   2,
+				"workflow_runs": []map[string]any{{"id": 2, "name": "desired"}},
+			})
+		default:
+			writeJSONResponse(w, http.StatusOK, map[string]any{
+				"total_count":   2,
+				"workflow_runs": []map[string]any{},
+			})
+		}
+	}))
+	client, err := newGitHubClient(context.Background(), Config{
+		Repository: "acme/demo",
+		Provider:   ProviderGitHubActions,
+	}, Options{APIBaseURL: server.URL, Token: "token"})
+	if err != nil {
+		t.Fatalf("newGitHubClient: %v", err)
+	}
+
+	runs, err := client.listRuns(context.Background(), "abc123", "pull_request")
+	if err != nil {
+		t.Fatalf("listRuns: %v", err)
+	}
+	if len(runs) != 2 || runs[1].ID != 2 || runs[1].Name != "desired" {
+		t.Fatalf("runs = %+v, want desired run from page 2", runs)
+	}
+	requests := recorder.snapshot()
+	if len(requests) != 2 {
+		t.Fatalf("requests = %+v, want exactly pages 1 and 2", requests)
+	}
+	if !strings.Contains(requests[0].Query, "page=1") || !strings.Contains(requests[1].Query, "page=2") {
+		t.Fatalf("page queries = %+v, want page 1 then page 2", requests)
+	}
+}
+
+func TestGitHubClientListRunsStopsAtEmptyPage(t *testing.T) {
+	server, recorder := newFakeAPI(t, http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		switch req.URL.Query().Get("page") {
+		case "1":
+			writeJSONResponse(w, http.StatusOK, map[string]any{
+				"total_count":   2,
+				"workflow_runs": []map[string]any{{"id": 1, "name": "only run"}},
+			})
+		default:
+			writeJSONResponse(w, http.StatusOK, map[string]any{
+				"total_count":   2,
+				"workflow_runs": []map[string]any{},
+			})
+		}
+	}))
+	client, err := newGitHubClient(context.Background(), Config{
+		Repository: "acme/demo",
+		Provider:   ProviderGitHubActions,
+	}, Options{APIBaseURL: server.URL, Token: "token"})
+	if err != nil {
+		t.Fatalf("newGitHubClient: %v", err)
+	}
+
+	runs, err := client.listRuns(context.Background(), "abc123", "pull_request")
+	if err != nil {
+		t.Fatalf("listRuns: %v", err)
+	}
+	if len(runs) != 1 || runs[0].ID != 1 {
+		t.Fatalf("runs = %+v, want available run from page 1", runs)
+	}
+	if got := recorder.countPath("/repos/acme/demo/actions/runs"); got != 2 {
+		t.Fatalf("requests = %d, want stop after empty page 2", got)
+	}
+}

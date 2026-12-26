@@ -358,11 +358,12 @@ func parseTemplateV1Expression(expression string) ([]templateSyntaxPart, map[str
 func (s *compiledSyntax) detect(source links.Source) []links.Candidate {
 	lines := strings.Split(string(source.Content), "\n")
 	var candidates []links.Candidate
-	for index, line := range lines {
-		line = strings.TrimSuffix(line, "\r")
+	offset := 0
+	for index, sourceLine := range lines {
+		line := strings.TrimSuffix(sourceLine, "\r")
 		for _, match := range s.pattern.FindAllStringIndex(line, -1) {
-			start := lineOffset(source.Content, index) + match[0]
-			end := lineOffset(source.Content, index) + match[1]
+			start := offset + match[0]
+			end := offset + match[1]
 			if intersectsSkippedRanges(start, end, source.SkippedRanges) {
 				continue
 			}
@@ -381,23 +382,9 @@ func (s *compiledSyntax) detect(source links.Source) []links.Candidate {
 				},
 			})
 		}
+		offset += len(sourceLine) + 1
 	}
 	return candidates
-}
-
-func lineOffset(content []byte, line int) int {
-	current := 0
-	start := 0
-	for i, value := range content {
-		if value == '\n' {
-			if current == line {
-				return start
-			}
-			current++
-			start = i + 1
-		}
-	}
-	return start
 }
 
 func intersectsSkippedRanges(start, end int, ranges []links.ByteRange) bool {

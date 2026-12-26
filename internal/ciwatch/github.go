@@ -37,6 +37,7 @@ type apiRun struct {
 }
 
 type apiRunsResponse struct {
+	TotalCount   int      `json:"total_count"`
 	WorkflowRuns []apiRun `json:"workflow_runs"`
 }
 
@@ -131,15 +132,26 @@ func (c *gitHubClient) repoPath(suffix string) string {
 }
 
 func (c *gitHubClient) listRuns(ctx context.Context, sha, event string) ([]apiRun, error) {
-	query := url.Values{}
-	query.Set("head_sha", sha)
-	query.Set("event", event)
-	query.Set("per_page", "100")
-	var response apiRunsResponse
-	if err := c.getJSON(ctx, c.repoPath("/actions/runs"), query, &response); err != nil {
-		return nil, err
+	// GitHub caps filtered workflow-run searches at 1,000 results.
+	const maxPages = 10
+	var runs []apiRun
+	path := c.repoPath("/actions/runs")
+	for page := 1; page <= maxPages; page++ {
+		query := url.Values{}
+		query.Set("head_sha", sha)
+		query.Set("event", event)
+		query.Set("per_page", "100")
+		query.Set("page", fmt.Sprintf("%d", page))
+		var response apiRunsResponse
+		if err := c.getJSON(ctx, path, query, &response); err != nil {
+			return nil, err
+		}
+		runs = append(runs, response.WorkflowRuns...)
+		if len(response.WorkflowRuns) == 0 || len(runs) >= response.TotalCount {
+			return runs, nil
+		}
 	}
-	return response.WorkflowRuns, nil
+	return nil, fmt.Errorf("GitHub API returned more than %d run pages", maxPages)
 }
 
 func (c *gitHubClient) getPullRequest(ctx context.Context, number int) (apiPullRequest, error) {

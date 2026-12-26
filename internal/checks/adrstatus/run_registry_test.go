@@ -167,6 +167,50 @@ func TestRegistryRules(t *testing.T) {
 	})
 }
 
+func TestRegistryFencesDoNotAffectSectionDiscoveryOrBoundaries(t *testing.T) {
+	t.Run("section heading inside fence is ignored", func(t *testing.T) {
+		registry := "# Registry\n" +
+			"```markdown\n" +
+			"## Список ADR\n" +
+			"- [A-9999](ignored.md)\n" +
+			"```\n" +
+			"## Список ADR\n" +
+			"- [A-0001](0001-first.md)\n"
+		result := runRegistryCase(t, []registryADRFix{
+			{ID: "A-0001", Path: "docs/decisions/0001-first.md"},
+		}, registry, nil)
+		if result.Status != StatusClean || len(result.Findings) != 0 || len(result.Errors) != 0 {
+			t.Fatalf("result=%+v, want clean", result)
+		}
+		if result.Summary.RegistryEntriesChecked != 1 {
+			t.Errorf("summary=%+v, want one registry entry", result.Summary)
+		}
+	})
+
+	t.Run("header inside fence does not end section", func(t *testing.T) {
+		registry := "# Registry\n" +
+			"## Список ADR\n" +
+			"- [A-0001](0001-first.md)\n" +
+			"~~~markdown\n" +
+			"# Next section\n" +
+			"- [A-9999](ignored.md)\n" +
+			"~~~\n" +
+			"- [A-0002](0002-second.md)\n" +
+			"## Next section\n" +
+			"- [A-9998](also-ignored.md)\n"
+		result := runRegistryCase(t, []registryADRFix{
+			{ID: "A-0001", Path: "docs/decisions/0001-first.md"},
+			{ID: "A-0002", Path: "docs/decisions/0002-second.md"},
+		}, registry, nil)
+		if result.Status != StatusClean || len(result.Findings) != 0 || len(result.Errors) != 0 {
+			t.Fatalf("result=%+v, want clean", result)
+		}
+		if result.Summary.RegistryEntriesChecked != 2 {
+			t.Errorf("summary=%+v, want two registry entries", result.Summary)
+		}
+	})
+}
+
 func TestRegistryStructuralErrors(t *testing.T) {
 	invalidUTF8 := []byte{0xff, 0xfe, '\n'}
 	cases := []struct {

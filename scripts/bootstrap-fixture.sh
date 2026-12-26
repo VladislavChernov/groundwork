@@ -371,7 +371,10 @@ while IFS='|' read -r part kind src dest; do
         ;;
       *)
         case "$on_conflict" in
-          merge) ;;
+          merge)
+            echo "conflict: $dest cannot be merged automatically; merge it manually or refuse" >&2
+            preflight_failed=1
+            ;;
           *)
             echo "conflict: $dest differs; choose merge or refuse" >&2
             preflight_failed=1
@@ -458,11 +461,10 @@ while IFS='|' read -r part kind src dest; do
   if [ "$kind" = "json" ]; then
     echo "merge: part=$part action=preserve-existing target=$dest"
   else
-    cp "$src" "$full"
-    if [ "$kind" = "exec" ] || [ "$kind" = "binary" ]; then
-      chmod 755 "$full" 2>/dev/null || true
-    fi
-    echo "apply: part=$part action=merge-replace target=$dest"
+    # Non-JSON files have no safe generic merge strategy. Preflight rejects this
+    # path before any writes; retain this guard if the plan/apply flow changes.
+    echo "bootstrap: refusing unsupported merge for $dest" >&2
+    exit 1
   fi
 done < "$actions"
 

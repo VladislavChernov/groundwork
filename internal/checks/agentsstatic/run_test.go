@@ -909,6 +909,97 @@ func TestResultDoesNotContainMachinePaths(t *testing.T) {
 	}
 }
 
+func TestRunRejectsSymlinkedInputsAndReferences(t *testing.T) {
+	tests := []struct {
+		name             string
+		canonicalSymlink bool
+		targetSymlink    bool
+		targetViaDirLink bool
+		referenceSymlink bool
+	}{
+		{name: "canonical source symlink", canonicalSymlink: true},
+		{name: "target file symlink", targetSymlink: true},
+		{name: "target path component symlink", targetViaDirLink: true},
+		{name: "reference symlink", referenceSymlink: true},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parent := t.TempDir()
+			root := filepath.Join(parent, "project")
+			outside := filepath.Join(parent, "outside")
+			if err := os.MkdirAll(root, 0o755); err != nil {
+				t.Fatalf("create project root: %v", err)
+			}
+			if err := os.MkdirAll(outside, 0o755); err != nil {
+				t.Fatalf("create outside directory: %v", err)
+			}
+
+			canonicalPath := "rules.md"
+			targetPath := "AGENTS.md"
+			references := []string(nil)
+			if test.referenceSymlink {
+				references = []string{"outside-reference.md"}
+			}
+
+			if !test.canonicalSymlink {
+				writeProjectFile(t, root, canonicalPath, "rule\n")
+			}
+			if !test.targetSymlink && !test.targetViaDirLink {
+				writeProjectFile(t, root, targetPath, "<!-- start -->\nrule\n<!-- end -->\n")
+			}
+			if test.canonicalSymlink {
+				outsideFile := writeProjectFile(t, outside, "canonical.md", "outside rule\n")
+				if err := os.Symlink(outsideFile, filepath.Join(root, canonicalPath)); err != nil {
+					t.Skipf("symlinks are unavailable: %v", err)
+				}
+			}
+			if test.targetSymlink {
+				outsideFile := writeProjectFile(t, outside, "target.md", "outside target\n")
+				if err := os.Symlink(outsideFile, filepath.Join(root, targetPath)); err != nil {
+					t.Skipf("symlinks are unavailable: %v", err)
+				}
+			}
+			if test.targetViaDirLink {
+				writeProjectFile(t, outside, targetPath, "outside target\n")
+				if err := os.Symlink(outside, filepath.Join(root, "linked")); err != nil {
+					t.Skipf("symlinks are unavailable: %v", err)
+				}
+				targetPath = "linked/AGENTS.md"
+			}
+			if test.referenceSymlink {
+				outsideFile := writeProjectFile(t, outside, "reference.md", "outside reference\n")
+				if err := os.Symlink(outsideFile, filepath.Join(root, "outside-reference.md")); err != nil {
+					t.Skipf("symlinks are unavailable: %v", err)
+				}
+			}
+
+			writeProjectFile(t, root, defaultTestConfig, configJSON("..", canonicalPath, "<!-- start -->", "<!-- end -->", []string{targetPath}, references))
+			result := runDefault(t, root)
+			if test.referenceSymlink {
+				if result.Status != StatusFindings || len(result.Errors) != 0 || len(result.Findings) != 1 {
+					t.Fatalf("result=%+v, want a missing_reference finding", result)
+				}
+				finding := result.Findings[0]
+				if finding.Kind != FindingMissingReference || finding.Path != "outside-reference.md" {
+					t.Errorf("finding=%+v, want missing_reference for outside-reference.md", finding)
+				}
+				return
+			}
+			if result.Status != StatusError || len(result.Errors) != 1 || result.Errors[0].Kind != ErrorInputUnreadable {
+				t.Fatalf("result=%+v, want input_unreadable error", result)
+			}
+			wantPath := canonicalPath
+			if !test.canonicalSymlink {
+				wantPath = targetPath
+			}
+			if result.Errors[0].Path == nil || *result.Errors[0].Path != wantPath {
+				t.Errorf("error path=%v, want %q", result.Errors[0].Path, wantPath)
+			}
+		})
+	}
+}
+
 func TestConfigErrorMessagesAreStableWithoutMachinePaths(t *testing.T) {
 	dir := t.TempDir()
 	writeProjectFile(t, dir, defaultTestConfig, `{"schema_version":"wrong","root":"..","canonical_source":"rules.md","markers":{"start":"S","end":"E"},"targets":["AGENTS.md"]}`)
