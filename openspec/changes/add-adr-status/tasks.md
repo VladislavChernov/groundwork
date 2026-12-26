@@ -366,7 +366,14 @@ evidence.
   b4c8a59f1006c58040ca62609f7ff9f8a95f17a6 --pull-request 48 --event
   pull_request --pretty`, токен из `git credential fill` без вывода)
   вернул `state: success`, `run_id: 51784494666`, exit `0`; все 14 jobs в
-  отчёте `completed`/`success`, включая `bootstrap macos`.
+  отчёте `completed`/`success`, включая `bootstrap macos`. Review fix
+  2026-12-26: коммит `48e722bbc007990e3707ca3e450dd48baa88800f`
+  (`fix(adrstatus): guard registry targets before error return`) устранил
+  перезапись `--output` нормализованной цели реестра при `registry_invalid`;
+  добавлены regression-тесты в `run_output_test.go` и
+  `cmd/groundwork/adr_status_test.go`. PR #48 run `51927309094` (attempt 1),
+  head `48e722b`: все 14 jobs `completed`/`success`, включая
+  `bootstrap macos`; watcher вернул `state: success`, exit `0`.
 - [x] 16. Обновить документацию реализации: создать публичное описание
   `docs/docs-adr-status.md` (CLI, конфиг, статусы и цепочки замены, реестры,
   status claims, JSON, findings/errors, exit codes, границы), добавить ссылки в
