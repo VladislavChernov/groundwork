@@ -10,6 +10,7 @@ import (
 	"os"
 
 	"github.com/VladislavChernov/groundwork/internal/atomicfile"
+	"github.com/VladislavChernov/groundwork/internal/checks/adrstatus"
 	"github.com/VladislavChernov/groundwork/internal/checks/agentsstatic"
 	"github.com/VladislavChernov/groundwork/internal/checks/docsconsistency"
 	"github.com/VladislavChernov/groundwork/internal/checks/docsfreshness"
@@ -26,6 +27,7 @@ const defaultProfilePath = ".groundwork/profile.json"
 const defaultAgentsStaticConfigPath = ".groundwork/agents-static.json"
 const defaultDocsConsistencyConfigPath = ".groundwork/docs-consistency.json"
 const defaultDocsFreshnessConfigPath = ".groundwork/docs-freshness.json"
+const defaultAdrStatusConfigPath = ".groundwork/adr-status.json"
 
 const rootUsage = `groundwork - portable machine-checkable practices
 
@@ -34,6 +36,7 @@ Usage:
   groundwork agents.static [--config <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork docs.consistency [--config <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork docs.freshness [--config <path>] [--root <path>] [--output <path>] [--pretty]
+  groundwork adr.status [--config <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork self-check --manifest <path>
   groundwork version
   groundwork help
@@ -43,6 +46,7 @@ Commands:
   agents.static     Check managed agent-rule blocks and declared references.
   docs.consistency  Check the configured retired-term registry and exceptions.
   docs.freshness    Check declared header claims and navigation targets.
+  adr.status        Check declared ADR lifecycle, supersession, registries and status claims.
   self-check        Check repository-owned profiles and expected results.
   version           Print the groundwork version.
   help              Print this message.
@@ -88,6 +92,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runDocsConsistency(args[1:], stdout, stderr)
 	case "docs.freshness":
 		return runDocsFreshness(args[1:], stdout, stderr)
+	case "adr.status":
+		return runAdrStatus(args[1:], stdout, stderr)
 	case "self-check":
 		return runSelfCheck(args[1:], stdout, stderr)
 	default:
@@ -314,6 +320,79 @@ func runDocsFreshness(args []string, stdout, stderr io.Writer) int {
 	}
 
 	return docsfreshness.ExitCode(result)
+}
+
+const adrStatusUsage = `Usage:
+  groundwork adr.status [--config <path>] [--root <path>] [--output <path>] [--pretty]
+
+Flags:
+  --config <path>   Config JSON file to run (default: .groundwork/adr-status.json).
+  --root <path>     Request root; takes precedence over the configured root.
+  --output <path>   Write the JSON result to a file instead of stdout.
+  --pretty          Indent the JSON result with two spaces.
+
+Exit codes:
+  0  clean
+  1  findings
+  2  error or usage problem
+`
+
+func runAdrStatus(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("adr.status", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.Usage = func() {}
+
+	configPath := flags.String("config", "", "config JSON file to run")
+	rootPath := flags.String("root", "", "request root")
+	outputPath := flags.String("output", "", "write the JSON result to a file")
+	pretty := flags.Bool("pretty", false, "indent the JSON result")
+
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprint(stdout, adrStatusUsage)
+			return 0
+		}
+		fmt.Fprintf(stderr, "groundwork adr.status: %v\n\n", err)
+		fmt.Fprint(stderr, adrStatusUsage)
+		return 2
+	}
+	if *configPath == "" {
+		*configPath = defaultAdrStatusConfigPath
+	}
+	if flags.NArg() > 0 {
+		fmt.Fprintf(stderr, "groundwork adr.status: unexpected argument %q\n\n", flags.Arg(0))
+		fmt.Fprint(stderr, adrStatusUsage)
+		return 2
+	}
+
+	result, err := adrstatus.Run(adrstatus.Options{
+		ConfigPath: *configPath,
+		RootPath:   *rootPath,
+		OutputPath: *outputPath,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "groundwork adr.status: %v\n", err)
+		return 2
+	}
+
+	encoded, err := adrstatus.EncodeJSON(result, *pretty)
+	if err != nil {
+		fmt.Fprintf(stderr, "groundwork adr.status: %v\n", err)
+		return 2
+	}
+	if *outputPath != "" {
+		if err := atomicfile.WriteFile(*outputPath, encoded, 0o644); err != nil {
+			fmt.Fprintf(stderr, "groundwork adr.status: write output: %v\n", err)
+			return 2
+		}
+	} else {
+		if _, err := stdout.Write(encoded); err != nil {
+			fmt.Fprintf(stderr, "groundwork adr.status: write result: %v\n", err)
+			return 2
+		}
+	}
+
+	return adrstatus.ExitCode(result)
 }
 
 const selfCheckUsage = `Usage:

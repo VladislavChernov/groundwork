@@ -1,7 +1,8 @@
 # Концепт и глобальный план groundwork
 
-**Статус:** обзорный продуктовый документ. Актуально на 2026-12-25, после
-релиза v0.4.0 и приёмки поставок `docs.consistency` и `docs.freshness`.
+**Статус:** обзорный продуктовый документ. Актуально на 2026-12-26, после
+релиза v0.4.0, приёмки поставок `docs.consistency`, `docs.freshness` и
+`adr status` (принята 2026-12-26).
 **Верхнеуровневый SSOT:** [`PROJECT.md`](../PROJECT.md).
 **Не является:** верхнеуровневым SSOT, архитектурным SSOT, поведенческим
 контрактом или обязательством реализовать всё перечисленное.
@@ -92,14 +93,14 @@ LLM ускоряет написание кода и документов, но �
 
 | Часть | Статус | Назначение и граница |
 |---|---|---|
-| `groundwork` CLI | `implemented` | Единый checks CLI с подкомандами `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`, `self-check`, `version`, `help`. |
+| `groundwork` CLI | `implemented` | Единый checks CLI с подкомандами `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status`, `self-check`, `version`, `help`. |
 | `docs.links` | `implemented` | Profile-defined структурные ссылки и разрешение по каталогам записей; approval bindings, стабильный JSON и exit codes. |
 | `self-check` | `implemented` | Внутренний/опциональный регрессионный прогон собственных profiles, fixtures и expected results; не одна из восьми исходных проверок. |
 | Модель profile/approval | `implemented` | Контракт профиля и человеческого approval для `docs.links`; переиспользуемый образец, а не обещание универсального framework. |
 | `agents.static` | `implemented` | Управляемый блок правил агента не дублируется, совпадает с каноническим источником, объявленные references существуют. ADR-0003 принято, контракт подтверждён 2026-12-22 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-22-add-agents-static/contract-acceptance.md)); реализация проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)) и принята в поставке 2026-12-22. Каноническая спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle архивирован. |
 | `docs.consistency` | `implemented` | Реестр снятых символов/лексики в одном месте, возврат снятого символа, meta-guard «правило ещё ловит» через probes и явные исключения с обнаружением неиспользованных. ADR-0005 ([`0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md), статус: принято) и контракт приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)); реализация проверена в CI (PR #47, run `51341749429`, все 14 jobs зелёные) и принята в поставке 2026-12-23. Каноническая спецификация — [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md), bundle [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md) архивирован. |
 | `docs.freshness` | `implemented` | Версии/даты/счётчики в шапках против объявленных детерминированных источников и существование локальных целей навигационных таблиц. ADR-0006 ([`0006-docs-freshness-check.md`](decisions/0006-docs-freshness-check.md), статус: принято) и контракт приняты 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)); реализация проверена в CI (run `51770214927`, head `82e82a4`, все 14 jobs зелёные) и принята в поставке 2026-12-25. Каноническая спецификация — [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle [`add-docs-freshness`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md) архивирован. |
-| `adr status` | `planned` | Статусы `Accepted`/`Draft`/`Superseded`, непрерывность цепочек `Superseded by ...`, словарь решений и evidence-статусы. |
+| `adr status` | `implemented` | Жизненный цикл ADR: статусы и словарь, цепочки замен, реестры решений и статусные утверждения. ADR-0007 ([`0007-adr-status-check.md`](decisions/0007-adr-status-check.md), статус: принято) и контракт приняты 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)); реализация проверена в CI (PR #48, runs `51927309094` и `51927731559`, все 14 jobs зелёные, включая `bootstrap macos`; watcher — `state: success`, exit `0`) и принята в поставке 2026-12-26. Каноническая спецификация — [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md), bundle [`add-adr-status`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md) архивирован. |
 | `docs.asbuilt` | `planned` | Ссылки `file.py:line-range` указывают на существующий диапазон строк; смысл ссылки не проверяется. |
 | `gate` | `planned` | Изменённые файлы → области → тесты; неизвестная область → полный прогон; пустой список файлов не успех; frozen-зависимости из lock-файла. |
 | `instrument check` | `planned` | Честность измерительных артефактов: `unknown ≠ 0`, `n=1` не результат, числитель со знаменателем, `--check` ничего не перезаписывает, `seen_in_raw` для констант. |
@@ -141,7 +142,7 @@ CI evidence и финальную приёмку до архивации. Пор
 | 0 | Общий концепт и карта проверок | Единая картина цели, частей и порядка работ | Документы `concept.md` и `goals.md` подготовлены; документационное ревью выполнено 2026-12-22, ADR-0003 и контракт `agents.static` приняты |
 | 1 | `agents.static` | Ловит дубли, дрейф и отсутствующие references управляемого блока правил агента | `implemented`: контракт подтверждён 2026-12-22; реализация проверена в CI, поставка принята 2026-12-22, delta сведена в [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle архивирован |
 | 2 | `docs.consistency` | Реестр снятой лексики и защита от её возврата; переиспользует profile/JSON/exit-code patterns | `implemented`: контракт принят 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)), реализация проверена в CI (run `51341749429`, все 14 jobs зелёные), поставка принята 2026-12-23, delta сведена в [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md), bundle архивирован |
-| 3 | `docs.freshness` + `adr status` | Гигиена шапок/навигации и жизненного цикла ADR | `docs.freshness` — `implemented`: контракт принят 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)), реализация проверена в CI (run `51770214927`, все 14 jobs зелёные), поставка принята 2026-12-25, delta сведена в [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle архивирован; `adr status` — `planned`. |
+| 3 | `docs.freshness` + `adr status` | Гигиена шапок/навигации и жизненного цикла ADR | `docs.freshness` — `implemented`: контракт принят 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)), реализация проверена в CI (run `51770214927`, все 14 jobs зелёные), поставка принята 2026-12-25, delta сведена в [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle архивирован; `adr status` — `implemented`: контракт принят 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)), реализация проверена в CI (PR #48, runs `51927309094` и `51927731559`, все 14 jobs зелёные, включая `bootstrap macos`) и review fix `48e722b`, поставка принята 2026-12-26, delta сведена в [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md), bundle архивирован. |
 | 4 | `docs.asbuilt` | Ссылки на диапазоны строк исходников как evidence | `planned`: после документационной гигиены |
 | 5 | `gate` | Связь изменённых файлов, областей и тестов; интеграция с CI | `planned`: требует отдельного архитектурного решения |
 | 6 | `instrument check` | Честность измерительных артефактов и отчётов | `planned`: требует решения о формате instrument-данных |
@@ -173,8 +174,8 @@ CI evidence и финальную приёмку до архивации. Пор
 7. **Canonical spec/archive.** Delta сводится в каноническую спецификацию, а
    bundle переносится в архив.
 
-Часть, которая не прошла эти границы, остаётся `planned` или `candidate` и не
-заявляется как реализованная.
+Часть, которая не прошла эти границы, остаётся `planned`, `proposed` или
+`candidate` и не заявляется как реализованная.
 
 ## Сознательные не-цели
 

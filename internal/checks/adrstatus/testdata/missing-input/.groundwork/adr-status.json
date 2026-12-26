@@ -1,0 +1,21 @@
+{
+  "schema_version": "groundwork-adr-status-config-v1",
+  "root": "..",
+  "status_prefix": "**Статус:**",
+  "superseded_by_prefix": "**Заменён:**",
+  "status_vocabulary": {
+    "принято": "accepted",
+    "предложено": "draft",
+    "заменено": "superseded"
+  },
+  "adrs": [
+    {"id": "ADR-0001", "path": "docs/decisions/0001-one.md"},
+    {"id": "ADR-0002", "path": "docs/decisions/0002-missing.md"}
+  ],
+  "registries": [
+    {"path": "docs/decisions/README.md", "section": "Список ADR", "entry_prefix": "- ["}
+  ],
+  "status_claims": [
+    {"adr_id": "ADR-0001", "path": "README.md", "template": "Status: {status}"}
+  ]
+}
