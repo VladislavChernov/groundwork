@@ -39,11 +39,23 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 Продуктовая цель, возможные части и порядок работ зафиксированы в
 `docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
 Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
-реализованы `docs.links` и `agents.static`, остальные запланированы.
+реализованы `docs.links`, `agents.static` и `docs.consistency`, остальные
+запланированы.
 `agents.static` (ADR-0003): ADR и контракт приняты 2026-12-22, реализация
 проверена в CI (PR #45, все 14 jobs зелёные) и принята в поставке 2026-12-22.
 Delta сведена в `openspec/specs/agents-static/spec.md`, bundle перенесён в
 `openspec/changes/archive/2026-12-22-add-agents-static/`.
+
+`docs.consistency` — `implemented`: ADR-0005
+(`docs/decisions/0005-docs-consistency-check.md`, статус: принято) и контракт
+приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md));
+OpenSpec bundle (proposal, design, delta spec, задачи): реализация, тесты,
+fixtures и проектный конфиг добавлены, CI verification пройдена (PR #47, run
+`51341749429`, все 14 jobs зелёные), финальная приёмка поставки получена
+2026-12-23. Delta сведена в `openspec/specs/docs-consistency/spec.md`, bundle
+перенесён в
+`openspec/changes/archive/2026-12-23-add-docs-consistency/`; CLI, релизный
+пакет и набор CI jobs не менялись.
 
 ## Разделение слоёв
 
@@ -54,11 +66,11 @@ Delta сведена в `openspec/specs/agents-static/spec.md`, bundle пере�
   `BOOTSTRAP.md`, без Go-установщика и lifecycle;
 - machine-checkable — checks, profiles и evidence.
 
-`groundwork` остаётся единым checks CLI (`docs.links`, `agents.static` и
-внутренний/опциональный `self-check`); отдельные harness-бинарники
-(`groundwork-ci-watch`) и bootstrap-материалы не смешиваются с core. Harness
-может вызывать checks как отдельный процесс, но checks core не зависит от
-harness.
+`groundwork` остаётся единым checks CLI (`docs.links`, `agents.static`,
+`docs.consistency` и внутренний/опциональный `self-check`); отдельные
+harness-бинарники (`groundwork-ci-watch`) и bootstrap-материалы не смешиваются с
+core. Harness может вызывать checks как отдельный процесс, но checks core не
+зависит от harness.
 
 ## Структура OpenSpec
 

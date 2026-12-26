@@ -1,0 +1,25 @@
+{
+  "schema_version": "groundwork-docs-consistency-config-v1",
+  "root": "..",
+  "source_scope": {
+    "include_selectors": ["docs/**"],
+    "exclude_selectors": []
+  },
+  "retired": [
+    {
+      "id": "legacy-name",
+      "term": "legacy-name",
+      "reason": "Renamed to current-name; the old name is misleading.",
+      "match": "word",
+      "case_sensitive": true,
+      "probes": ["legacy-name"]
+    }
+  ],
+  "exceptions": [
+    {
+      "term_id": "legacy-name",
+      "path": "docs/guide.md",
+      "reason": "Historical note must keep the old name if it ever returns."
+    }
+  ]
+}

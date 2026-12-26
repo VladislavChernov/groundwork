@@ -11,6 +11,7 @@ import (
 
 	"github.com/VladislavChernov/groundwork/internal/atomicfile"
 	"github.com/VladislavChernov/groundwork/internal/checks/agentsstatic"
+	"github.com/VladislavChernov/groundwork/internal/checks/docsconsistency"
 	"github.com/VladislavChernov/groundwork/internal/checks/docslinks"
 	"github.com/VladislavChernov/groundwork/internal/output"
 	"github.com/VladislavChernov/groundwork/internal/selfcheck"
@@ -22,22 +23,25 @@ var version = "0.4.0"
 
 const defaultProfilePath = ".groundwork/profile.json"
 const defaultAgentsStaticConfigPath = ".groundwork/agents-static.json"
+const defaultDocsConsistencyConfigPath = ".groundwork/docs-consistency.json"
 
 const rootUsage = `groundwork - portable machine-checkable practices
 
 Usage:
   groundwork docs.links [--profile <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork agents.static [--config <path>] [--root <path>] [--output <path>] [--pretty]
+  groundwork docs.consistency [--config <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork self-check --manifest <path>
   groundwork version
   groundwork help
 
 Commands:
-  docs.links     Check profile-defined references in the configured source scope.
-  agents.static  Check managed agent-rule blocks and declared references.
-  self-check     Check repository-owned profiles and expected results.
-  version        Print the groundwork version.
-  help           Print this message.
+  docs.links        Check profile-defined references in the configured source scope.
+  agents.static     Check managed agent-rule blocks and declared references.
+  docs.consistency  Check the configured retired-term registry and exceptions.
+  self-check        Check repository-owned profiles and expected results.
+  version           Print the groundwork version.
+  help              Print this message.
 `
 
 const docsLinksUsage = `Usage:
@@ -76,6 +80,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runDocsLinks(args[1:], stdout, stderr)
 	case "agents.static":
 		return runAgentsStatic(args[1:], stdout, stderr)
+	case "docs.consistency":
+		return runDocsConsistency(args[1:], stdout, stderr)
 	case "self-check":
 		return runSelfCheck(args[1:], stdout, stderr)
 	default:
@@ -156,6 +162,79 @@ func runAgentsStatic(args []string, stdout, stderr io.Writer) int {
 	}
 
 	return agentsstatic.ExitCode(result)
+}
+
+const docsConsistencyUsage = `Usage:
+  groundwork docs.consistency [--config <path>] [--root <path>] [--output <path>] [--pretty]
+
+Flags:
+  --config <path>   Config JSON file to run (default: .groundwork/docs-consistency.json).
+  --root <path>     Request root; takes precedence over the configured root.
+  --output <path>   Write the JSON result to a file instead of stdout.
+  --pretty          Indent the JSON result with two spaces.
+
+Exit codes:
+  0  clean
+  1  findings
+  2  error or usage problem
+`
+
+func runDocsConsistency(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("docs.consistency", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.Usage = func() {}
+
+	configPath := flags.String("config", "", "config JSON file to run")
+	rootPath := flags.String("root", "", "request root")
+	outputPath := flags.String("output", "", "write the JSON result to a file")
+	pretty := flags.Bool("pretty", false, "indent the JSON result")
+
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprint(stdout, docsConsistencyUsage)
+			return 0
+		}
+		fmt.Fprintf(stderr, "groundwork docs.consistency: %v\n\n", err)
+		fmt.Fprint(stderr, docsConsistencyUsage)
+		return 2
+	}
+	if *configPath == "" {
+		*configPath = defaultDocsConsistencyConfigPath
+	}
+	if flags.NArg() > 0 {
+		fmt.Fprintf(stderr, "groundwork docs.consistency: unexpected argument %q\n\n", flags.Arg(0))
+		fmt.Fprint(stderr, docsConsistencyUsage)
+		return 2
+	}
+
+	result, err := docsconsistency.Run(docsconsistency.Options{
+		ConfigPath: *configPath,
+		RootPath:   *rootPath,
+		OutputPath: *outputPath,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "groundwork docs.consistency: %v\n", err)
+		return 2
+	}
+
+	encoded, err := docsconsistency.EncodeJSON(result, *pretty)
+	if err != nil {
+		fmt.Fprintf(stderr, "groundwork docs.consistency: %v\n", err)
+		return 2
+	}
+	if *outputPath != "" {
+		if err := atomicfile.WriteFile(*outputPath, encoded, 0o644); err != nil {
+			fmt.Fprintf(stderr, "groundwork docs.consistency: write output: %v\n", err)
+			return 2
+		}
+	} else {
+		if _, err := stdout.Write(encoded); err != nil {
+			fmt.Fprintf(stderr, "groundwork docs.consistency: write result: %v\n", err)
+			return 2
+		}
+	}
+
+	return docsconsistency.ExitCode(result)
 }
 
 const selfCheckUsage = `Usage:

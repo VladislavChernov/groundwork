@@ -1,7 +1,7 @@
 # Цели и карта проверок groundwork
 
-**Статус:** детальная продуктовая карта исходных проверок. Актуально для
-v0.4.0 (2026-12-22).
+**Статус:** детальная продуктовая карта исходных проверок. Актуально на
+2026-12-23 (после v0.4.0; поставка `docs.consistency` принята 2026-12-23).
 **Верхнеуровневый SSOT:** [`PROJECT.md`](../PROJECT.md).
 **Общий концепт и глобальный план:** [`concept.md`](concept.md).
 **Не является:** верхнеуровневым или архитектурным SSOT, поведенческим
@@ -29,13 +29,23 @@ v0.4.0 (2026-12-22).
 проверку, `pytest`/`ruff`/`mypy` и не гарантируют качество модели или runtime
 продукта.
 
-## Что уже реализовано в v0.4.0
+## Что уже реализовано
 
 - **`docs.links`** — profile-defined проверка структурных ссылок в Markdown и
   plain-документах: профиль, approval bindings, детерминированный JSON, exit
   codes `0`/`1`/`2`, fixtures и проверка на двух внешних репозиториях. Контракт
   — [`openspec/specs/docs-links/spec.md`](../openspec/specs/docs-links/spec.md),
   описание — [`docs-links.md`](docs-links.md).
+- **`agents.static`** — статическая проверка управляемого блока правил агента и
+  объявленных project references; принята в поставке 2026-12-22. Контракт —
+  [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md),
+  описание — [`agents-static.md`](agents-static.md).
+- **`docs.consistency`** — проверка реестра снятых символов/лексики, probes,
+  области и исключений; принята в поставке 2026-12-23. Контракт —
+  [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md),
+  описание — [`docs-consistency.md`](docs-consistency.md), bundle
+  [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md)
+  архивирован.
 - **`self-check`** — внутренний/опциональный инструмент регрессионной проверки
   собственных profiles, fixtures и expected results; не является одной из
   восьми исходных проверок и не заменяет пользовательский scan.
@@ -54,7 +64,7 @@ v0.4.0 (2026-12-22).
 | Проверка | Статус | Назначение и текущее состояние |
 |---|---|---|
 | `docs.links` | `implemented` | Profile-defined структурные ссылки и их разрешение по каталогам записей; guard собственного покрытия через `self-check`. Вне scope: семантика, внешние URL, as-built ссылки, consistency/freshness и оценка LLM. |
-| `docs.consistency` | `planned` | Реестр снятых символов/лексики в одном месте; возврат снятого символа; meta-guard «правило ещё ловит» и «дырка зафиксирована». Не начато. |
+| `docs.consistency` | `implemented` | Реестр снятых символов/лексики в одном месте, обнаружение возврата снятого символа, meta-guard «правило ещё ловит» через probes и явные исключения с обнаружением неиспользованных. ADR-0005 ([`0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md), статус: принято) и контракт приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)); реализация проверена в CI (PR #47, run `51341749429`, все 14 jobs зелёные) и принята в поставке 2026-12-23. Каноническая спецификация — [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md), bundle [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md) архивирован. |
 | `docs.asbuilt` | `planned` | Ссылки вида `file.py:line-range` указывают на существующий диапазон строк; смысл ссылки не проверяется. Не начато. |
 | `docs.freshness` | `planned` | Версии/даты в шапках против факта изменения, существование файлов из навигационных таблиц, счётчик ADR в шапке лога. Не начато. |
 | `agents static` | `implemented` | Управляемый блок правил в файлах инструкций агента не дублируется, совпадает с каноническим источником, объявленные ссылки на генераторы/скрипты существуют. Реализовано как `agents.static`: ADR-0003 принято, контракт подтверждён 2026-12-22, реализация проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)) и принята в поставке 2026-12-22. Каноническая спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. |
@@ -67,6 +77,11 @@ v0.4.0 (2026-12-22).
 спецификацию, bundle архивирован. Принятый контракт зафиксирован в
 [`concept.md`](concept.md) и
 [`contract-acceptance.md`](../openspec/changes/archive/2026-12-22-add-agents-static/contract-acceptance.md).
+`docs.consistency` переведён в `implemented` после финальной приёмки поставки
+2026-12-23; CI verification пройдена (run `51341749429`, все 14 jobs зелёные),
+delta сведена в каноническую спецификацию, bundle архивирован. Принятый
+контракт зафиксирован в
+[`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md).
 
 ## Порядок дальнейшей работы
 
@@ -82,9 +97,17 @@ v0.4.0 (2026-12-22).
    [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)
    архивирован, контракт сведён в
    [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md).
-2. **`docs.consistency`** — следующий возможный вертикальный срез после
-   `agents static`: переиспользует уже принятые контракты профиля/области,
-   JSON и exit codes; ADR и OpenSpec bundle ещё не созданы.
+2. **`docs.consistency`** — реализовано и принято 2026-12-23; переиспользует
+   принятые контракты области селекторов, JSON и exit codes; ADR-0005
+   ([`0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md))
+   принят, OpenSpec bundle
+   [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md)
+   и контракт приняты 2026-12-23
+   ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md));
+   реализация проверена в CI (run `51341749429`, все 14 jobs зелёные),
+   delta сведена в
+   [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md),
+   bundle архивирован.
 3. **`docs.freshness`** и **`adr status`** — более дешёвые проверки гигиены
    документации и жизненного цикла решений; опираются на OpenSpec/ADR-структуру
    репозитория.
@@ -95,8 +118,11 @@ v0.4.0 (2026-12-22).
 6. **`instrument check`** — честность измерительных артефактов; требует
    отдельного решения о формате instrument-данных и конфигурации.
 
-Статус в таблице обновляется при финальной приёмке соответствующего bundle; до
-неё проверка остаётся `planned`.
+Статус в таблице отражает стадию жизненного цикла: `planned` — отдельного
+ADR/bundle ещё нет; `proposed` — ADR и/или OpenSpec bundle подготовлены, но
+контракт не принят; `accepted` — контракт принят до реализации; `implemented`
+— есть реализация, CI evidence и финальная приёмка поставки. До контрактной
+приёмки проверка не заявляется реализованной.
 
 ## Сознательные не-цели
 

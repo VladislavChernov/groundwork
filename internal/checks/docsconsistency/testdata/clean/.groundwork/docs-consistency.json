@@ -1,0 +1,23 @@
+{
+  "schema_version": "groundwork-docs-consistency-config-v1",
+  "root": "..",
+  "source_scope": {
+    "include_selectors": ["docs/**"],
+    "exclude_selectors": [
+      {
+        "selector": "docs/archive/**",
+        "reason": "Archived snapshots are outside the live documentation scope."
+      }
+    ]
+  },
+  "retired": [
+    {
+      "id": "legacy-name",
+      "term": "legacy-name",
+      "reason": "Renamed to current-name; the old name is misleading.",
+      "match": "word",
+      "case_sensitive": false,
+      "probes": ["legacy-name", "Legacy-Name"]
+    }
+  ]
+}

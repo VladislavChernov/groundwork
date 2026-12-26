@@ -10,7 +10,8 @@
 агентов, SDD/presets и отдельным настраиваемым бинарником
 `groundwork-ci-watch`. Machine-checkable слой остаётся единым checks CLI
 `groundwork` с подкомандами [`docs.links`](docs/docs-links.md),
-[`agents.static`](docs/agents-static.md), `self-check`, `version` и `help`.
+[`agents.static`](docs/agents-static.md), [`docs.consistency`](docs/docs-consistency.md),
+`self-check`, `version` и `help`.
 
 ## Статус
 
@@ -28,6 +29,17 @@
   [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md),
   bundle перенесён в
   [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md).
+- Подкоманда `docs.consistency` добавлена в единый `groundwork`: реализация,
+  тесты, fixtures, проектный конфиг `.groundwork/docs-consistency.json` и шаг
+  `Check docs consistency` в существующем CI job `build, vet, test`.
+  CI-прогон run `51341749429` (PR #47, коммит `c839ce4`) завершён успешно:
+  все 14 jobs зелёные, включая `bootstrap macos`; watcher вернул
+  `state: success`, exit `0`. Финальная приёмка поставки получена 2026-12-23:
+  delta сведена в
+  [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md);
+  статус — `implemented`.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -50,9 +62,17 @@
 статусов — в [`docs/goals.md`](docs/goals.md). Выбран путь
 развития полного anti-drift toolkit: `docs.links` реализован глубоко,
 `agents.static` реализован, проверен в CI и принят в поставке 2026-12-22;
-остальные шесть проверок (`docs.consistency`, `docs.asbuilt`,
-`docs.freshness`, `gate`, `adr status`, `instrument check`) запланированы.
-Контракт `agents.static` принят пользователем 2026-12-22 (ADR-0003, bundle
+`docs.consistency` — `implemented`: ADR-0005 и контракт приняты 2026-12-23
+([`contract-acceptance.md`](openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)),
+реализация проверена в CI (PR #47, run `51341749429`, все 14 jobs зелёные) и
+принята в поставке 2026-12-23; каноническая спецификация —
+[`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
+bundle перенесён в
+[`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
+Остальные пять проверок
+(`docs.asbuilt`, `docs.freshness`, `gate`, `adr status`, `instrument check`)
+запланированы. Контракт `agents.static` принят пользователем 2026-12-22
+(ADR-0003, bundle
 [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)).
 
 ## Слои
@@ -119,7 +139,7 @@ Windows используйте `groundwork.exe` и `groundwork-ci-watch.exe`.
 Exit codes: `0` — clean, `1` — findings, `2` — ошибка входа или конфигурации.
 Служебные команды: `groundwork version`, `groundwork help`.
 
-Проверить управляемый блок правил агента по явному конфигу проекта:
+Проверка управляемого блока правил агента по явному конфигу проекта:
 
 ```sh
 ./groundwork agents.static --config path/to/agents-static.json
@@ -130,6 +150,19 @@ Exit codes: `0` — clean, `1` — findings, `2` — ошибка входа и�
 не запускает генераторы и не зависит от harness. Флаги `--root`, `--output`,
 `--pretty` и формат результата описаны в
 [`docs/agents-static.md`](docs/agents-static.md).
+
+Проверка реестра снятых символов и лексики по явному конфигу проекта:
+
+```sh
+./groundwork docs.consistency --config path/to/docs-consistency.json
+```
+
+Без `--config` используется `.groundwork/docs-consistency.json` относительно
+текущего каталога. Проверка read-only: сканирует объявленную область как байты,
+проверяет meta-guard probes и явные исключения, не вызывает LLM, не обращается
+к сети и не зависит от harness. Флаги `--root`, `--output`, `--pretty`, формат
+конфига, результат и границы описаны в
+[`docs/docs-consistency.md`](docs/docs-consistency.md).
 
 Настроить профиль под проект помогает агентский skill модуля `docs-links`:
 он сканирует `docs/` и Markdown-файлы, находит семейства ссылок и реестры,
@@ -174,13 +207,16 @@ scan-affecting определениям семейств. Правка этих 
   profiles и fixtures в CI.
 - [`docs/agents-static.md`](docs/agents-static.md) — статическая проверка
   управляемого блока правил агента, проектный конфиг, результат и границы.
+- [`docs/docs-consistency.md`](docs/docs-consistency.md) — проверка реестра
+  снятых символов и лексики, config, probes, исключения, результат и границы.
 - [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
   плюсы и минусы решений и отложенные расширения.
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
   варианты использования только нужной части проекта.
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
   включая ADR-0002 о переносимом harness и bootstrap, ADR-0003 о
-  `agents.static` и ADR-0004 о едином проектном SSOT.
+  `agents.static`, ADR-0004 о едином проектном SSOT и принятый ADR-0005 о
+  `docs.consistency`.
 
 ## Проверка на внешних репозиториях
 
