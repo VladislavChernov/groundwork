@@ -1,0 +1,13 @@
+{
+  "schema_version": "groundwork-docs-freshness-config-v1",
+  "root": "..",
+  "sources": [],
+  "header_claims": [],
+  "navigation_tables": [
+    {
+      "path": "docs/guide.md",
+      "section": "Ссылки",
+      "column": 2
+    }
+  ]
+}

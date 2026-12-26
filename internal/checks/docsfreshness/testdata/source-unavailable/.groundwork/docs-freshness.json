@@ -1,0 +1,29 @@
+{
+  "schema_version": "groundwork-docs-freshness-config-v1",
+  "root": "..",
+  "sources": [
+    {
+      "id": "empty-trim",
+      "kind": "trimmed_file",
+      "path": "EMPTY.txt"
+    },
+    {
+      "id": "no-date",
+      "kind": "first_heading_date",
+      "path": "NOTES.md"
+    }
+  ],
+  "header_claims": [
+    {
+      "path": "docs/guide.md",
+      "template": "**Версия:** {value}",
+      "source": "empty-trim"
+    },
+    {
+      "path": "docs/guide.md",
+      "template": "**Дата:** {value}",
+      "source": "no-date"
+    }
+  ],
+  "navigation_tables": []
+}

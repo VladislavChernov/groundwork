@@ -1,7 +1,7 @@
 # groundwork: единый SSOT проекта
 
 **Статус:** действующий SSOT проекта (принят 2026-12-23, ADR-0004).
-**Дата:** 2026-12-23.
+**Дата:** 2026-12-26.
 **Область:** назначение проекта, границы, инварианты, статусы, текущее
 состояние и иерархия источников истины.
 
@@ -44,7 +44,7 @@
 
 | Блок | Что входит | Как распространяется | Предлагается при bootstrap |
 |---|---|---|---|
-| Machine-checkable checks | `groundwork`: `docs.links`, `agents.static`, `docs.consistency`, `self-check`, `version`, `help` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: это не часть harness, а отдельный checks CLI; бинарник `groundwork` нужен, если выбран `docs-links` |
+| Machine-checkable checks | `groundwork`: `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`, `self-check`, `version`, `help` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: это не часть harness, а отдельный checks CLI; бинарник `groundwork` нужен, если выбран `docs-links` |
 | CI watcher runtime | `groundwork-ci-watch` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: отдельный harness-бинарник; нужен, если выбран `ci-watcher` |
 | Workflow harness | `BOOTSTRAP.md`, `harness/manifest.json`, каталог частей `harness/` | агент устанавливает выбранные файлы по `BOOTSTRAP.md` | да: части из таблицы ниже |
 | Контракты и управление | `PROJECT.md`, OpenSpec specs/changes, ADR, документация и процесс | документы репозитория | нет: это не runtime-установка |
@@ -131,9 +131,10 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
 
 ## Текущее состояние
 
-Актуально на 2026-12-23.
+Актуально на 2026-12-26.
 
-- Опубликован релиз `v0.4.0`: checks CLI `groundwork` с `docs.links` и
+- Опубликован релиз `v0.4.0`: checks CLI `groundwork` с `docs.links`,
+  `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status` и
   `self-check`, переносимый harness с каталогом частей и bootstrap-матрицей,
   отдельный `groundwork-ci-watch`, шесть целей сборки, release-архивы и
   `SHA256SUMS`.
@@ -158,8 +159,46 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md);
   bundle перенесён в
   [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
-- Остальные исходные проверки — `planned`: `docs.asbuilt`, `docs.freshness`,
-  `adr status`, `gate`, `instrument check`. Порядок и детали — в
+- `docs.freshness` — `implemented`: read-only проверка версий/дат/счётчиков в
+  шапках документов против объявленных детерминированных источников,
+  существования локальных целей навигационных таблиц и закрытых
+  findings/errors по явному проектному конфигу. ADR-0006
+  ([`docs/decisions/0006-docs-freshness-check.md`](docs/decisions/0006-docs-freshness-check.md),
+  статус: принято); контракт принят 2026-12-24
+  ([`contract-acceptance.md`](openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)).
+  Реализация добавлена 2026-12-24 в единый `groundwork`: подкоманда
+  `docs.freshness`, проектный конфиг `.groundwork/docs-freshness.json`, тесты
+  и fixtures, публичное описание
+  [`docs/docs-freshness.md`](docs/docs-freshness.md) и шаг
+  `Check docs freshness` в существующем CI job `build, vet, test`.
+  CI verification пройдена (run `51770214927`, head `82e82a4`, все 14 jobs
+  зелёные, включая `bootstrap macos`), поставка принята 2026-12-25. Контракт —
+  [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md);
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
+- `adr status` — `implemented`: ADR-0007
+  ([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
+  статус: принято) и контракт приняты 2026-12-25
+  ([`contract-acceptance.md`](openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)).
+  Граница — read-only проверка жизненного цикла ADR (статусы и словарь, цепочки
+  замен, реестры решений и статусные утверждения) по явному проектному
+  конфигу. Реализация добавлена 2026-12-25 в единый `groundwork`: подкоманда
+  `adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
+  конфиг `.groundwork/adr-status.json`, публичное описание
+  [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг `Check adr status`
+  в существующем CI job `build, vet, test`. Implementation review PR #48
+  выявил blocker перезаписи `--output` нормализованной цели реестра при
+  `registry_invalid`; blocker закрыт коммитом `48e722b` с regression-тестами,
+  повторный review — `APPROVE-WITH-NITS`. CI verification пройдена (PR #48,
+  runs `51927309094` на `48e722b` и `51927731559` на `7cf6f6b`, все 14 jobs
+  `success`, включая `bootstrap macos`; watcher — `state: success`, exit `0`),
+  финальная приёмка поставки получена 2026-12-26. Контракт —
+  [`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md);
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
+  Новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
+- Остальные исходные проверки — `planned`: `docs.asbuilt`, `gate`,
+  `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).
 - `candidate`: aggregate `groundwork check`, публичный Go-библиотечный API,
   дополнительные адаптеры агентов и CI-провайдеры.

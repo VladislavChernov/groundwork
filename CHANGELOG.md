@@ -2,6 +2,108 @@
 
 ## Не выпущено
 
+### 2026-12-26
+
+- Завершена поставка `adr.status`: implementation review PR #48 выявил blocker
+  перезаписи `--output` нормализованной цели реестра при `registry_invalid`;
+  исправление `48e722b` (`fix(adrstatus): guard registry targets before error
+  return`) с regression-тестами закрыло blocker, повторный review —
+  `APPROVE-WITH-NITS`, блокеров нет. CI verification: run `51927309094`
+  (head `48e722b`) и run `51927731559` (head `7cf6f6b`) — все 14 jobs
+  `success`, включая `bootstrap macos`; watcher на обоих head —
+  `state: success`, exit `0`.
+- Финальная приёмка поставки получена 2026-12-26: delta `adr.status` сведена
+  в [`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
+  статус `adr status` переведён в `implemented` в статусных документах.
+
+### 2026-12-25
+
+- Реализована подкоманда `groundwork adr.status [--config] [--root]
+  [--output] [--pretty]` в существующем едином checks CLI без нового бинарника,
+  слоя или релизного артефакта. Конфиг `groundwork-adr-status-config-v1`
+  строго валидируется (UTF-8 JSON без BOM, закрытые поля, уникальные члены,
+  root-relative `root` и объявленные пути, префиксы, словарь статусов, ADR,
+  реестры и статусные утверждения); по умолчанию используется
+  `.groundwork/adr-status.json`, discovery и встроенных предметных значений
+  нет.
+- Реализованы preflight стадий конфиг → корень → объявленные входы → ADR →
+  структурный разбор реестров → findings с перечислением всех ошибок стадии,
+  проверки статуса и строки замены, цепочек замены, реестров решений и
+  статусных утверждений. Findings (11):
+  `stale_adr_status_claim`, `superseded_adr_missing_successor`,
+  `unexpected_adr_successor`, `self_adr_successor`, `dangling_adr_successor`,
+  `incomplete_superseded_chain`, `superseded_chain_cycle`,
+  `missing_registry_entry`, `duplicate_registry_entry`,
+  `unexpected_registry_entry`, `registry_entry_target_mismatch`; ошибки (7):
+  `config_unreadable`, `invalid_configuration`, `root_invalid`,
+  `input_unreadable`, `adr_document_invalid`, `unknown_adr_status`,
+  `registry_invalid`.
+- Результат `groundwork-adr-status-result-v1` детерминирован: JSON с
+  `status`, `findings`, `errors`, `summary`, коды завершения `0`/`1`/`2`,
+  детерминированная сортировка, отсутствие временных меток и машинных путей;
+  `--output` не может перезаписать конфиг, объявленный вход или нормализованную
+  локальную цель ссылки реестра для объявленного ADR, включая алиасы путей,
+  жёсткие и символические ссылки. Проверка read-only: без LLM, сети, git,
+  mtime, внешних команд и зависимости от harness; цели ссылок реестра не
+  читаются и не исполняются.
+- Добавлены unit/CLI-тесты и fixtures `clean`, `claims`, `supersession`,
+  `registry`, `status`, `errors`, `missing-input`, проектный конфиг
+  `.groundwork/adr-status.json`, публичное описание
+  [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг
+  `Check adr status` (`./bin/groundwork adr.status`) в существующем CI job
+  `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
+  изменялись. CI verification пройдена в PR #48: run `51784494666`
+  (attempt 2), head `b4c8a59`, все 14 jobs `success`, включая
+  `bootstrap macos`; детерминированный watcher вернул `state: success`,
+  exit `0`. Статус `adr status` остаётся `accepted` до финальной приёмки
+  поставки и архивирования bundle.
+- Завершена поставка `docs.freshness`: CI verification пройдена в run
+  `51770214927` (head `82e82a4`, все 14 jobs `success`, включая
+  `bootstrap macos`; run `51545108612` на `70ee62f` также все 14 jobs
+  `success`), watcher на обоих head вернул `state: success`, exit `0`.
+  Финальная приёмка поставки получена 2026-12-25: delta сведена в
+  [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md);
+  статус `docs.freshness` — `implemented`.
+
+### 2026-12-24
+
+- Реализована подкоманда `groundwork docs.freshness [--config] [--root]
+  [--output] [--pretty]` в существующем едином checks CLI без нового бинарника,
+  слоя или релизного артефакта. Конфиг `groundwork-docs-freshness-config-v1`
+  строго валидируется (UTF-8 JSON без BOM, закрытые поля, уникальные члены,
+  root-relative `root` и объявленные пути, источники, утверждения,
+  навигационные таблицы); по умолчанию используется
+  `.groundwork/docs-freshness.json`, discovery и встроенных предметных значений
+  нет.
+- Реализованы preflight стадий конфиг → корень → объявленные входы → источники
+  → структура таблиц → findings с перечислением всех ошибок стадии, источники
+  `trimmed_file`, `first_heading_date` и `matching_line_count`, проверка
+  шаблонных утверждений `{value}` и разбор навигационных pipe-таблиц с
+  извлечением и нормализацией локальных root-relative целей. Findings:
+  `stale_header_claim`, `invalid_navigation_target`,
+  `missing_navigation_target`; ошибки: `config_unreadable`,
+  `invalid_configuration`, `root_invalid`, `input_unreadable`,
+  `source_value_unavailable`, `navigation_table_invalid`.
+- Результат `groundwork-docs-freshness-result-v1` детерминирован: JSON с
+  `status`, `findings`, `errors`, `summary`, коды завершения `0`/`1`/`2`,
+  детерминированная сортировка, отсутствие временных меток и машинных путей;
+  `--output` не может перезаписать конфиг, объявленный вход или нормализованную
+  цель навигационной таблицы, включая алиасы путей, жёсткие и символические
+  ссылки. Проверка read-only: без LLM, сети, git, mtime, внешних команд и
+  зависимости от harness.
+- Добавлены unit/CLI-тесты и fixtures `clean`, `stale-claim`, `navigation`,
+  `sources`, `missing-input`, `source-unavailable`, `bad-table`, проектный
+  конфиг `.groundwork/docs-freshness.json`, реестр
+  [`docs/decisions/README.md`](docs/decisions/README.md), публичное описание
+  [`docs/docs-freshness.md`](docs/docs-freshness.md) и шаг
+  `Check docs freshness` (`./bin/groundwork docs.freshness`) в существующем CI
+  job `build, vet, test`; список 14 jobs и `.groundwork/ci-watch.json` не
+  изменялись.
+
 ### 2026-12-23
 
 - Реализована подкоманда `groundwork docs.consistency [--config] [--root]

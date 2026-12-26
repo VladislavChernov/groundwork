@@ -1,0 +1,22 @@
+{
+  "schema_version": "groundwork-adr-status-config-v1",
+  "root": "..",
+  "status_prefix": "**Статус:**",
+  "superseded_by_prefix": "**Заменён:**",
+  "status_vocabulary": {
+    "принято": "accepted",
+    "предложено": "draft",
+    "заменено": "superseded"
+  },
+  "adrs": [
+    {"id": "ADR-0001", "path": "docs/decisions/0001-missing-status.md"},
+    {"id": "ADR-0002", "path": "docs/decisions/0002-multiple-status.md"},
+    {"id": "ADR-0003", "path": "docs/decisions/0003-empty-status.md"},
+    {"id": "ADR-0004", "path": "docs/decisions/0004-unknown-status.md"},
+    {"id": "ADR-0005", "path": "docs/decisions/0005-bad-successors.md"},
+    {"id": "ADR-0006", "path": "docs/decisions/0006-two-successors.md"},
+    {"id": "ADR-0007", "path": "docs/decisions/0007-dup-successors.md"}
+  ],
+  "registries": [],
+  "status_claims": []
+}
