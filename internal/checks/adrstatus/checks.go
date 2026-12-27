@@ -27,6 +27,63 @@ func atxHeadingText(line string) (string, bool) {
 	return strings.Trim(line[hashes+1:], " \t"), true
 }
 
+func openingFence(line string) (byte, int, bool) {
+	index := 0
+	for index < len(line) && line[index] == ' ' {
+		index++
+	}
+	if index > 3 || index >= len(line) || (line[index] != '`' && line[index] != '~') {
+		return 0, 0, false
+	}
+	marker := line[index]
+	end := index
+	for end < len(line) && line[end] == marker {
+		end++
+	}
+	length := end - index
+	if length < 3 || (marker == '`' && strings.Contains(line[end:], "`")) {
+		return 0, 0, false
+	}
+	return marker, length, true
+}
+
+func closingFence(line string, marker byte, minimumLength int) bool {
+	index := 0
+	for index < len(line) && line[index] == ' ' {
+		index++
+	}
+	if index > 3 || index >= len(line) || line[index] != marker {
+		return false
+	}
+	end := index
+	for end < len(line) && line[end] == marker {
+		end++
+	}
+	return end-index >= minimumLength && strings.Trim(line[end:], " \t") == ""
+}
+
+func linesOutsideCodeFences(lines []string) []bool {
+	outside := make([]bool, len(lines))
+	var marker byte
+	fenceLength := 0
+	for index, line := range lines {
+		if marker != 0 {
+			if closingFence(line, marker, fenceLength) {
+				marker = 0
+				fenceLength = 0
+			}
+			continue
+		}
+		if foundMarker, length, ok := openingFence(line); ok {
+			marker = foundMarker
+			fenceLength = length
+			continue
+		}
+		outside[index] = true
+	}
+	return outside
+}
+
 func parseSuccessors(rest string) ([]string, string) {
 	if rest == "" {
 		return nil, "supersession list is empty"
@@ -243,8 +300,12 @@ func parseRegistryDocument(reg Registry, data []byte) ([]registryEntry, []Error)
 	}
 
 	lines := splitLines(data)
+	outsideFences := linesOutsideCodeFences(lines)
 	headingIndex := -1
 	for index, line := range lines {
+		if !outsideFences[index] {
+			continue
+		}
 		text, ok := atxHeadingText(line)
 		if !ok || text != reg.Section {
 			continue
@@ -272,6 +333,9 @@ func parseRegistryDocument(reg Registry, data []byte) ([]registryEntry, []Error)
 
 	endIndex := len(lines)
 	for index := headingIndex + 1; index < len(lines); index++ {
+		if !outsideFences[index] {
+			continue
+		}
 		if _, ok := atxHeadingText(lines[index]); ok {
 			endIndex = index
 			break
@@ -281,6 +345,9 @@ func parseRegistryDocument(reg Registry, data []byte) ([]registryEntry, []Error)
 	entries := []registryEntry{}
 	errors := []Error{}
 	for index := headingIndex + 1; index < endIndex; index++ {
+		if !outsideFences[index] {
+			continue
+		}
 		trimmed := strings.Trim(lines[index], " \t")
 		if !strings.HasPrefix(trimmed, reg.EntryPrefix) {
 			continue

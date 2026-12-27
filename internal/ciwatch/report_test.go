@@ -99,13 +99,17 @@ func TestEncodeReportJobFields(t *testing.T) {
 	if len(decoded.Jobs) != 2 {
 		t.Fatalf("jobs=%v, want 2", decoded.Jobs)
 	}
-	for _, field := range []string{"name", "status", "conclusion", "url", "log_url"} {
+	for _, field := range []string{"name", "status", "conclusion", "url", "log_url", "job_id", "steps"} {
 		if _, ok := decoded.Jobs[0][field]; !ok {
 			t.Errorf("first job missing nullable field %q: %v", field, decoded.Jobs[0])
 		}
 	}
-	if decoded.Jobs[0]["conclusion"] != nil || decoded.Jobs[0]["url"] != nil || decoded.Jobs[0]["log_url"] != nil {
+	if decoded.Jobs[0]["conclusion"] != nil || decoded.Jobs[0]["url"] != nil || decoded.Jobs[0]["log_url"] != nil || decoded.Jobs[0]["job_id"] != nil {
 		t.Errorf("missing job must serialize nullable fields as null: %v", decoded.Jobs[0])
+	}
+	steps, ok := decoded.Jobs[0]["steps"].([]any)
+	if !ok || len(steps) != 0 {
+		t.Errorf("missing job steps=%v, want empty array", decoded.Jobs[0]["steps"])
 	}
 	if decoded.Jobs[1]["url"] != "https://job/2" || decoded.Jobs[1]["log_url"] != "logs/2-test.log" {
 		t.Errorf("second job fields=%v", decoded.Jobs[1])

@@ -171,7 +171,7 @@ func runsResponse(runs ...map[string]any) map[string]any {
 	if runs == nil {
 		runs = []map[string]any{}
 	}
-	return map[string]any{"workflow_runs": runs}
+	return map[string]any{"total_count": len(runs), "workflow_runs": runs}
 }
 
 func jobsResponse(jobs ...map[string]any) map[string]any {

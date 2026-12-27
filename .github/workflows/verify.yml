@@ -102,6 +102,10 @@ jobs:
         shell: bash
         run: sh scripts/test-hooks.sh
 
+      - name: Test failed release build preserves existing artifacts
+        shell: bash
+        run: sh scripts/test-build-release.sh
+
       - name: Test bootstrap selections, conflicts and post-check
         shell: bash
         run: |

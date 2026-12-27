@@ -27,7 +27,8 @@ Synchronous flags:
   --job <name>                       Required job name (repeatable; overrides config)
   --event <event>                    Override run event (default from config)
   --report <path>                    Write the JSON report to a file
-  --logs-dir <dir>                   Download failed job logs into this directory
+  --logs-dir <dir>                   Download failed step logs into this directory
+  --step-log <job-id>:<step-number>  Additionally download one selected step log (repeatable)
   --poll-seconds <number>            Override polling interval
   --discovery-timeout-minutes <n>    Override run discovery timeout
   --jobs-timeout-minutes <n>         Override required jobs timeout
@@ -64,6 +65,19 @@ func (s *stringList) Set(value string) error {
 	return nil
 }
 
+type stepLogList []string
+
+func (s *stepLogList) String() string { return strings.Join(*s, ",") }
+
+func (s *stepLogList) Set(value string) error {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return errors.New("step log selector must not be empty")
+	}
+	*s = append(*s, value)
+	return nil
+}
+
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
@@ -81,6 +95,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	event := flags.String("event", "", "event override")
 	reportPath := flags.String("report", "", "report output path")
 	logsDir := flags.String("logs-dir", "", "logs directory")
+	var stepLogs stepLogList
+	flags.Var(&stepLogs, "step-log", "add one step log by job ID and step number (repeatable)")
 	pollSeconds := flags.Int("poll-seconds", 0, "poll seconds override")
 	discoveryTimeout := flags.Int("discovery-timeout-minutes", 0, "discovery timeout override")
 	jobsTimeout := flags.Int("jobs-timeout-minutes", 0, "jobs timeout override")
@@ -109,6 +125,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	if *remote != "" || *refsFile != "" {
+		if len(stepLogs) > 0 {
+			fmt.Fprint(stderr, "groundwork-ci-watch: --step-log is only supported in synchronous mode\n\n")
+			fmt.Fprint(stderr, usage)
+			return 2
+		}
 		if *remote == "" || *refsFile == "" {
 			fmt.Fprint(stderr, "groundwork-ci-watch: --remote and --refs-file must be used together\n\n")
 			fmt.Fprint(stderr, usage)
@@ -134,6 +155,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 				}
 			}
 		}
+		if len(result.PersistenceErrors) > 0 {
+			exitCode = 2
+		}
 		for _, note := range result.Notes {
 			fmt.Fprintf(stderr, "groundwork-ci-watch: %s\n", note)
 		}
@@ -150,6 +174,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		SHA:                 *sha,
 		ReportPath:          *reportPath,
 		LogsDir:             *logsDir,
+		StepLogs:            []string(stepLogs),
 		Pretty:              *pretty,
 		PollSeconds:         *pollSeconds,
 		DiscoveryTimeoutMin: *discoveryTimeout,

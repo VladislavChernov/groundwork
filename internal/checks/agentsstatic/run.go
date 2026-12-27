@@ -3,6 +3,7 @@ package agentsstatic
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -106,7 +107,11 @@ func Run(options Options) (Result, error) {
 		}
 	}
 
-	inputs := newInputCache(rootDir)
+	inputs, err := newInputCache(rootDir)
+	if err != nil {
+		return errorResult(newError(ErrorRootInvalid, nil, msgRootInvalid)), nil
+	}
+	defer inputs.close()
 	canonicalData, canonicalOK := inputs.readRegular(config.CanonicalSource)
 	targetData := make(map[string][]byte, len(config.Targets))
 	var inputErrs []Error
@@ -155,9 +160,7 @@ func Run(options Options) (Result, error) {
 	}
 
 	for _, reference := range config.References {
-		fullPath := resolvePath(rootDir, reference)
-		info, statErr := os.Stat(fullPath)
-		if statErr != nil || !info.Mode().IsRegular() {
+		if !inputs.isRegularFile(reference) {
 			findings = append(findings, Finding{
 				Kind:    FindingMissingReference,
 				Path:    reference,
@@ -227,8 +230,8 @@ func samePath(a, b string) bool {
 
 // inputCache reads each declared input at most once.
 type inputCache struct {
-	rootDir string
-	values  map[string]cachedInput
+	root   *os.Root
+	values map[string]cachedInput
 }
 
 type cachedInput struct {
@@ -236,27 +239,108 @@ type cachedInput struct {
 	ok   bool
 }
 
-func newInputCache(rootDir string) *inputCache {
-	return &inputCache{rootDir: rootDir, values: map[string]cachedInput{}}
+func newInputCache(rootDir string) (*inputCache, error) {
+	root, err := os.OpenRoot(rootDir)
+	if err != nil {
+		return nil, err
+	}
+	return &inputCache{root: root, values: map[string]cachedInput{}}, nil
+}
+
+func (c *inputCache) close() {
+	_ = c.root.Close()
 }
 
 func (c *inputCache) readRegular(relativePath string) ([]byte, bool) {
 	if cached, exists := c.values[relativePath]; exists {
 		return cached.data, cached.ok
 	}
-	fullPath := resolvePath(c.rootDir, relativePath)
-	info, err := os.Stat(fullPath)
+	parent, name, closeParent, ok := c.parentRoot(relativePath)
+	if !ok {
+		c.values[relativePath] = cachedInput{}
+		return nil, false
+	}
+	defer closeParent()
+	info, err := parent.Lstat(name)
+	if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
+		c.values[relativePath] = cachedInput{}
+		return nil, false
+	}
+	file, err := parent.Open(name)
+	if err != nil {
+		c.values[relativePath] = cachedInput{}
+		return nil, false
+	}
+	defer file.Close()
+	info, err = file.Stat()
 	if err != nil || !info.Mode().IsRegular() {
 		c.values[relativePath] = cachedInput{}
 		return nil, false
 	}
-	data, err := os.ReadFile(fullPath)
+	data, err := io.ReadAll(file)
 	if err != nil {
 		c.values[relativePath] = cachedInput{}
 		return nil, false
 	}
 	c.values[relativePath] = cachedInput{data: data, ok: true}
 	return data, true
+}
+
+func (c *inputCache) isRegularFile(relativePath string) bool {
+	parent, name, closeParent, ok := c.parentRoot(relativePath)
+	if !ok {
+		return false
+	}
+	defer closeParent()
+	info, err := parent.Lstat(name)
+	return err == nil && info.Mode()&os.ModeSymlink == 0 && info.Mode().IsRegular()
+}
+
+// parentRoot rejects symlinks observed in each directory component. os.Root
+// keeps traversal anchored to the effective root if a path changes between the
+// component checks and the eventual open.
+func (c *inputCache) parentRoot(relativePath string) (*os.Root, string, func(), bool) {
+	converted := filepath.FromSlash(relativePath)
+	if filepath.IsAbs(converted) || filepath.VolumeName(converted) != "" {
+		return nil, "", func() {}, false
+	}
+	clean := filepath.Clean(converted)
+	if clean == "." || clean == ".." || strings.HasPrefix(clean, ".."+string(os.PathSeparator)) {
+		return nil, "", func() {}, false
+	}
+	parts := strings.Split(filepath.ToSlash(clean), "/")
+	if len(parts) == 0 {
+		return nil, "", func() {}, false
+	}
+
+	current := c.root
+	owned := false
+	for _, part := range parts[:len(parts)-1] {
+		info, err := current.Lstat(part)
+		if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+			if owned {
+				_ = current.Close()
+			}
+			return nil, "", func() {}, false
+		}
+		next, err := current.OpenRoot(part)
+		if err != nil {
+			if owned {
+				_ = current.Close()
+			}
+			return nil, "", func() {}, false
+		}
+		if owned {
+			_ = current.Close()
+		}
+		current = next
+		owned = true
+	}
+	closeParent := func() {}
+	if owned {
+		closeParent = func() { _ = current.Close() }
+	}
+	return current, parts[len(parts)-1], closeParent, true
 }
 
 func normalizeLineEndings(value string) string {

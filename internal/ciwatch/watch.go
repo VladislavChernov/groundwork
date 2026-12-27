@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -76,6 +77,13 @@ func effectiveConfig(ctx context.Context, options Options) (Config, error) {
 
 func watch(ctx context.Context, cfg Config, options Options) Report {
 	report := newReport(cfg, options)
+	selectors, err := parseStepLogSelectors(options.StepLogs)
+	if err != nil {
+		return errorReport(&cfg, options, err)
+	}
+	if len(selectors) > 0 && strings.TrimSpace(cfg.LogsDir) == "" {
+		return errorReport(&cfg, options, errors.New("--step-log requires a non-empty logs_dir"))
+	}
 	if strings.TrimSpace(options.SHA) == "" {
 		return errorReport(&cfg, options, errors.New("sha is required"))
 	}
@@ -148,7 +156,7 @@ func watch(ctx context.Context, cfg Config, options Options) Report {
 		}
 		report.Jobs = buildJobs(cfg.RequiredJobs, jobs)
 		if current.Status == "completed" {
-			return finalizeCompleted(ctx, client, cfg, options, report, current, jobs)
+			return finalizeCompleted(ctx, client, cfg, options, report, current, jobs, selectors)
 		}
 		if !options.now().Before(jobsDeadline) {
 			setMessage(&report, fmt.Sprintf("required jobs for workflow %q did not finish within the jobs timeout", cfg.Workflow))
@@ -212,10 +220,10 @@ func buildJobs(required []string, actual []apiJob) []Job {
 	for _, name := range required {
 		matches := byName[name]
 		if len(matches) == 0 {
-			result = append(result, Job{Name: name, Status: "missing"})
+			result = append(result, Job{Name: name, Status: "missing", Steps: []Step{}})
 			continue
 		}
-		item := Job{Name: name, URL: stringPtr(matches[0].HTMLURL)}
+		item := Job{Name: name, URL: stringPtr(matches[0].HTMLURL), JobID: int64Ptr(matches[0].ID), Steps: reportSteps(matches[0].Steps)}
 		status := "completed"
 		hasNonSuccess := false
 		hasNilConclusion := false
@@ -253,7 +261,20 @@ func buildJobs(required []string, actual []apiJob) []Job {
 	return result
 }
 
-func finalizeCompleted(ctx context.Context, client *gitHubClient, cfg Config, options Options, report Report, run apiRun, actualJobs []apiJob) Report {
+func reportSteps(steps []apiStep) []Step {
+	result := make([]Step, 0, len(steps))
+	for _, step := range steps {
+		result = append(result, Step{
+			Number:     step.Number,
+			Name:       step.Name,
+			Status:     step.Status,
+			Conclusion: step.Conclusion,
+		})
+	}
+	return result
+}
+
+func finalizeCompleted(ctx context.Context, client *gitHubClient, cfg Config, options Options, report Report, run apiRun, actualJobs []apiJob, selectors []stepLogSelector) Report {
 	conclusion := ""
 	if run.Conclusion != nil {
 		conclusion = *run.Conclusion
@@ -283,8 +304,15 @@ func finalizeCompleted(ctx context.Context, client *gitHubClient, cfg Config, op
 		}
 		report.State = StateFailure
 	}
-	if report.State != StateSuccess {
-		attachLogs(ctx, client, cfg, options, &report, actualJobs)
+	if len(selectors) > 0 {
+		if err := validateStepLogSelectors(report.Jobs, selectors); err != nil {
+			report.State = StateError
+			setMessage(&report, err.Error())
+			return report
+		}
+	}
+	if report.State != StateSuccess || len(selectors) > 0 {
+		attachLogs(ctx, client, cfg, options, &report, actualJobs, selectors)
 	}
 	return report
 }
@@ -317,41 +345,129 @@ func jobsFailureMessage(required []string, jobs []Job) string {
 	return ""
 }
 
-func attachLogs(ctx context.Context, client *gitHubClient, cfg Config, options Options, report *Report, actualJobs []apiJob) {
+type stepLogSelector struct {
+	jobID      int64
+	stepNumber int
+}
+
+func parseStepLogSelectors(values []string) ([]stepLogSelector, error) {
+	selectors := make([]stepLogSelector, 0, len(values))
+	seen := make(map[stepLogSelector]struct{}, len(values))
+	for _, raw := range values {
+		parts := strings.Split(strings.TrimSpace(raw), ":")
+		if len(parts) != 2 {
+			return nil, fmt.Errorf("invalid --step-log %q: expected <job-id>:<step-number>", raw)
+		}
+		jobID, err := strconv.ParseInt(parts[0], 10, 64)
+		if err != nil || jobID <= 0 {
+			return nil, fmt.Errorf("invalid --step-log %q: job ID must be a positive integer", raw)
+		}
+		stepNumber, err := strconv.Atoi(parts[1])
+		if err != nil || stepNumber <= 0 {
+			return nil, fmt.Errorf("invalid --step-log %q: step number must be a positive integer", raw)
+		}
+		selector := stepLogSelector{jobID: jobID, stepNumber: stepNumber}
+		if _, exists := seen[selector]; exists {
+			continue
+		}
+		seen[selector] = struct{}{}
+		selectors = append(selectors, selector)
+	}
+	return selectors, nil
+}
+
+func validateStepLogSelectors(jobs []Job, selectors []stepLogSelector) error {
+	for _, selector := range selectors {
+		var selected *Job
+		for i := range jobs {
+			if jobs[i].JobID != nil && *jobs[i].JobID == selector.jobID {
+				selected = &jobs[i]
+				break
+			}
+		}
+		if selected == nil {
+			return fmt.Errorf("--step-log job ID %d is not a required job in the selected run", selector.jobID)
+		}
+		found := false
+		for _, step := range selected.Steps {
+			if step.Number == selector.stepNumber {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return fmt.Errorf("--step-log step %d was not found in job %d", selector.stepNumber, selector.jobID)
+		}
+	}
+	return nil
+}
+
+func attachLogs(ctx context.Context, client *gitHubClient, cfg Config, options Options, report *Report, actualJobs []apiJob, selectors []stepLogSelector) {
 	if strings.TrimSpace(cfg.LogsDir) == "" {
 		return
+	}
+	selected := make(map[stepLogSelector]struct{}, len(selectors))
+	for _, selector := range selectors {
+		selected[selector] = struct{}{}
+	}
+	actualByID := make(map[int64]apiJob, len(actualJobs))
+	for _, job := range actualJobs {
+		actualByID[job.ID] = job
 	}
 	logsDir := cfg.LogsDir
 	if !filepath.IsAbs(logsDir) {
 		logsDir = filepath.Clean(logsDir)
 	}
-	if err := os.MkdirAll(logsDir, 0o755); err != nil {
-		return
-	}
-	jobIDs := make(map[string]int64, len(actualJobs))
-	for _, job := range actualJobs {
-		if _, ok := jobIDs[job.Name]; !ok {
-			jobIDs[job.Name] = job.ID
-		}
-	}
 	for i := range report.Jobs {
 		job := &report.Jobs[i]
-		if job.Status == "missing" || job.Conclusion != nil && *job.Conclusion == "success" {
+		if job.JobID == nil || job.Status == "missing" {
 			continue
 		}
-		id, ok := jobIDs[job.Name]
+		actual, ok := actualByID[*job.JobID]
 		if !ok {
 			continue
 		}
-		data, err := client.downloadJobLog(ctx, id)
-		if err != nil {
+		failedJob := job.Conclusion == nil || *job.Conclusion != "success"
+		chosen := make([]apiStep, 0, len(actual.Steps))
+		for _, step := range actual.Steps {
+			selector := stepLogSelector{jobID: actual.ID, stepNumber: step.Number}
+			_, explicitlySelected := selected[selector]
+			failedStep := step.Conclusion != nil && (*step.Conclusion == "failure" || *step.Conclusion == "timed_out")
+			if explicitlySelected || failedJob && failedStep {
+				chosen = append(chosen, step)
+			}
+		}
+		if len(chosen) == 0 {
 			continue
 		}
-		if client.token != "" {
-			data = []byte(strings.ReplaceAll(string(data), client.token, "[REDACTED]"))
+		var body strings.Builder
+		failed := false
+		for _, step := range chosen {
+			data, err := client.downloadStepLog(ctx, actual.ID, step.Number)
+			if err != nil {
+				appendMessage(report, fmt.Sprintf("could not download log for job %q step %d: %v", job.Name, step.Number, err))
+				failed = true
+				continue
+			}
+			if client.token != "" {
+				data = []byte(strings.ReplaceAll(string(data), client.token, "[REDACTED]"))
+			}
+			fmt.Fprintf(&body, "Step %d: %s\n", step.Number, step.Name)
+			body.Write(data)
+			if len(data) == 0 || data[len(data)-1] != '\n' {
+				body.WriteByte('\n')
+			}
 		}
-		path := filepath.Join(logsDir, fmt.Sprintf("%d-%s.log", id, sanitizeFilePart(job.Name)))
-		if err := atomicfile.WriteFile(path, data, 0o644); err != nil {
+		if failed {
+			continue
+		}
+		if err := os.MkdirAll(logsDir, 0o755); err != nil {
+			appendMessage(report, fmt.Sprintf("could not create logs directory %q: %v", logsDir, err))
+			continue
+		}
+		path := filepath.Join(logsDir, fmt.Sprintf("%d-%s.log", actual.ID, sanitizeFilePart(job.Name)))
+		if err := atomicfile.WriteFile(path, []byte(body.String()), 0o644); err != nil {
+			appendMessage(report, fmt.Sprintf("could not save logs for job %q: %v", job.Name, err))
 			continue
 		}
 		job.LogURL = stringPtr(filepath.ToSlash(path))

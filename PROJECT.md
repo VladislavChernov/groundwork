@@ -1,7 +1,7 @@
 # groundwork: единый SSOT проекта
 
 **Статус:** действующий SSOT проекта (принят 2026-12-23, ADR-0004).
-**Дата:** 2026-12-26.
+**Дата:** 2026-12-27.
 **Область:** назначение проекта, границы, инварианты, статусы, текущее
 состояние и иерархия источников истины.
 
@@ -131,7 +131,7 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
 
 ## Текущее состояние
 
-Актуально на 2026-12-26.
+Актуально на 2026-12-27.
 
 - Опубликован релиз `v0.4.0`: checks CLI `groundwork` с `docs.links`,
   `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status` и
@@ -197,6 +197,26 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   bundle перенесён в
   [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
   Новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
+- Исправления senior+ ревью и review-задач интегрированы через PR #50
+  (`fix-senior-review-findings` и
+  `fix-ciwatch-response-and-report-persistence`): транзакционная публикация
+  релиза, symlink-границы `agents.static`, fenced code blocks в реестрах
+  `adr.status`, линейные byte offsets `docs.links`, пагинация run discovery и
+  выборочные step logs в watcher, безопасный отказ bootstrap при
+  неподдерживаемом `merge`. Implementation review — `APPROVE-WITH-NITS`,
+  блокеров нет; CI verification — PR #50, runs `52095460358` и `52101749671`,
+  все 14 jobs `success`, watcher — `state: success`, exit `0`; финальная приёмка
+  поставки получена 2026-12-27. Delta сведена в
+  [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md),
+  [`openspec/specs/ci-watcher/spec.md`](openspec/specs/ci-watcher/spec.md),
+  [`openspec/specs/docs-links/spec.md`](openspec/specs/docs-links/spec.md),
+  [`openspec/specs/harness-bootstrap/spec.md`](openspec/specs/harness-bootstrap/spec.md)
+  и
+  [`openspec/specs/harness-release/spec.md`](openspec/specs/harness-release/spec.md),
+  bundles перенесены в
+  [`openspec/changes/archive/2026-12-27-fix-senior-review-findings/`](openspec/changes/archive/2026-12-27-fix-senior-review-findings/proposal.md)
+  и
+  [`openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/`](openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/proposal.md).
 - Остальные исходные проверки — `planned`: `docs.asbuilt`, `gate`,
   `instrument check`. Порядок и детали — в
   [`docs/goals.md`](docs/goals.md).

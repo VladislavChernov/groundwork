@@ -300,3 +300,44 @@ func assertInvalidSyntax(t *testing.T, err error) {
 		t.Fatalf("compileSyntax() error = %T %v, want invalid_profile compileError", err, err)
 	}
 }
+
+func TestCompiledSyntaxDetectSkippedRangesWithCRLF(t *testing.T) {
+	syntax, err := compileSyntax(templateSyntaxJSON(t, "REQ-{digits}", "digits"))
+	if err != nil {
+		t.Fatalf("compileSyntax: %v", err)
+	}
+
+	content := []byte("intro\r\nREQ-1\r\nskip REQ-2\r\nREQ-3\r\n")
+	skippedStart := strings.Index(string(content), "REQ-2")
+	if skippedStart < 0 {
+		t.Fatal("test fixture does not contain skipped reference")
+	}
+	got := syntax.detect(links.Source{
+		Content: content,
+		SkippedRanges: []links.ByteRange{{
+			Start: skippedStart,
+			End:   skippedStart + len("REQ-2"),
+		}},
+	})
+	want := []links.Candidate{
+		{Raw: "REQ-1", Source: contract.SourceLocation{Line: 2}},
+		{Raw: "REQ-3", Source: contract.SourceLocation{Line: 4}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("detect() = %#v, want %#v", got, want)
+	}
+}
+
+func BenchmarkCompiledSyntaxDetectManyLines(b *testing.B) {
+	syntax, err := compileSyntax(json.RawMessage(`{"pattern":{"expression":"REQ-{digits}","captures":{"reference_value":"digits"}}}`))
+	if err != nil {
+		b.Fatalf("compileSyntax: %v", err)
+	}
+	source := links.Source{Content: []byte(strings.Repeat("REQ-123\r\n", 2000))}
+	b.ReportAllocs()
+	b.SetBytes(int64(len(source.Content)))
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		syntax.detect(source)
+	}
+}

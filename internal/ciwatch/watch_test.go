@@ -380,17 +380,16 @@ func TestRunNonSuccessConclusionsDoNotSucceed(t *testing.T) {
 	}
 }
 
-func TestRunAttachesLogsOnlyForFailedJobs(t *testing.T) {
+func TestRunAttachesOnlyFailedStepLogs(t *testing.T) {
 	sha := "1234567890abcdef1234567890abcdef12345678"
 	base := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	logsDir := filepath.Join(t.TempDir(), "failed-logs")
 	cfgPath := writeConfigMap(t, map[string]any{
-		"repository":            "acme/demo",
-		"workflow":              "custom-ci",
-		"required_jobs":         []string{"lint", "test (linux)", "test (windows)", "missing-job"},
-		"logs_dir":              logsDir,
-		"event":                 "pull_request",
-		"wait_for_head_seconds": 0,
+		"repository":    "acme/demo",
+		"workflow":      "custom-ci",
+		"required_jobs": []string{"lint", "test (linux)", "test (windows)", "missing-job"},
+		"logs_dir":      logsDir,
+		"event":         "pull_request",
 	})
 	const token = "test-token-value"
 	handler := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -402,17 +401,22 @@ func TestRunAttachesLogsOnlyForFailedJobs(t *testing.T) {
 		case "/repos/acme/demo/actions/runs/30":
 			writeJSONResponse(w, http.StatusOK, runJSON(30, "custom-ci", sha, "pull_request", "completed", "failure", base, "feature/logs"))
 		case "/repos/acme/demo/actions/runs/30/jobs":
+			failed := jobJSON(2, "test (linux)", "completed", "failure")
+			failed["steps"] = []map[string]any{
+				{"number": 1, "name": "setup", "status": "completed", "conclusion": "success"},
+				{"number": 2, "name": "run tests", "status": "completed", "conclusion": "failure"},
+				{"number": 3, "name": "cleanup", "status": "completed", "conclusion": "success"},
+				{"number": 4, "name": "collect artifacts", "status": "completed", "conclusion": "timed_out"},
+			}
 			writeJSONResponse(w, http.StatusOK, jobsResponse(
 				jobJSON(1, "lint", "completed", "success"),
-				jobJSON(2, "test (linux)", "completed", "failure"),
+				failed,
 				jobJSON(3, "test (windows)", "completed", "skipped"),
 			))
-		case "/repos/acme/demo/actions/jobs/1/logs":
-			_, _ = w.Write([]byte("success log must not be fetched\n"))
-		case "/repos/acme/demo/actions/jobs/2/logs":
-			_, _ = w.Write([]byte("linux failure with " + token + "\n"))
-		case "/repos/acme/demo/actions/jobs/3/logs":
-			_, _ = w.Write([]byte("windows skipped log\n"))
+		case "/repos/acme/demo/actions/jobs/2/steps/2/logs":
+			_, _ = w.Write([]byte("test failure with " + token + "\n"))
+		case "/repos/acme/demo/actions/jobs/2/steps/4/logs":
+			_, _ = w.Write([]byte("artifact collection timed out\n"))
 		default:
 			t.Errorf("unexpected request %s %s", req.Method, req.URL.String())
 			http.NotFound(w, req)
@@ -430,47 +434,227 @@ func TestRunAttachesLogsOnlyForFailedJobs(t *testing.T) {
 	if len(report.Jobs) != 4 {
 		t.Fatalf("jobs=%+v, want 4", report.Jobs)
 	}
-	checkJob(t, report.Jobs[0], "lint", "completed", stringPtr("success"))
-	checkJob(t, report.Jobs[1], "test (linux)", "completed", stringPtr("failure"))
-	checkJob(t, report.Jobs[2], "test (windows)", "completed", stringPtr("skipped"))
-	checkJob(t, report.Jobs[3], "missing-job", "missing", nil)
-	if report.Jobs[0].LogURL != nil {
-		t.Errorf("successful job must not have log_url: %q", *report.Jobs[0].LogURL)
+	if report.Jobs[0].LogURL != nil || report.Jobs[2].LogURL != nil || report.Jobs[3].LogURL != nil {
+		t.Errorf("successful, skipped, and missing jobs must have no log_url: %+v", report.Jobs)
 	}
-	if report.Jobs[3].LogURL != nil {
-		t.Errorf("missing job must not have log_url: %q", *report.Jobs[3].LogURL)
+	if report.Jobs[1].LogURL == nil {
+		t.Fatalf("failed job has no step-log artifact: %+v", report.Jobs[1])
 	}
-	if report.Jobs[1].LogURL == nil || report.Jobs[2].LogURL == nil {
-		t.Fatalf("failed/skipped jobs must have log_url: %+v", report.Jobs)
-	}
-	for _, index := range []int{1, 2} {
-		path := derefString(report.Jobs[index].LogURL)
-		data, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatalf("read log %q: %v", path, err)
-		}
-		if strings.Contains(string(data), token) {
-			t.Errorf("log %q leaks token: %s", path, data)
-		}
-	}
-	linuxLog, err := os.ReadFile(derefString(report.Jobs[1].LogURL))
+	logPath := derefString(report.Jobs[1].LogURL)
+	data, err := os.ReadFile(logPath)
 	if err != nil {
-		t.Fatalf("read linux log: %v", err)
+		t.Fatalf("read step log %q: %v", logPath, err)
 	}
-	if !strings.Contains(string(linuxLog), "[REDACTED]") {
-		t.Errorf("linux log=%q, want redacted token marker", linuxLog)
+	if strings.Contains(string(data), token) || !strings.Contains(string(data), "[REDACTED]") {
+		t.Errorf("step log must redact token: %s", data)
 	}
-	if recorder.countPath("/repos/acme/demo/actions/jobs/1/logs") != 0 {
-		t.Errorf("successful job log was downloaded")
+	if !strings.Contains(string(data), "Step 2: run tests") || strings.Contains(string(data), "Step 1: setup") || !strings.Contains(string(data), "Step 4: collect artifacts") {
+		t.Errorf("artifact must contain only failed/timed-out steps with labels: %s", data)
 	}
-	if recorder.countPath("/repos/acme/demo/actions/jobs/2/logs") != 1 {
-		t.Errorf("failed job log download count=%d, want 1", recorder.countPath("/repos/acme/demo/actions/jobs/2/logs"))
+	if recorder.countPath("/repos/acme/demo/actions/jobs/1/logs") != 0 ||
+		recorder.countPath("/repos/acme/demo/actions/jobs/2/logs") != 0 ||
+		recorder.countPath("/repos/acme/demo/actions/jobs/2/steps/1/logs") != 0 ||
+		recorder.countPath("/repos/acme/demo/actions/jobs/2/steps/3/logs") != 0 ||
+		recorder.countPath("/repos/acme/demo/actions/jobs/3/steps/1/logs") != 0 {
+		t.Errorf("watcher fetched a full job log or a non-failed step: %+v", recorder.snapshot())
 	}
-	if recorder.countPath("/repos/acme/demo/actions/jobs/3/logs") != 1 {
-		t.Errorf("skipped job log download count=%d, want 1", recorder.countPath("/repos/acme/demo/actions/jobs/3/logs"))
+	if recorder.countPath("/repos/acme/demo/actions/jobs/2/steps/2/logs") != 1 || recorder.countPath("/repos/acme/demo/actions/jobs/2/steps/4/logs") != 1 {
+		t.Errorf("failed/timed-out step request counts: failure=%d timed_out=%d, want 1 each", recorder.countPath("/repos/acme/demo/actions/jobs/2/steps/2/logs"), recorder.countPath("/repos/acme/demo/actions/jobs/2/steps/4/logs"))
+	}
+	var encoded map[string]any
+	if err := json.Unmarshal(mustEncodeReport(t, report), &encoded); err != nil {
+		t.Fatalf("decode report: %v", err)
+	}
+	jobs := encoded["jobs"].([]any)
+	failedReportJob := jobs[1].(map[string]any)
+	if failedReportJob["job_id"] != float64(2) {
+		t.Errorf("job_id=%v, want 2", failedReportJob["job_id"])
+	}
+	steps, ok := failedReportJob["steps"].([]any)
+	if !ok || len(steps) != 4 {
+		t.Fatalf("steps=%v, want metadata for all 4 steps", failedReportJob["steps"])
+	}
+	step2 := steps[1].(map[string]any)
+	if step2["number"] != float64(2) || step2["name"] != "run tests" || step2["conclusion"] != "failure" {
+		t.Errorf("step metadata=%v", step2)
 	}
 	if strings.Contains(string(mustEncodeReport(t, report)), token) {
 		t.Fatalf("report leaks token")
+	}
+}
+
+func TestRunDoesNotSaveOversizedStepLog(t *testing.T) {
+	sha := "3234567890abcdef1234567890abcdef12345678"
+	base := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	logsDir := filepath.Join(t.TempDir(), "oversized-logs")
+	cfgPath := writeConfigMap(t, map[string]any{
+		"repository":    "acme/demo",
+		"workflow":      "custom-ci",
+		"required_jobs": []string{"test"},
+		"logs_dir":      logsDir,
+	})
+	handler := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		switch req.URL.Path {
+		case "/repos/acme/demo/actions/runs":
+			writeJSONResponse(w, http.StatusOK, runsResponse(runJSON(32, "custom-ci", sha, "pull_request", "completed", "failure", base, "feature/large-log")))
+		case "/repos/acme/demo/actions/runs/32":
+			writeJSONResponse(w, http.StatusOK, runJSON(32, "custom-ci", sha, "pull_request", "completed", "failure", base, "feature/large-log"))
+		case "/repos/acme/demo/actions/runs/32/jobs":
+			job := jobJSON(22, "test", "completed", "failure")
+			job["steps"] = []map[string]any{{"number": 1, "name": "test", "status": "completed", "conclusion": "failure"}}
+			writeJSONResponse(w, http.StatusOK, jobsResponse(job))
+		case "/repos/acme/demo/actions/jobs/22/steps/1/logs":
+			_, _ = w.Write([]byte(strings.Repeat("x", (32<<20)+1)))
+		default:
+			t.Errorf("unexpected request %s %s", req.Method, req.URL.String())
+			http.NotFound(w, req)
+		}
+	})
+	server, _ := newFakeAPI(t, handler)
+	options := testOptions(cfgPath, server.URL, newFakeClock())
+	options.SHA = sha
+	report := Run(context.Background(), options)
+	if report.State != StateFailure || report.ExitCode() != 1 {
+		t.Fatalf("report=%+v, want original CI failure", report)
+	}
+	if report.Jobs[0].LogURL != nil {
+		t.Fatalf("oversized step log must not get a partial artifact URL: %+v", report.Jobs[0])
+	}
+	if report.Message == nil || !strings.Contains(*report.Message, "32 MiB") {
+		t.Fatalf("message=%v, want explicit oversized-log diagnostic", report.Message)
+	}
+	entries, err := os.ReadDir(logsDir)
+	if err != nil && !os.IsNotExist(err) {
+		t.Fatalf("read logs dir: %v", err)
+	}
+	if err == nil && len(entries) != 0 {
+		t.Fatalf("oversized step log left partial files: %v", entries)
+	}
+}
+
+func TestRunAdditionalStepLogRequestIsSelective(t *testing.T) {
+	sha := "4234567890abcdef1234567890abcdef12345678"
+	base := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	logsDir := filepath.Join(t.TempDir(), "selected-logs")
+	cfgPath := writeConfigMap(t, map[string]any{
+		"repository":    "acme/demo",
+		"workflow":      "custom-ci",
+		"required_jobs": []string{"test"},
+		"logs_dir":      logsDir,
+	})
+	handler := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		switch req.URL.Path {
+		case "/repos/acme/demo/actions/runs":
+			writeJSONResponse(w, http.StatusOK, runsResponse(runJSON(42, "custom-ci", sha, "pull_request", "completed", "success", base, "feature/extra-step")))
+		case "/repos/acme/demo/actions/runs/42":
+			writeJSONResponse(w, http.StatusOK, runJSON(42, "custom-ci", sha, "pull_request", "completed", "success", base, "feature/extra-step"))
+		case "/repos/acme/demo/actions/runs/42/jobs":
+			job := jobJSON(4, "test", "completed", "success")
+			job["steps"] = []map[string]any{
+				{"number": 1, "name": "setup", "status": "completed", "conclusion": "success"},
+				{"number": 2, "name": "inspect", "status": "completed", "conclusion": "success"},
+				{"number": 3, "name": "finish", "status": "completed", "conclusion": "success"},
+			}
+			writeJSONResponse(w, http.StatusOK, jobsResponse(job))
+		case "/repos/acme/demo/actions/jobs/4/steps/2/logs":
+			_, _ = w.Write([]byte("selected context\n"))
+		default:
+			t.Errorf("unexpected request %s %s", req.Method, req.URL.String())
+			http.NotFound(w, req)
+		}
+	})
+	server, recorder := newFakeAPI(t, handler)
+	options := testOptions(cfgPath, server.URL, newFakeClock())
+	options.SHA = sha
+	options.StepLogs = []string{"4:2", "4:2"}
+	report := Run(context.Background(), options)
+	if report.State != StateSuccess || report.ExitCode() != 0 {
+		t.Fatalf("report=%+v, want CI success unchanged", report)
+	}
+	if report.Jobs[0].LogURL == nil {
+		t.Fatalf("requested successful step has no artifact: %+v", report.Jobs[0])
+	}
+	if recorder.countPath("/repos/acme/demo/actions/jobs/4/steps/2/logs") != 1 {
+		t.Errorf("duplicate selectors caused %d requests, want one", recorder.countPath("/repos/acme/demo/actions/jobs/4/steps/2/logs"))
+	}
+	if recorder.countPath("/repos/acme/demo/actions/jobs/4/logs") != 0 || recorder.countPath("/repos/acme/demo/actions/jobs/4/steps/1/logs") != 0 || recorder.countPath("/repos/acme/demo/actions/jobs/4/steps/3/logs") != 0 {
+		t.Errorf("watcher fetched unselected context: %+v", recorder.snapshot())
+	}
+}
+
+func TestRunRejectsStepLogWithoutLogsDirectoryOrValidSyntax(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		selector  string
+		logsDir   string
+		wantError string
+	}{
+		{name: "no logs dir", selector: "4:2", wantError: "requires a non-empty logs_dir"},
+		{name: "malformed selector", selector: "four:two", logsDir: "logs", wantError: "invalid --step-log"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfgPath := writeConfigMap(t, map[string]any{
+				"repository":    "acme/demo",
+				"workflow":      "custom-ci",
+				"required_jobs": []string{"test"},
+				"logs_dir":      tc.logsDir,
+			})
+			server, recorder := newFakeAPI(t, http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+				t.Errorf("unexpected network request %s", req.URL.Path)
+				http.NotFound(w, req)
+			}))
+			options := testOptions(cfgPath, server.URL, newFakeClock())
+			options.SHA = "5234567890abcdef1234567890abcdef12345678"
+			options.StepLogs = []string{tc.selector}
+			report := Run(context.Background(), options)
+			if report.State != StateError || report.ExitCode() != 2 || report.Message == nil || !strings.Contains(*report.Message, tc.wantError) {
+				t.Fatalf("report=%+v, want error containing %q", report, tc.wantError)
+			}
+			if recorder.count() != 0 {
+				t.Errorf("invalid selector caused %d network requests", recorder.count())
+			}
+		})
+	}
+}
+
+func TestRunRejectsUnknownStepLogJobOrStep(t *testing.T) {
+	sha := "6234567890abcdef1234567890abcdef12345678"
+	base := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	for _, selector := range []string{"99:1", "4:99"} {
+		t.Run(selector, func(t *testing.T) {
+			cfgPath := writeConfigMap(t, map[string]any{
+				"repository":    "acme/demo",
+				"workflow":      "custom-ci",
+				"required_jobs": []string{"test"},
+				"logs_dir":      filepath.Join(t.TempDir(), "logs"),
+			})
+			handler := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+				switch req.URL.Path {
+				case "/repos/acme/demo/actions/runs":
+					writeJSONResponse(w, http.StatusOK, runsResponse(runJSON(62, "custom-ci", sha, "pull_request", "completed", "success", base, "feature/unknown-step")))
+				case "/repos/acme/demo/actions/runs/62":
+					writeJSONResponse(w, http.StatusOK, runJSON(62, "custom-ci", sha, "pull_request", "completed", "success", base, "feature/unknown-step"))
+				case "/repos/acme/demo/actions/runs/62/jobs":
+					job := jobJSON(4, "test", "completed", "success")
+					job["steps"] = []map[string]any{{"number": 1, "name": "test", "status": "completed", "conclusion": "success"}}
+					writeJSONResponse(w, http.StatusOK, jobsResponse(job))
+				default:
+					t.Errorf("unexpected request %s %s", req.Method, req.URL.String())
+					http.NotFound(w, req)
+				}
+			})
+			server, recorder := newFakeAPI(t, handler)
+			options := testOptions(cfgPath, server.URL, newFakeClock())
+			options.SHA = sha
+			options.StepLogs = []string{selector}
+			report := Run(context.Background(), options)
+			if report.State != StateError || report.ExitCode() != 2 {
+				t.Fatalf("report=%+v, want input error exit 2", report)
+			}
+			if recorder.countPath("/repos/acme/demo/actions/jobs/4/steps/1/logs") != 0 || recorder.countPath("/repos/acme/demo/actions/jobs/4/steps/99/logs") != 0 {
+				t.Errorf("invalid selector caused step-log requests: %+v", recorder.snapshot())
+			}
+		})
 	}
 }
 

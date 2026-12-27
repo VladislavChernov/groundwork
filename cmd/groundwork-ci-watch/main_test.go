@@ -81,6 +81,8 @@ func TestSyncFlagsPassedToWatcher(t *testing.T) {
 		"--job", "test (linux)",
 		"--event", "push",
 		"--logs-dir", "failed-logs",
+		"--step-log", "23:4",
+		"--step-log", "24:8",
 		"--poll-seconds", "7",
 		"--discovery-timeout-minutes", "11",
 		"--jobs-timeout-minutes", "13",
@@ -105,6 +107,9 @@ func TestSyncFlagsPassedToWatcher(t *testing.T) {
 	}
 	if captured.LogsDir != "failed-logs" || captured.PollSeconds != 7 || captured.DiscoveryTimeoutMin != 11 || captured.JobsTimeoutMin != 13 || captured.WaitForHeadSeconds != 17 {
 		t.Errorf("captured numeric/log options=%+v", captured)
+	}
+	if len(captured.StepLogs) != 2 || captured.StepLogs[0] != "23:4" || captured.StepLogs[1] != "24:8" {
+		t.Errorf("captured step logs=%v", captured.StepLogs)
 	}
 	if captured.ReportPath != "" || captured.Pretty {
 		t.Errorf("captured output options=%+v", captured)
@@ -252,6 +257,22 @@ func TestRefsModeFlagsAndExitCodes(t *testing.T) {
 		}
 		if !strings.Contains(stderr.String(), "config unreadable") {
 			t.Errorf("stderr=%q, want note", stderr.String())
+		}
+	})
+
+	t.Run("persistence error exits 2 despite successful CI", func(t *testing.T) {
+		current = ciwatch.RefsResult{
+			Reports:           []ciwatch.Report{{State: ciwatch.StateSuccess}},
+			PersistenceErrors: []string{"create report dir failed"},
+			Notes:             []string{"create report dir failed"},
+		}
+		var stdout, stderr bytes.Buffer
+		code := run(args, &stdout, &stderr)
+		if code != 2 {
+			t.Fatalf("exit=%d, want 2", code)
+		}
+		if !strings.Contains(stderr.String(), "create report dir failed") {
+			t.Errorf("stderr=%q, want report persistence diagnostic", stderr.String())
 		}
 	})
 

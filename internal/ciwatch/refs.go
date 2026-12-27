@@ -32,8 +32,9 @@ type RefsOptions struct {
 
 // RefsResult is the hook-mode outcome. Reports are also written to report_dir.
 type RefsResult struct {
-	Reports []Report
-	Notes   []string
+	Reports           []Report
+	PersistenceErrors []string
+	Notes             []string
 }
 
 // RunRefs performs hook-mode discovery for the pushed branch heads in
@@ -48,6 +49,7 @@ func RunRefs(ctx context.Context, refsOptions RefsOptions) RefsResult {
 		result.Reports = append(result.Reports, report)
 		if _, err := WriteReportDir(reportDir, report); err != nil {
 			result.Notes = append(result.Notes, err.Error())
+			result.PersistenceErrors = append(result.PersistenceErrors, err.Error())
 		}
 	}
 

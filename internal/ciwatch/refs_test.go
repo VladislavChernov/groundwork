@@ -118,6 +118,44 @@ func TestRunRefsWritesReportsForOpenPullRequests(t *testing.T) {
 	}
 }
 
+func TestRunRefsReportPersistenceFailurePreservesSuccessfulCIState(t *testing.T) {
+	sha := "ecef000011112222333344445555666677778888"
+	base := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	blocker := filepath.Join(t.TempDir(), "not-a-directory")
+	if err := os.WriteFile(blocker, []byte("block"), 0o644); err != nil {
+		t.Fatalf("write report-dir blocker: %v", err)
+	}
+	cfgPath := writeConfigMap(t, map[string]any{
+		"repository":    "acme/demo",
+		"workflow":      "custom-ci",
+		"required_jobs": []string{"lint"},
+	})
+	refsFile := writeRefsFile(t, "refs/heads/feature/persist "+sha+" refs/heads/feature/persist 0000000000000000000000000000000000000000")
+	handler := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		switch req.URL.Path {
+		case "/repos/acme/demo/pulls":
+			writeJSONResponse(w, http.StatusOK, []map[string]any{{"number": 7, "head": map[string]any{"sha": sha, "ref": "feature/persist"}}})
+		case "/repos/acme/demo/actions/runs":
+			writeJSONResponse(w, http.StatusOK, runsResponse(runJSON(27, "custom-ci", sha, "pull_request", "completed", "success", base, "feature/persist")))
+		case "/repos/acme/demo/actions/runs/27":
+			writeJSONResponse(w, http.StatusOK, runJSON(27, "custom-ci", sha, "pull_request", "completed", "success", base, "feature/persist"))
+		case "/repos/acme/demo/actions/runs/27/jobs":
+			writeJSONResponse(w, http.StatusOK, jobsResponse(jobJSON(9, "lint", "completed", "success")))
+		default:
+			t.Errorf("unexpected request %s %s", req.Method, req.URL.String())
+			http.NotFound(w, req)
+		}
+	})
+	server, _ := newFakeAPI(t, handler)
+	result := RunRefs(context.Background(), refsOptions(cfgPath, blocker, refsFile, server.URL, newFakeClock()))
+	if len(result.Reports) != 1 || result.Reports[0].State != StateSuccess || result.Reports[0].ExitCode() != 0 {
+		t.Fatalf("CI report=%+v, want successful CI state preserved", result.Reports)
+	}
+	if len(result.PersistenceErrors) != 1 || !strings.Contains(result.PersistenceErrors[0], "create report dir") {
+		t.Fatalf("persistence errors=%v, want report directory failure", result.PersistenceErrors)
+	}
+}
+
 func TestRunRefsNoOpenPullRequestAddsNote(t *testing.T) {
 	sha := "bbbbccccddddeeeeffff00001111222233334444"
 	cfgPath := writeConfigMap(t, map[string]any{
