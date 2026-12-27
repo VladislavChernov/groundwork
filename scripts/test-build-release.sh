@@ -98,7 +98,12 @@ status=0
 PATH="$fake_bin:$PATH" MV_COUNTER="$publish/mv-count" \
   sh "$build_script" "$publish_dist" "$publish_bin" "$version" regression-test \
   > "$publish/build.log" 2>&1 || status=$?
-if [ "$status" -eq 0 ] || [ "$(cat "$publish/mv-count")" -ne 3 ]; then
+if [ ! -f "$publish/mv-count" ]; then
+  echo "test-build-release: injected mv failure was not triggered" >&2
+  cat "$publish/build.log" >&2
+  exit 1
+fi
+if [ "$status" -eq 0 ] || [ "$(cat "$publish/mv-count")" != "3" ]; then
   echo "test-build-release: expected injected failure on the third published archive" >&2
   cat "$publish/build.log" >&2
   exit 1
