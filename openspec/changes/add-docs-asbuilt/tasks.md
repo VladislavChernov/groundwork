@@ -1,10 +1,10 @@
 # Задачи: проверка as-built ссылок на диапазоны строк `docs.asbuilt`
 
 Все пункты требуют фактической проверки. ADR-0008 и контракт `docs.asbuilt`
-не приняты; документационное ревью проведено 2026-12-27, ожидается явное
-подтверждение пользователя и contract acceptance. Реализация не начата.
-Отметка `[x]` ставится только после проверенного выполнения с указанным
-evidence.
+приняты 2026-12-27 ([`contract-acceptance.md`](contract-acceptance.md));
+документационное ревью проведено 2026-12-27 до contract acceptance.
+Реализация не начата. Отметка `[x]` ставится только после проверенного
+выполнения с указанным evidence.
 
 ## Документационное ревью и контракт
 
@@ -41,13 +41,23 @@ evidence.
   `docs.consistency`, `adr.status` (8 ADR, 8 записей), `agents.static` —
   `status: clean`, exit `0`; `self-check` — `status: passed`, 15 cases, exit
   `0`.
-- [ ] 2. Получить явное подтверждение пользователем ADR-0008 и архитектурной
+- [x] 2. Получить явное подтверждение пользователем ADR-0008 и архитектурной
   границы `docs.asbuilt`, затем отдельное contract acceptance bundle до
   реализации; создать `contract-acceptance.md` только после этого решения,
   перевести ADR-0008 в статус «принято», перевести `docs.asbuilt` в `accepted`
   в статусных документах и зафиксировать, что реализация ещё не началась.
   Evidence: заполнить датой, формулировкой подтверждения, списком обновлённых
   документов и ссылкой на `contract-acceptance.md`.
+  Evidence: 2026-12-27 после представления ADR-0008 и bundle `add-docs-asbuilt`
+  (draft PR #51, head `222d6a4b1e40cce633e8ec02a9bad3f11866d348`) пользователь
+  подтвердил границу формулировкой «Подтверждаю ADR-0008 и границы» и дал
+  contract acceptance формулировкой «Принимаю контракт». До начала реализации
+  создан [`contract-acceptance.md`](contract-acceptance.md). ADR-0008 переведён
+  в статус «принято»; `docs.asbuilt` переведён в `accepted` в `PROJECT.md`,
+  `README.md`, `docs/architecture.md`, `docs/concept.md`, `docs/goals.md`,
+  `openspec/project.md`, `proposal.md`, `design.md` и delta spec; в
+  `contract-acceptance.md` и статусных документах зафиксировано, что на момент
+  принятия реализация не начата. `docs/decisions/README.md` сохраняет 8 ADR.
 
 ## Конфиг, корень и CLI
 

@@ -1,6 +1,6 @@
 # ADR-0008: проверка as-built ссылок на диапазоны строк `docs.asbuilt`
 
-**Статус:** предложено
+**Статус:** принято
 **Дата:** 2026-12-26
 
 ## Контекст
@@ -246,8 +246,15 @@ findings — по `path`, `line`, `column`, `kind`, `target` (`null` раньш�
 ## Следствия
 
 - 2026-12-26 подготовлены ADR-0008 и OpenSpec bundle `add-docs-asbuilt`
-  (proposal, design, delta spec, задачи). Контракт ещё не принят, реализация
-  не начата; CLI, релизный пакет и набор CI jobs не меняются.
+  (proposal, design, delta spec, задачи).
+- 2026-12-27 пользователь подтвердил ADR-0008 и архитектурную границу
+  (`docs.asbuilt` — read-only подкоманда существующего `groundwork` с явным
+  проектным конфигом `.groundwork/docs-asbuilt.json`, без нового бинарника,
+  слоя, релизного артефакта или CI job) и дал contract acceptance bundle
+  `add-docs-asbuilt` до начала реализации; решение зафиксировано в
+  [`contract-acceptance.md`](../../openspec/changes/add-docs-asbuilt/contract-acceptance.md).
+  На момент принятия реализация не начата; CLI, релизный пакет и набор CI jobs
+  не менялись.
 - После contract acceptance и реализации в существующем `groundwork`
   добавляются подкоманда `docs.asbuilt`, пакет
   `internal/checks/docsasbuilt/`, тесты и fixtures, проектный конфиг

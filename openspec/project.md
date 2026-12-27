@@ -40,8 +40,8 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 `docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
 Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
 реализованы `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`
-и `adr status`; `docs.asbuilt` предложен, остальные две проверки (`gate`,
-`instrument check`) запланированы. Для `docs.freshness`
+и `adr status`; контракт `docs.asbuilt` принят 2026-12-27, остальные две
+проверки (`gate`, `instrument check`) запланированы. Для `docs.freshness`
 контракт принят 2026-12-24
 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md),
 ADR-0006), реализация проверена в CI (run `51770214927`, head `82e82a4`, все
@@ -54,12 +54,14 @@ jobs зелёные, включая `bootstrap macos`), финальная пр�
 [`openspec/specs/adr-status/spec.md`](specs/adr-status/spec.md), bundle
 перенесён в `openspec/changes/archive/2026-12-26-add-adr-status/`.
 
-`docs.asbuilt` — `proposed`: ADR-0008
+`docs.asbuilt` — `accepted`: ADR-0008
 ([`0008-docs-asbuilt-check.md`](../docs/decisions/0008-docs-asbuilt-check.md),
-статус: предложено) и OpenSpec bundle
+статус: принято) и OpenSpec bundle
 [`add-docs-asbuilt`](../openspec/changes/add-docs-asbuilt/proposal.md) (proposal,
-design, delta spec, задачи) подготовлены. Contract acceptance не выполнен,
-реализация не начата; CLI, релизный пакет и набор CI jobs не меняются.
+design, delta spec, задачи) подготовлены; contract acceptance зафиксирован
+2026-12-27 в
+[`contract-acceptance.md`](../openspec/changes/add-docs-asbuilt/contract-acceptance.md).
+Реализация не начата; CLI, релизный пакет и набор CI jobs не меняются.
 
 `agents.static` (ADR-0003): ADR и контракт приняты 2026-12-22, реализация
 проверена в CI (PR #45, все 14 jobs зелёные) и принята в поставке 2026-12-22.

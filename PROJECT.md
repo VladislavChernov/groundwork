@@ -217,13 +217,15 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/changes/archive/2026-12-27-fix-senior-review-findings/`](openspec/changes/archive/2026-12-27-fix-senior-review-findings/proposal.md)
   и
   [`openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/`](openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/proposal.md).
-- `docs.asbuilt` — `proposed`: подготовлены ADR-0008
+- `docs.asbuilt` — `accepted`: подготовлены ADR-0008
   ([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
-  статус: предложено) и OpenSpec bundle
+  статус: принято) и OpenSpec bundle
   [`openspec/changes/add-docs-asbuilt/`](openspec/changes/add-docs-asbuilt/proposal.md)
   (proposal, design, delta spec, задачи). Документационное ревью проведено
-  2026-12-27; ожидается contract acceptance, CLI-команда, проектный конфиг, код
-  и публичное описание ещё не добавлены.
+  и contract acceptance получен 2026-12-27
+  ([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md));
+  реализация не начата, CLI-команда, проектный конфиг, код и публичное описание
+  ещё не добавлены.
 - Остальные исходные проверки — `planned`: `gate`, `instrument check`. Порядок
   и детали — в [`docs/goals.md`](docs/goals.md).
 - `candidate`: aggregate `groundwork check`, публичный Go-библиотечный API,

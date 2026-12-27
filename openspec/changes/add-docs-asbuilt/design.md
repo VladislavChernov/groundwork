@@ -1,11 +1,12 @@
 # Design: проверка as-built ссылок на диапазоны строк `docs.asbuilt`
 
-Architecture context: граница предложена ADR-0008
+Architecture context: граница принята ADR-0008
 ([`docs/decisions/0008-docs-asbuilt-check.md`](../../../docs/decisions/0008-docs-asbuilt-check.md),
-статус: предложено) и отражена в
+статус: принято) и отражена в
 [`docs/architecture.md`](../../../docs/architecture.md). Этот design
-описывает предлагаемое поведение до contract acceptance; реализация не
-начата, каноническая спецификация не создана, bundle активен
+описывает принятое поведение: contract acceptance получен 2026-12-27
+([`contract-acceptance.md`](contract-acceptance.md)); реализация не начата,
+каноническая спецификация не создана, bundle активен
 ([`proposal.md`](proposal.md), [`specs/docs-asbuilt/spec.md`](specs/docs-asbuilt/spec.md)).
 
 ## Границы решения

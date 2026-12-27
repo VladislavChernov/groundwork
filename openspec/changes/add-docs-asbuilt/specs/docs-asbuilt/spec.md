@@ -1,13 +1,15 @@
 # Спецификация: docs-asbuilt (delta)
 
-Delta capability `docs-asbuilt`. Предлагаемый контракт проверки as-built ссылок
+Delta capability `docs-asbuilt`. Принятый контракт проверки as-built ссылок
 на диапазоны строк по явному проектному конфигу. Архитектурное решение —
 ADR-0008
 ([`docs/decisions/0008-docs-asbuilt-check.md`](../../../../../docs/decisions/0008-docs-asbuilt-check.md),
-статус: предложено) и [`docs/architecture.md`](../../../../../docs/architecture.md).
-Contract acceptance ещё не выполнен, реализация не начата; каноническая
-спецификация не создана. Bundle активен: [`proposal.md`](../../proposal.md),
-[`design.md`](../../design.md), [`tasks.md`](../../tasks.md).
+статус: принято) и [`docs/architecture.md`](../../../../../docs/architecture.md).
+Contract acceptance получен 2026-12-27
+([`contract-acceptance.md`](../../contract-acceptance.md)); реализация не
+начата, каноническая спецификация не создана. Bundle активен:
+[`proposal.md`](../../proposal.md), [`design.md`](../../design.md),
+[`tasks.md`](../../tasks.md).
 
 ## ADDED Requirements
 

@@ -6,10 +6,11 @@ Architecture context: change добавляет подкоманду в суще
 SSOT — [`docs/architecture.md`](../../../docs/architecture.md), решение —
 ADR-0008
 ([`docs/decisions/0008-docs-asbuilt-check.md`](../../../docs/decisions/0008-docs-asbuilt-check.md),
-статус: предложено). Это следующий срез выбранного пути развития полного
-anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). Bundle
-подготовлен как `proposed`: контракт не принят, реализация не начата, CLI,
-релизный пакет и набор CI jobs не меняются.
+статус: принято). Это следующий срез выбранного пути развития полного
+anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). ADR-0008 и
+границы подтверждены пользователем, contract acceptance получен 2026-12-27
+([`contract-acceptance.md`](contract-acceptance.md)); на момент принятия
+реализация не начата, CLI, релизный пакет и набор CI jobs не менялись.
 
 ## Почему
 
