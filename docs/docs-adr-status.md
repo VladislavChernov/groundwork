@@ -528,9 +528,9 @@ JSON-результат не считается доставленным: диа
 ## Проектный конфиг репозитория `groundwork`
 
 Dogfood-проверка репозитория выполняется по `.groundwork/adr-status.json`.
-Конфиг объявляет ADR-0001–ADR-0007
+Конфиг объявляет ADR-0001–ADR-0008
 (`docs/decisions/0001-architecture-governance.md` …
-`docs/decisions/0007-adr-status-check.md`), префиксы `**Статус:**` и
+`docs/decisions/0008-docs-asbuilt-check.md`), префиксы `**Статус:**` и
 `**Заменён:**`, словарь `принято → accepted`, `предложено → draft`,
 `заменено → superseded`, реестр `docs/decisions/README.md` (раздел
 `Список ADR`, префикс записи `- [`) и три статусных утверждения
@@ -542,9 +542,9 @@ Dogfood-проверка репозитория выполняется по `.gr
 `./bin/groundwork adr.status` в существующем job `build, vet, test`; новый
 job, бинарник, релизный артефакт или изменение `.groundwork/ci-watch.json` не
 вводятся. Ожидаемый dogfood-результат на текущем репозитории — `clean`, exit
-`0` и summary: `adrs_checked: 7`, `superseded_adrs_checked: 0`,
+`0` и summary: `adrs_checked: 8`, `superseded_adrs_checked: 0`,
 `supersession_links_checked: 0`, `registries_checked: 1`,
-`registry_entries_checked: 7`, `status_claims_checked: 3`, `finding_count: 0`,
+`registry_entries_checked: 8`, `status_claims_checked: 3`, `finding_count: 0`,
 `error_count: 0`. CI verification подтверждена PR #48 runs `51927309094` (head
 `48e722b`) и `51927731559` (head `7cf6f6b`): все 14 jobs `success`, включая
 `bootstrap macos`; watcher вернул `state: success`, exit `0`.

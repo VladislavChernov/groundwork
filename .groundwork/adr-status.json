@@ -36,6 +36,10 @@
     {
       "id": "ADR-0007",
       "path": "docs/decisions/0007-adr-status-check.md"
+    },
+    {
+      "id": "ADR-0008",
+      "path": "docs/decisions/0008-docs-asbuilt-check.md"
     }
   ],
   "registries": [

@@ -15,6 +15,7 @@
 `self-check`, `version` и `help`.
 
 **Статус ADR-0007:** принято
+**Статус ADR-0008:** предложено
 
 ## Статус
 
@@ -71,6 +72,13 @@
   [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
   статус — `implemented`. Новый бинарник, слой, релизный артефакт и набор CI
   jobs не вводятся.
+- `docs.asbuilt` — `proposed`: подготовлены ADR-0008
+  ([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
+  статус: предложено) и OpenSpec bundle
+  [`openspec/changes/add-docs-asbuilt/`](openspec/changes/add-docs-asbuilt/proposal.md)
+  (proposal, design, delta spec, задачи). Документационное ревью проведено
+  2026-12-27; ожидается contract acceptance, CLI-команда, проектный конфиг, код
+  и публичное описание ещё не добавлены.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -121,9 +129,13 @@ bundle перенесён в
 [`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md), bundle
 перенесён в
 [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
-Остальные три проверки
-(`docs.asbuilt`, `gate`, `instrument check`) запланированы. Контракт
-`agents.static` принят пользователем 2026-12-22
+`docs.asbuilt` — `proposed`: ADR-0008
+([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
+статус: предложено) и OpenSpec bundle
+[`add-docs-asbuilt`](openspec/changes/add-docs-asbuilt/proposal.md) подготовлены;
+контракт не принят, реализация не начата. Остальные две проверки (`gate`,
+`instrument check`) запланированы. Контракт `agents.static` принят
+пользователем 2026-12-22
 (ADR-0003, bundle
 [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)).
 
@@ -300,8 +312,10 @@ scan-affecting определениям семейств. Правка этих 
 - [`docs/decisions/`](docs/decisions/) — история архитектурных решений,
   включая ADR-0002 о переносимом harness и bootstrap, ADR-0003 о
   `agents.static`, ADR-0004 о едином проектном SSOT, принятый ADR-0005 о
-  `docs.consistency`, принятый ADR-0006 о `docs.freshness` и принятый ADR-0007
-  о `adr.status`.
+  `docs.consistency`, принятый ADR-0006 о `docs.freshness`, принятый ADR-0007
+  о `adr.status` и предложенный ADR-0008
+  ([`0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md)) о
+  `docs.asbuilt`.
 
 ## Проверка на внешних репозиториях
 

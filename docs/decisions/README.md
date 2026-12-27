@@ -1,6 +1,6 @@
 # Реестр архитектурных решений (ADR)
 
-**Всего ADR:** 7
+**Всего ADR:** 8
 
 В этом каталоге собраны архитектурные решения проекта
 `groundwork`. Формат записи и порядок фиксации описаны в
@@ -16,6 +16,7 @@
 - [ADR-0005: проверка снятых символов и лексики `docs.consistency`](0005-docs-consistency-check.md)
 - [ADR-0006: проверка гигиены документации `docs.freshness`](0006-docs-freshness-check.md)
 - [ADR-0007: проверка жизненного цикла ADR `adr status`](0007-adr-status-check.md)
+- [ADR-0008: проверка as-built ссылок на диапазоны строк `docs.asbuilt`](0008-docs-asbuilt-check.md)
 
 ## Навигация
 
