@@ -1,5 +1,7 @@
 # Проектирование: выборочные логи шагов и сохранение hook-отчёта
 
+**Статус:** реализовано и принято 2026-12-27 после зелёного CI PR #50 и implementation review (`APPROVE-WITH-NITS`); delta сведена в каноническую [`openspec/specs/ci-watcher/spec.md`](../../../specs/ci-watcher/spec.md); bundle перенесён в архив.
+
 ## Первый проход: только неуспешные шаги
 
 GitHub jobs response предоставляет ID job и список steps с номером, именем, status и conclusion. Watcher сохраняет эти метаданные в `groundwork-ci-watch-report-v1`, добавляя `job_id` и `steps` к записи job; существующие поля и exit codes остаются прежними. Метаданные нужны и без `logs_dir`, чтобы агент мог решить, какой шаг запросить позже.

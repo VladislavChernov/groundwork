@@ -2,6 +2,38 @@
 
 ## Не выпущено
 
+### 2026-12-27
+
+- Интегрированы подтверждённые исправления senior+ ревью и двух review-bundle
+  через PR #50 (`integrate/review-fixes`):
+  `fix-senior-review-findings` (транзакционная публикация release-архивов,
+  symlink-границы `agents.static`, fenced code blocks в реестрах `adr.status`,
+  линейные byte offsets `docs.links`, пагинация run discovery в watcher, отказ
+  bootstrap при неподдерживаемом `merge`) и
+  `fix-ciwatch-response-and-report-persistence` (автоматическая загрузка только
+  failed/timed_out step logs, `--step-log <job-id>:<step-number>`, метаданные
+  `job_id`/`steps` в отчёте, лимит 32 MiB без частичных файлов, exit `2` при
+  ошибке записи hook-отчёта).
+- Implementation review PR #50 — `APPROVE-WITH-NITS`, блокеров нет; nits
+  неблокирующие. Вне объёма bundle остаются рекомендации F-03 (права логов),
+  F-04 (Windows/arm64 runtime CI), F-05 (локальный тестовый цикл в README) и
+  архитектурные риски TOCTOU/read budgets/API retry.
+- CI verification: PR #50, runs `52095460358` (head `6905510`) и `52101749671`
+  (head `a361ddf`) — все 14 обязательных jobs `success`; watcher на обоих head
+  — `state: success`, exit `0`.
+- Финальная приёмка поставки получена 2026-12-27: delta сведена в канонические
+  [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md),
+  [`ci-watcher/spec.md`](openspec/specs/ci-watcher/spec.md),
+  [`docs-links/spec.md`](openspec/specs/docs-links/spec.md),
+  [`harness-bootstrap/spec.md`](openspec/specs/harness-bootstrap/spec.md) и
+  [`harness-release/spec.md`](openspec/specs/harness-release/spec.md); bundles
+  перенесены в
+  [`openspec/changes/archive/2026-12-27-fix-senior-review-findings/`](openspec/changes/archive/2026-12-27-fix-senior-review-findings/proposal.md)
+  и
+  [`openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/`](openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/proposal.md).
+  Публичное описание `docs/docs-adr-status.md` и `BOOTSTRAP.md` синхронизированы
+  с действующим контрактом.
+
 ### 2026-12-26
 
 - Завершена поставка `adr.status`: implementation review PR #48 выявил blocker

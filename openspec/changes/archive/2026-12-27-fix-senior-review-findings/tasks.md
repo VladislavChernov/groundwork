@@ -22,7 +22,7 @@ Bundle подготовлен после существующего патча. 
 
 ## Приёмка и завершение
 
-- [ ] 7. Получить отдельную финальную приёмку поставки; только после неё свести принятые delta в `openspec/specs/` и переместить bundle в архив.
-  Evidence: интеграционный PR #50, head `690551097ab1ed57f80d8c5bc886a88f81538130`, CI run `52095460358`: все 14 обязательных jobs `completed`/`success`; синхронный watcher — `state: success`, exit `0`. Implementation review 2026-12-27 — `APPROVE-WITH-NITS`, блокеров нет. Финальная приёмка поставки ещё не получена; bundle остаётся в `openspec/changes/fix-senior-review-findings/`.
+- [x] 7. Получить отдельную финальную приёмку поставки; только после неё свести принятые delta в `openspec/specs/` и переместить bundle в архив.
+  Evidence: интеграционный PR #50, runs `52095460358` (head `690551097ab1ed57f80d8c5bc886a88f81538130`) и `52101749671` (head `a361ddf08a64607dfe4fd71bcf5289606cfed3d8`): все 14 обязательных jobs `completed`/`success`, синхронный watcher — `state: success`, exit `0`. Implementation review 2026-12-27 — `APPROVE-WITH-NITS`, блокеров нет. Финальная приёмка поставки получена 2026-12-27 формулировкой «Принимаю поставку»; delta сведена в канонические `openspec/specs/agents-static/spec.md`, `ci-watcher/spec.md`, `docs-links/spec.md`, `harness-bootstrap/spec.md` и `harness-release/spec.md`; bundle перенесён в `openspec/changes/archive/2026-12-27-fix-senior-review-findings/`.
 - [x] 8. Только после отдельного запроса пользователя создать коммит и отправить ветку `review`.
   Evidence: ветка опубликована в `origin/review`; коммиты `73e9f8a`, `e5a831b`, `947c350`, `a0a6a24`, `b257239`, `43ad770`, `da0d8a3`. Запись актуализирована 2026-12-27 при интеграции; коммиты и push предшествовали этой записи.

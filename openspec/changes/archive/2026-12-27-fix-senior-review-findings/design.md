@@ -1,6 +1,6 @@
 # Design: исправление находок senior+ ревью
 
-**Статус:** контракт принят пользователем 2026-12-26 после появления реализации; delivery acceptance ещё не получена. Реализация находится в ветке `review` до подготовки этого документа, что нарушило установленный порядок `bundle → acceptance → implementation`.
+**Статус:** контракт принят пользователем 2026-12-26 после появления реализации; финальная приёмка поставки получена 2026-12-27 после зелёного CI PR #50 и implementation review (`APPROVE-WITH-NITS`). Delta сведена в канонические specs [`agents-static`](../../../specs/agents-static/spec.md), [`ci-watcher`](../../../specs/ci-watcher/spec.md), [`docs-links`](../../../specs/docs-links/spec.md), [`harness-bootstrap`](../../../specs/harness-bootstrap/spec.md) и [`harness-release`](../../../specs/harness-release/spec.md); bundle перенесён в архив. Реализация находилась в ветке `review` до подготовки этого документа, что нарушило установленный порядок `bundle → acceptance → implementation`.
 
 ## Границы решения
 

@@ -1,6 +1,6 @@
 # Proposal: исправление находок senior+ ревью
 
-**Статус:** contract accepted 2026-12-26 после реализации; это не ретроспективное соблюдение порядка проекта и не финальная приёмка поставки. Bundle подготовлен после реализации — это зафиксированное отклонение от процесса.
+**Статус:** contract accepted 2026-12-26 после реализации; финальная приёмка поставки получена 2026-12-27 после зелёного CI PR #50 (run `52101749671`, 14/14 jobs) и implementation review (`APPROVE-WITH-NITS`, блокеров нет). Delta сведена в канонические [`openspec/specs/agents-static/spec.md`](../../../specs/agents-static/spec.md), [`ci-watcher/spec.md`](../../../specs/ci-watcher/spec.md), [`docs-links/spec.md`](../../../specs/docs-links/spec.md), [`harness-bootstrap/spec.md`](../../../specs/harness-bootstrap/spec.md) и [`harness-release/spec.md`](../../../specs/harness-release/spec.md); bundle перенесён в архив. Bundle подготовлен после реализации — это зафиксированное отклонение от процесса.
 **Область:** существующие проверки `agents.static`, `adr.status`, `docs.links`, watcher GitHub Actions, release packaging и поведение bootstrap при конфликте.
 
 ## Почему

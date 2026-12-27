@@ -101,6 +101,20 @@ bundle перенесён в
 `openspec/changes/archive/2026-12-26-add-adr-status/`; новый бинарник, слой,
 релизный пакет и набор CI jobs не вводились.
 
+Исправления senior+ ревью и review-bundles `fix-senior-review-findings` и
+`fix-ciwatch-response-and-report-persistence` интегрированы через PR #50
+(`integrate/review-fixes`) после финальной приёмки
+поставки 2026-12-27. Implementation review — `APPROVE-WITH-NITS`, блокеров нет;
+CI verification — runs `52095460358` (head `6905510`) и `52101749671` (head
+`a361ddf`), все 14 jobs `success`, watcher — `state: success`, exit `0`. Delta
+сведена в [`openspec/specs/agents-static/spec.md`](specs/agents-static/spec.md),
+[`ci-watcher/spec.md`](specs/ci-watcher/spec.md),
+[`docs-links/spec.md`](specs/docs-links/spec.md),
+[`harness-bootstrap/spec.md`](specs/harness-bootstrap/spec.md) и
+[`harness-release/spec.md`](specs/harness-release/spec.md); bundles перенесены в
+`openspec/changes/archive/2026-12-27-fix-senior-review-findings/` и
+`openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/`.
+
 ## Разделение слоёв
 
 `groundwork` объединяет два раздельных слоя:
