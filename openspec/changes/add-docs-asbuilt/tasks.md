@@ -315,6 +315,9 @@
   Шаг `Check docs asbuilt` добавлен в `.github/workflows/verify.yml` в job
   `build, vet, test` после `Check adr status`; список 14 jobs в
   `.groundwork/ci-watch.json` не изменён. Ожидает CI verification.
+  Run `52498324610` (head `5e07a6d`): 13/14 jobs `success`, включая шаг
+  `Check docs asbuilt`; `bootstrap macos` — `cancelled` без назначения runner
+  (0 steps), watcher — `state: failure`, exit `1`. Требуется повторный прогон.
 - [x] 14. Обновить документацию реализации: создать публичное описание
   `docs/docs-asbuilt.md` (CLI, конфиг, извлечение ссылок, нормализация и
   проверка целей, диапазоны, JSON, findings/errors, exit codes, защита
