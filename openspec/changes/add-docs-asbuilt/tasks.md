@@ -123,10 +123,23 @@
   заполнить путями к CLI и тестам всех флагов, кодов выхода, ошибок
   использования и защиты входа/цели от перезаписи; подтвердить, что состав
   релизных бинарников не изменён.
+  Evidence: 2026-12-29 реализовано в `cmd/groundwork/main.go`
+  (`defaultDocsAsbuiltConfigPath`, `case "docs.asbuilt"`, `docsAsbuiltUsage`,
+  `runDocsAsbuilt`; флаги `--config`, `--root`, `--output`, `--pretty`,
+  `--help` → usage/exit `0`), `internal/checks/docsasbuilt/run.go`
+  (`Options`, `ErrOutputOverwritesInput`, `samePath`) и атомарная запись через
+  `internal/atomicfile.WriteFile`. Тесты —
+  `cmd/groundwork/docs_asbuilt_test.go` (`TestDocsAsbuiltRootHelpAndUsage`,
+  `TestDocsAsbuiltUsageErrors`, `TestDocsAsbuiltOutputFileAndPretty`,
+  `TestDocsAsbuiltOutputWriteFailure`,
+  `TestDocsAsbuiltOutputCollisionDoesNotOverwriteInputs`) и
+  `internal/checks/docsasbuilt/run_output_test.go`
+  (`TestRunOutputCollisionReturnsError`); релизные скрипты и состав двух
+  бинарников не менялись.
 
 ## Извлечение, цели и диапазоны
 
-- [ ] 6. Реализовать чтение объявленных документов как байтов и лексическое
+- [x] 6. Реализовать чтение объявленных документов как байтов и лексическое
   извлечение as-built ссылок: строки по `\n`, строки и столбцы с `1` по байтам,
   завершающий `\r` не удаляется и не разделяет строки, валидность UTF-8 не
   требуется; Markdown AST, code fences, inline code, HTML, таблицы и
@@ -317,7 +330,9 @@
   `.groundwork/ci-watch.json` не изменён. Ожидает CI verification.
   Run `52498324610` (head `5e07a6d`): 13/14 jobs `success`, включая шаг
   `Check docs asbuilt`; `bootstrap macos` — `cancelled` без назначения runner
-  (0 steps), watcher — `state: failure`, exit `1`. Требуется повторный прогон.
+  (0 steps), watcher — `state: failure`, exit `1`. Run `52501171162` (head
+  `3d9c423`): также 13/14 `success`, `bootstrap macos` — `cancelled` без
+  runner, watcher — `state: failure`, exit `1`. Требуется повторный прогон.
 - [x] 14. Обновить документацию реализации: создать публичное описание
   `docs/docs-asbuilt.md` (CLI, конфиг, извлечение ссылок, нормализация и
   проверка целей, диапазоны, JSON, findings/errors, exit codes, защита
