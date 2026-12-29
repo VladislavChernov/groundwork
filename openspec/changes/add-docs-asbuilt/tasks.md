@@ -4,9 +4,9 @@
 приняты 2026-12-27 ([`contract-acceptance.md`](contract-acceptance.md));
 документационное ревью проведено 2026-12-27 до contract acceptance;
 реализация добавлена 2026-12-29. Задачи 3–14 закрыты локальной проверкой и
-CI verification; впереди implementation review и финальная приёмка поставки
-(task 15). Отметка `[x]` ставится только после проверенного выполнения с
-указанным evidence.
+CI verification; implementation review завершён (`APPROVE-WITH-NITS`);
+впереди финальная приёмка поставки (task 15). Отметка `[x]` ставится только
+после проверенного выполнения с указанным evidence.
 
 ## Документационное ревью и контракт
 
@@ -125,9 +125,10 @@ CI verification; впереди implementation review и финальная пр
   использования и защиты входа/цели от перезаписи; подтвердить, что состав
   релизных бинарников не изменён.
   Evidence: 2026-12-29 реализовано в `cmd/groundwork/main.go`
-  (`defaultDocsAsbuiltConfigPath`, `case "docs.asbuilt"`, `docsAsbuiltUsage`,
-  `runDocsAsbuilt`; флаги `--config`, `--root`, `--output`, `--pretty`,
-  `--help` → usage/exit `0`), `internal/checks/docsasbuilt/run.go`
+  (`defaultDocsAsbuiltConfigPath` — константа, `case "docs.asbuilt"`,
+  `docsAsbuiltUsage`, `runDocsAsbuilt`; флаги `--config`, `--root`,
+  `--output`, `--pretty`, `--help` → usage/exit `0`),
+  `internal/checks/docsasbuilt/run.go`
   (`Options`, `ErrOutputOverwritesInput`, `samePath`) и атомарная запись через
   `internal/atomicfile.WriteFile`. Тесты —
   `cmd/groundwork/docs_asbuilt_test.go` (`TestDocsAsbuiltRootHelpAndUsage`,
