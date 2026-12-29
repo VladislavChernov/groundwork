@@ -40,9 +40,13 @@
 - Локальные проверки: `gofmt -l .` — пусто, `go vet ./...`, `go build ./...`
   и `go test ./... -count=1` — успешно; dogfood `./bin/groundwork docs.asbuilt`
   — `status: clean`, exit `0`; `agents.static`, `docs.consistency`,
-  `docs.freshness`, `adr.status` (8 ADR), `self-check` — успешно. CI
-  verification и implementation review будут зафиксированы после прогона PR
-  #51.
+  `docs.freshness`, `adr.status` (8 ADR), `self-check` — успешно.
+- CI verification: PR #51, run `52509227721` (head `7236384`, повторный запуск
+  после отмен `bootstrap macos` без назначения runner) — все 14 jobs `success`,
+  включая `bootstrap macos` и шаг `Check docs asbuilt`; watcher —
+  `state: success`, exit `0`. Implementation review: поведенческих blocker нет;
+  замечания по evidence/чекбоксам в `tasks.md` исправлены. Финальная приёмка
+  поставки ещё не получена; статус `docs.asbuilt` остаётся `accepted`.
 
 ### 2026-12-27
 

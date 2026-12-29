@@ -3,9 +3,10 @@
 Все пункты требуют фактической проверки. ADR-0008 и контракт `docs.asbuilt`
 приняты 2026-12-27 ([`contract-acceptance.md`](contract-acceptance.md));
 документационное ревью проведено 2026-12-27 до contract acceptance;
-реализация добавлена 2026-12-29. Задачи 3–12 и 14 закрыты локальной
-проверкой, задача 13 ожидает CI verification. Отметка `[x]` ставится только
-после проверенного выполнения с указанным evidence.
+реализация добавлена 2026-12-29. Задачи 3–14 закрыты локальной проверкой и
+CI verification; впереди implementation review и финальная приёмка поставки
+(task 15). Отметка `[x]` ставится только после проверенного выполнения с
+указанным evidence.
 
 ## Документационное ревью и контракт
 
@@ -318,21 +319,21 @@
   `finding_count: 0`, `error_count: 0`; тест
   `TestDocsAsbuiltDogfoodConfig` проверяет счётчики и отсутствие машинных путей.
   Fixture-матрица `clean`/`findings`/`errors` подтверждает exit `0`/`1`/`2`.
-- [ ] 13. Добавить шаг `Check docs asbuilt` (`./bin/groundwork docs.asbuilt`) в
+- [x] 13. Добавить шаг `Check docs asbuilt` (`./bin/groundwork docs.asbuilt`) в
   существующий CI job `build, vet, test` в `.github/workflows/verify.yml`; не
   добавлять новый job и не изменять список 14 jobs в
   `.groundwork/ci-watch.json`. Подтвердить требуемые CI jobs и
   детерминированный watcher для head PR согласно политике репозитория.
   Evidence: заполнить коммитом, PR/run id, статусами всех 14 jobs и
   состоянием watcher на head SHA.
-  Шаг `Check docs asbuilt` добавлен в `.github/workflows/verify.yml` в job
-  `build, vet, test` после `Check adr status`; список 14 jobs в
-  `.groundwork/ci-watch.json` не изменён. Ожидает CI verification.
-  Run `52498324610` (head `5e07a6d`): 13/14 jobs `success`, включая шаг
-  `Check docs asbuilt`; `bootstrap macos` — `cancelled` без назначения runner
-  (0 steps), watcher — `state: failure`, exit `1`. Run `52501171162` (head
-  `3d9c423`): также 13/14 `success`, `bootstrap macos` — `cancelled` без
-  runner, watcher — `state: failure`, exit `1`. Требуется повторный прогон.
+  Evidence: 2026-12-29 шаг `Check docs asbuilt` добавлен в
+  `.github/workflows/verify.yml` в job `build, vet, test` после
+  `Check adr status` (коммит `5e07a6d`, PR #51); список 14 jobs в
+  `.groundwork/ci-watch.json` не изменён. Run `52509227721` (head `7236384`,
+  повторный запуск после отмен `bootstrap macos` без назначения runner в runs
+  `52498324610` и `52501171162`): все 14 jobs `success`, включая
+  `bootstrap macos` и шаг `Check docs asbuilt`; watcher — `state: success`,
+  exit `0`.
 - [x] 14. Обновить документацию реализации: создать публичное описание
   `docs/docs-asbuilt.md` (CLI, конфиг, извлечение ссылок, нормализация и
   проверка целей, диапазоны, JSON, findings/errors, exit codes, защита
