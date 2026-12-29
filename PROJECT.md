@@ -1,7 +1,7 @@
 # groundwork: единый SSOT проекта
 
 **Статус:** действующий SSOT проекта (принят 2026-12-23, ADR-0004).
-**Дата:** 2026-12-27.
+**Дата:** 2026-12-29.
 **Область:** назначение проекта, границы, инварианты, статусы, текущее
 состояние и иерархия источников истины.
 
@@ -44,7 +44,7 @@
 
 | Блок | Что входит | Как распространяется | Предлагается при bootstrap |
 |---|---|---|---|
-| Machine-checkable checks | `groundwork`: `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status`, `self-check`, `version`, `help` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: это не часть harness, а отдельный checks CLI; бинарник `groundwork` нужен, если выбран `docs-links` |
+| Machine-checkable checks | `groundwork`: `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status`, `docs.asbuilt`, `self-check`, `version`, `help` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: это не часть harness, а отдельный checks CLI; бинарник `groundwork` нужен, если выбран `docs-links` |
 | CI watcher runtime | `groundwork-ci-watch` | portable binary из релизного архива, `PATH` или GitHub Releases | нет: отдельный harness-бинарник; нужен, если выбран `ci-watcher` |
 | Workflow harness | `BOOTSTRAP.md`, `harness/manifest.json`, каталог частей `harness/` | агент устанавливает выбранные файлы по `BOOTSTRAP.md` | да: части из таблицы ниже |
 | Контракты и управление | `PROJECT.md`, OpenSpec specs/changes, ADR, документация и процесс | документы репозитория | нет: это не runtime-установка |
@@ -120,7 +120,7 @@
 |---|---|
 | `implemented` | Реализовано и проверено; runtime-части входят в поставку, процессные части действуют в репозитории. |
 | `proposed` | Подготовлены ADR и/или OpenSpec bundle; ожидается решение человека, код не менялся. |
-| `accepted` | Контракт принят человеком, реализация ещё не завершена. |
+| `accepted` | Контракт принят человеком; реализация может быть добавлена, но финальная приёмка поставки ещё не получена. |
 | `planned` | Названо в плане, но отдельного принятого ADR/bundle и реализации нет. |
 | `candidate` | Возможное расширение; решение не принято и обязательств нет. |
 | `non-goal` | Сознательно не входит в проект. |
@@ -131,7 +131,7 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
 
 ## Текущее состояние
 
-Актуально на 2026-12-27.
+Актуально на 2026-12-29.
 
 - Опубликован релиз `v0.4.0`: checks CLI `groundwork` с `docs.links`,
   `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status` и
@@ -217,15 +217,20 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/changes/archive/2026-12-27-fix-senior-review-findings/`](openspec/changes/archive/2026-12-27-fix-senior-review-findings/proposal.md)
   и
   [`openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/`](openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/proposal.md).
-- `docs.asbuilt` — `accepted`: подготовлены ADR-0008
+- `docs.asbuilt` — `accepted`: ADR-0008
   ([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
-  статус: принято) и OpenSpec bundle
-  [`openspec/changes/add-docs-asbuilt/`](openspec/changes/add-docs-asbuilt/proposal.md)
-  (proposal, design, delta spec, задачи). Документационное ревью проведено
-  и contract acceptance получен 2026-12-27
-  ([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md));
-  реализация не начата, CLI-команда, проектный конфиг, код и публичное описание
-  ещё не добавлены.
+  статус: принято) и контракт OpenSpec bundle
+  [`add-docs-asbuilt`](openspec/changes/add-docs-asbuilt/proposal.md) приняты
+  2026-12-27
+  ([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md)).
+  Граница — read-only проверка as-built ссылок на диапазоны строк по явному
+  проектному конфигу; смысл ссылок не проверяется. Реализация добавлена
+  2026-12-29 в единый `groundwork`: подкоманда `docs.asbuilt`, пакет
+  `internal/checks/docsasbuilt/`, тесты и fixtures, проектный конфиг
+  `.groundwork/docs-asbuilt.json`, публичное описание
+  [`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
+  существующем CI job `build, vet, test`. Финальная приёмка поставки ещё не
+  получена; новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
 - Остальные исходные проверки — `planned`: `gate`, `instrument check`. Порядок
   и детали — в [`docs/goals.md`](docs/goals.md).
 - `candidate`: aggregate `groundwork check`, публичный Go-библиотечный API,

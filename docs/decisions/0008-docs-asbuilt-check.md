@@ -8,8 +8,8 @@
 После `docs.freshness` и `adr.status` следующий запланированный срез
 anti-drift toolkit — `docs.asbuilt` (`docs/goals.md`). Документация ссылается
 на исходники как на evidence: указывает путь и диапазон строк, например
-`internal/checks/example/run.go:10-20`. Такие ссылки могут расходиться с
-фактическим кодом тихо:
+`internal/checks/example/run.go` (строки 10–20). Такие ссылки могут расходиться
+с фактическим кодом тихо:
 
 - файл-цель удалён, переименован, перемещён или заменён символической
   ссылкой либо не-обычным файлом;
@@ -255,11 +255,14 @@ findings — по `path`, `line`, `column`, `kind`, `target` (`null` раньш�
   [`contract-acceptance.md`](../../openspec/changes/add-docs-asbuilt/contract-acceptance.md).
   На момент принятия реализация не начата; CLI, релизный пакет и набор CI jobs
   не менялись.
-- После contract acceptance и реализации в существующем `groundwork`
-  добавляются подкоманда `docs.asbuilt`, пакет
+- 2026-12-29 реализация добавлена в существующий `groundwork`: подкоманда
+  `docs.asbuilt` в `cmd/groundwork/`, пакет
   `internal/checks/docsasbuilt/`, тесты и fixtures, проектный конфиг
-  `.groundwork/docs-asbuilt.json`, публичное описание `docs/docs-asbuilt.md` и
-  шаг `Check docs asbuilt` в существующем CI job `build, vet, test`.
+  `.groundwork/docs-asbuilt.json`, публичное описание
+  [`docs/docs-asbuilt.md`](../../docs/docs-asbuilt.md) и шаг
+  `Check docs asbuilt` в существующем CI job `build, vet, test`. Статус
+  `docs.asbuilt` остаётся `accepted` до финальной приёмки поставки и
+  архивирования bundle `add-docs-asbuilt`.
 - Изменение остаётся подкомандой существующего `groundwork`: без нового
   бинарника, harness-части, release-артефакта и без изменения состава 14 CI
   jobs или `.groundwork/ci-watch.json`.

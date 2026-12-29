@@ -12,7 +12,7 @@
 `groundwork` с подкомандами [`docs.links`](docs/docs-links.md),
 [`agents.static`](docs/agents-static.md), [`docs.consistency`](docs/docs-consistency.md),
 [`docs.freshness`](docs/docs-freshness.md), [`adr.status`](docs/docs-adr-status.md),
-`self-check`, `version` и `help`.
+[`docs.asbuilt`](docs/docs-asbuilt.md), `self-check`, `version` и `help`.
 
 **Статус ADR-0007:** принято
 **Статус ADR-0008:** принято
@@ -72,15 +72,19 @@
   [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
   статус — `implemented`. Новый бинарник, слой, релизный артефакт и набор CI
   jobs не вводятся.
-- `docs.asbuilt` — `accepted`: подготовлены ADR-0008
+- `docs.asbuilt` — `accepted`: ADR-0008
   ([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
-  статус: принято) и OpenSpec bundle
-  [`openspec/changes/add-docs-asbuilt/`](openspec/changes/add-docs-asbuilt/proposal.md)
-  (proposal, design, delta spec, задачи). Документационное ревью проведено
-  и contract acceptance получен 2026-12-27
-  ([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md));
-  реализация не начата, CLI-команда, проектный конфиг, код и публичное описание
-  ещё не добавлены.
+  статус: принято) и контракт bundle
+  [`add-docs-asbuilt`](openspec/changes/add-docs-asbuilt/proposal.md) приняты
+  2026-12-27
+  ([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md)).
+  Реализация добавлена 2026-12-29 в единый `groundwork`: подкоманда
+  `docs.asbuilt`, пакет `internal/checks/docsasbuilt/`, тесты и fixtures,
+  проектный конфиг `.groundwork/docs-asbuilt.json`, публичное описание
+  [`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
+  существующем CI job `build, vet, test`. Финальная приёмка поставки ещё не
+  получена; новый бинарник, слой, релизный артефакт и набор CI jobs не
+  вводятся.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -137,7 +141,9 @@ bundle перенесён в
 [`add-docs-asbuilt`](openspec/changes/add-docs-asbuilt/proposal.md) приняты
 2026-12-27
 ([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md));
-реализация не начата. Остальные две проверки (`gate`,
+реализация добавлена 2026-12-29 (подкоманда, конфиг, тесты, fixtures,
+[`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг CI), финальная приёмка
+поставки ещё не получена. Остальные две проверки (`gate`,
 `instrument check`) запланированы. Контракт `agents.static` принят
 пользователем 2026-12-22
 (ADR-0003, bundle
@@ -259,6 +265,20 @@ Exit codes: `0` — clean, `1` — findings, `2` — ошибка входа и�
 формат конфига, статусы и цепочки замены, реестры, status claims, результат и
 границы описаны в [`docs/docs-adr-status.md`](docs/docs-adr-status.md).
 
+Проверка объявленных as-built ссылок на диапазоны строк по явному конфигу
+проекта:
+
+```sh
+./groundwork docs.asbuilt --config path/to/docs-asbuilt.json
+```
+
+Без `--config` используется `.groundwork/docs-asbuilt.json` относительно
+текущего каталога. Проверка read-only: не вызывает LLM, не обращается к сети,
+не запускает `git` и внешние команды, не исполняет содержимое целей и не
+зависит от harness. Флаги `--root`, `--output`, `--pretty`, формат конфига,
+извлечение ссылок, проверка целей и диапазонов, результат и границы описаны в
+[`docs/docs-asbuilt.md`](docs/docs-asbuilt.md).
+
 Настроить профиль под проект помогает агентский skill модуля `docs-links`:
 он сканирует `docs/` и Markdown-файлы, находит семейства ссылок и реестры,
 предлагает черновик профиля и запускает `groundwork docs.links`, не одобряя
@@ -309,6 +329,9 @@ scan-affecting определениям семейств. Правка этих 
 - [`docs/docs-adr-status.md`](docs/docs-adr-status.md) — проверка жизненного
   цикла ADR, цепочек замены, реестров решений и статусных утверждений, config,
   результат и границы.
+- [`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) — проверка as-built ссылок на
+  диапазоны строк, config, извлечение, нормализация целей, проверка диапазонов,
+  результат и границы.
 - [`docs/error-kinds.md`](docs/error-kinds.md) — стабильность error kinds,
   плюсы и минусы решений и отложенные расширения.
 - [`docs/architecture.md`](docs/architecture.md) — состав компонентов и
@@ -339,7 +362,8 @@ scan-affecting определениям семейств. Правка этих 
 - семантическая правильность прозы и того, что ссылка ведёт к нужному по смыслу
   месту;
 - проверка внешних URL;
-- ссылки на строки исходников вида `file.py:line`;
+- ссылки на строки исходников вида `file.py:line` — для этого есть отдельная
+  подкоманда `docs.asbuilt`;
 - consistency/freshness и статусы документов;
 - оценка текста LLM;
 - автоматическое или ambient-ревью всех задач и автоматическое выполнение OpenSpec;

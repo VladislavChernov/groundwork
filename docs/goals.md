@@ -1,9 +1,10 @@
 # Цели и карта проверок groundwork
 
 **Статус:** детальная продуктовая карта исходных проверок. Актуально на
-2026-12-27 (после v0.4.0; поставки `docs.consistency`, `docs.freshness` и
+2026-12-29 (после v0.4.0; поставки `docs.consistency`, `docs.freshness` и
 `adr status` приняты 2026-12-23, 2026-12-25 и 2026-12-26 соответственно;
-контракт `docs.asbuilt` принят 2026-12-27).
+контракт `docs.asbuilt` принят 2026-12-27, реализация добавлена 2026-12-29 и
+ожидает финальной приёмки поставки).
 **Верхнеуровневый SSOT:** [`PROJECT.md`](../PROJECT.md).
 **Общий концепт и глобальный план:** [`concept.md`](concept.md).
 **Не является:** верхнеуровневым или архитектурным SSOT, поведенческим
@@ -62,6 +63,11 @@
   описание — [`docs-adr-status.md`](docs-adr-status.md), bundle
   [`add-adr-status`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md)
   архивирован.
+- **`docs.asbuilt`** — реализация добавлена 2026-12-29, статус `accepted`:
+  read-only проверка as-built ссылок на диапазоны строк по явному проектному
+  конфигу; финальная приёмка поставки ещё не получена. Описание —
+  [`docs-asbuilt.md`](docs-asbuilt.md), активный bundle —
+  [`add-docs-asbuilt`](../openspec/changes/add-docs-asbuilt/proposal.md).
 - **`self-check`** — внутренний/опциональный инструмент регрессионной проверки
   собственных profiles, fixtures и expected results; не является одной из
   восьми исходных проверок и не заменяет пользовательский scan.
@@ -81,7 +87,7 @@
 |---|---|---|
 | `docs.links` | `implemented` | Profile-defined структурные ссылки и их разрешение по каталогам записей; guard собственного покрытия через `self-check`. Вне scope: семантика, внешние URL, as-built ссылки, consistency/freshness и оценка LLM. |
 | `docs.consistency` | `implemented` | Реестр снятых символов/лексики в одном месте, обнаружение возврата снятого символа, meta-guard «правило ещё ловит» через probes и явные исключения с обнаружением неиспользованных. ADR-0005 ([`0005-docs-consistency-check.md`](decisions/0005-docs-consistency-check.md), статус: принято) и контракт приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)); реализация проверена в CI (PR #47, run `51341749429`, все 14 jobs зелёные) и принята в поставке 2026-12-23. Каноническая спецификация — [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md), bundle [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md) архивирован. |
-| `docs.asbuilt` | `accepted` | Ссылки вида `file.py:line-range` указывают на существующий диапазон строк; смысл ссылки не проверяется. ADR-0008 ([`0008-docs-asbuilt-check.md`](decisions/0008-docs-asbuilt-check.md), статус: принято) и OpenSpec bundle [`add-docs-asbuilt`](../openspec/changes/add-docs-asbuilt/proposal.md) подготовлены; контракт принят 2026-12-27 ([`contract-acceptance.md`](../openspec/changes/add-docs-asbuilt/contract-acceptance.md)), реализация не начата. |
+| `docs.asbuilt` | `accepted` | Ссылки вида `file.py:line-range` указывают на существующий диапазон строк; смысл ссылки не проверяется. ADR-0008 ([`0008-docs-asbuilt-check.md`](decisions/0008-docs-asbuilt-check.md), статус: принято) и контракт OpenSpec bundle [`add-docs-asbuilt`](../openspec/changes/add-docs-asbuilt/proposal.md) приняты 2026-12-27 ([`contract-acceptance.md`](../openspec/changes/add-docs-asbuilt/contract-acceptance.md)). Реализация добавлена 2026-12-29 в единый `groundwork`: подкоманда `docs.asbuilt`, пакет `internal/checks/docsasbuilt/`, тесты и fixtures, проектный конфиг `.groundwork/docs-asbuilt.json`, публичное описание [`docs-asbuilt.md`](docs-asbuilt.md) и шаг `Check docs asbuilt` в существующем CI job `build, vet, test`; финальная приёмка поставки ещё не получена, новый бинарник, слой, релизный пакет и набор CI jobs не вводятся. |
 | `docs.freshness` | `implemented` | Версии/даты/счётчики в шапках против объявленных детерминированных источников и существование локальных целей навигационных таблиц. ADR-0006 ([`0006-docs-freshness-check.md`](decisions/0006-docs-freshness-check.md), статус: принято) и контракт приняты 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)); реализация проверена в CI (run `51770214927`, head `82e82a4`, все 14 jobs зелёные) и принята в поставке 2026-12-25. Каноническая спецификация — [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle [`add-docs-freshness`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md) архивирован. |
 | `agents static` | `implemented` | Управляемый блок правил в файлах инструкций агента не дублируется, совпадает с каноническим источником, объявленные ссылки на генераторы/скрипты существуют. Реализовано как `agents.static`: ADR-0003 принято, контракт подтверждён 2026-12-22, реализация проверена в CI (run [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)) и принята в поставке 2026-12-22. Каноническая спецификация — [`openspec/specs/agents-static/spec.md`](../openspec/specs/agents-static/spec.md), bundle [`add-agents-static`](../openspec/changes/archive/2026-12-22-add-agents-static/proposal.md) архивирован. |
 | `gate` | `planned` | Изменённые файлы → области → тесты; неизвестная область → полный прогон; пустой список файлов не успех; frozen-зависимости из lock-файла; явные не-цели. Текущий CI гоняет фиксированную матрицу `verify.yml`, а не area-gate. |
@@ -175,11 +181,16 @@ bundle архивирован в
 5. **`docs.asbuilt`** — `accepted`: ссылки на диапазоны строк исходников как
    evidence без проверки смысла. ADR-0008
    ([`0008-docs-asbuilt-check.md`](decisions/0008-docs-asbuilt-check.md), статус:
-   принято) и OpenSpec bundle
-   [`add-docs-asbuilt`](../openspec/changes/add-docs-asbuilt/proposal.md)
-   подготовлены; контракт принят 2026-12-27
-   ([`contract-acceptance.md`](../openspec/changes/add-docs-asbuilt/contract-acceptance.md)),
-   реализация не начата.
+   принято) и контракт OpenSpec bundle
+   [`add-docs-asbuilt`](../openspec/changes/add-docs-asbuilt/proposal.md) приняты
+   2026-12-27
+   ([`contract-acceptance.md`](../openspec/changes/add-docs-asbuilt/contract-acceptance.md)).
+   Реализация добавлена 2026-12-29 в единый `groundwork` (подкоманда
+   `docs.asbuilt`, пакет `internal/checks/docsasbuilt/`, тесты и fixtures,
+   проектный конфиг `.groundwork/docs-asbuilt.json`, публичное описание
+   [`docs-asbuilt.md`](docs-asbuilt.md) и шаг `Check docs asbuilt` в
+   существующем CI job `build, vet, test`); финальная приёмка поставки ещё не
+   получена.
 6. **`gate`** — изменённые файлы → области → тесты; интеграция с CI и
    процессами, требует отдельного архитектурного решения.
 7. **`instrument check`** — честность измерительных артефактов; требует

@@ -2,9 +2,10 @@
 
 Все пункты требуют фактической проверки. ADR-0008 и контракт `docs.asbuilt`
 приняты 2026-12-27 ([`contract-acceptance.md`](contract-acceptance.md));
-документационное ревью проведено 2026-12-27 до contract acceptance.
-Реализация не начата. Отметка `[x]` ставится только после проверенного
-выполнения с указанным evidence.
+документационное ревью проведено 2026-12-27 до contract acceptance;
+реализация добавлена 2026-12-29. Задачи 3–12 и 14 закрыты локальной
+проверкой, задача 13 ожидает CI verification. Отметка `[x]` ставится только
+после проверенного выполнения с указанным evidence.
 
 ## Документационное ревью и контракт
 
@@ -61,7 +62,7 @@
 
 ## Конфиг, корень и CLI
 
-- [ ] 3. Реализовать загрузку и строгую валидацию конфига
+- [x] 3. Реализовать загрузку и строгую валидацию конфига
   `groundwork-docs-asbuilt-config-v1`: один UTF-8 JSON-объект без BOM,
   завершающего мусора и дублирующихся членов на любом уровне; закрытые поля
   верхнего уровня и точная версия; `root` — непустой относительный путь с `/`,
@@ -76,7 +77,16 @@
   правила полей. Evidence: заполнить путями к реализации и тестам
   валидных/невалидных ветвей, результатами `gofmt -l .`, `go vet ./...`,
   `go test ./... -count=1`.
-- [ ] 4. Реализовать выбор конфига, корня и точных объявленных путей без
+  Evidence: 2026-12-29 реализовано в `internal/checks/docsasbuilt/config.go`
+  (`parseConfig`, `validateJSONDocument`, `consumeJSONValue`,
+  `rejectUnknownFields`, `requireFields`, `parseJSONString`, `parseJSONArray`,
+  `parseDocuments`, `parseSourceSuffixes`, `validateConfigRoot`,
+  `validateDeclaredPath`, `validateSourceSuffix`); тесты —
+  `internal/checks/docsasbuilt/config_test.go` (`TestParseConfigValidDocuments`,
+  `TestParseConfigRawDocumentErrors`, `TestParseConfigRejectsInvalidFields`).
+  `gofmt -l .` — пусто; `go vet ./...`, `go build ./...`,
+  `go test ./... -count=1` — успешно.
+- [x] 4. Реализовать выбор конфига, корня и точных объявленных путей без
   discovery: default-конфиг `.groundwork/docs-asbuilt.json` от текущего
   каталога и приоритет `--config`; `root` конфига от каталога файла конфига;
   `--root` от текущего каталога или абсолютный и приоритетнее конфига;
@@ -87,7 +97,21 @@
   содержит встроенных путей, суффиксов, маршрутов или предметных значений по
   умолчанию. Evidence: заполнить путями к реализации и тестам приоритета
   конфига/корня, нормализации `root` и отказов объявленных путей.
-- [ ] 5. Добавить подкоманду `groundwork docs.asbuilt` в существующий единый
+  Evidence: 2026-12-29 реализовано в `internal/checks/docsasbuilt/run.go`
+  (`Run`, `resolvePath`, `validateEffectiveRoot`, `samePath`,
+  `canonicalComparePath`) и `cmd/groundwork/main.go`
+  (`defaultDocsAsbuiltConfigPath`, `runDocsAsbuilt`): `root` конфига
+  разрешается от каталога файла конфига, `--root` — от текущего каталога или
+  абсолютный и перекрывает `root` конфига с сохранением проверки его синтаксиса.
+  Тесты — `internal/checks/docsasbuilt/run_preflight_test.go`
+  (`TestRunConfigUnreadableAndInvalidStopBeforeRoot`,
+  `TestRunRootSelectionAndValidation`, `TestRunDeclaredInputsValidation`) и
+  `cmd/groundwork/docs_asbuilt_test.go`
+  (`TestDocsAsbuiltDefaultConfigAndExplicitOverride`,
+  `TestDocsAsbuiltRootResolutionAndFlagPrecedence`); встроенных путей, суффиксов
+  и маршрутов по умолчанию в ядре нет (статический тест
+  `TestProductionCodeEmbedsNoProjectSpecificValues`).
+- [x] 5. Добавить подкоманду `groundwork docs.asbuilt` в существующий единый
   CLI: `--config`, `--root`, `--output`, `--pretty`, `--help`, ошибки
   использования в `stderr` с exit `2`, компактный JSON с завершающим `\n` в
   `stdout` или в файл `--output` с пустым `stdout`, отступ в два пробела при
@@ -118,7 +142,17 @@
   распознаётся и затем отвергается проверкой диапазона. Evidence: заполнить
   путями к реализации и тестам грамматики, границ, суффиксов, повторных ссылок
   и позиций line/column.
-- [ ] 7. Реализовать нормализацию пути цели и проверку существования: сегменты
+  Evidence: 2026-12-29 реализовано в `internal/checks/docsasbuilt/extract.go`
+  (`extractCandidates`, `scanLine`, `parseRange`, `hasDeclaredSuffix`,
+  `isPathByte`, `isBoundaryByte`) и чтение документов в `run.go`
+  (`readDeclaredInputs`); тесты — `internal/checks/docsasbuilt/extract_test.go`
+  (`TestExtractCandidatesGrammarAndPositions`,
+  `TestExtractCandidatesAllowedNeighbours`,
+  `TestExtractCandidatesRejectInvalidForms`,
+  `TestExtractCandidatesSuffixRules`) и
+  `internal/checks/docsasbuilt/run_fixtures_test.go`
+  (`TestRunByteLineAndCRLFSemantics`).
+- [x] 7. Реализовать нормализацию пути цели и проверку существования: сегменты
   по `/`, игнорирование пустых сегментов и `.`, `..` удаляет предыдущий
   сегмент, выход выше корня или пустой результат — finding
   `invalid_asbuilt_reference` с `target: null`; регистр сохраняется, URL-
@@ -135,7 +169,18 @@
   заполнить путями к реализации и тестам нормализации, выхода за корень,
   символических ссылок, специальных файлов, нечитаемых целей и приоритета
   finding.
-- [ ] 8. Реализовать проверку диапазона строк цели: цель читается как байты,
+  Evidence: 2026-12-29 нормализация реализована в
+  `internal/checks/docsasbuilt/extract.go` (`normalizeTarget`), проверка целей —
+  в `run.go` (`inspectTarget`, `readRegularFile`: `Lstat` без обхода symlink,
+  обычный файл, `targetUnreadable` только после успешного `Lstat` и ошибки
+  `os.ReadFile`), порядок finding — в `Run`. Тесты —
+  `internal/checks/docsasbuilt/extract_test.go` (`TestNormalizeTarget`),
+  `run_targets_test.go` (`TestRunTargetSymlinkIsMissing`,
+  `TestRunUnreadableTarget`), `run_special_unix_test.go`
+  (`TestRunSpecialFileTargetIsMissing`), `run_fixtures_test.go`
+  (`TestRunFixtures`: отсутствующая цель, каталог, выход за корень, диапазон) и
+  `run_output_test.go` (`TestRunOutputCollisionReturnsError`).
+- [x] 8. Реализовать проверку диапазона строк цели: цель читается как байты,
   пустой файл содержит `0` строк, иначе число строк равно числу байтов `\n`
   плюс `1`, если последний байт не равен `\n`; `\r` строки не разделяет;
   диапазон существует только при `1 <= start`, `start <= end`,
@@ -148,7 +193,13 @@
   текста документу не проверяются. Evidence: заполнить путями к реализации и
   тестам пустого файла, завершающего `\n`, `\r`, `0`, `end < start`, выхода за
   `line_count`, ведущих нулей и переполнения.
-- [ ] 9. Реализовать JSON `groundwork-docs-asbuilt-result-v1`: точные
+  Evidence: 2026-12-29 реализовано в `internal/checks/docsasbuilt/run.go`
+  (`countLines`, `rangeValid`, проверка диапазона в `Run`); тесты —
+  `run_fixtures_test.go` (`TestRunFixtures` — пустой файл, `0`, `end < start`,
+  выход за `line_count`, переполнение; `TestCountLines`,
+  `TestRangeValid`, `TestRunByteLineAndCRLFSemantics` — `\r` и завершающий `\n`;
+  ведущие нули в fixture `internal/app/./main.go:05-005`).
+- [x] 9. Реализовать JSON `groundwork-docs-asbuilt-result-v1`: точные
   верхнеуровневые поля `schema_version`, `status`, `findings`, `errors`,
   `summary`; статусы `clean`/`findings`/`error`; закрытые списки findings (4) и
   errors (4) и точные поля их записей; `target: null` для
@@ -162,7 +213,19 @@
   ошибки над findings. Evidence: заполнить путями к реализации и тестам точной
   формы JSON, сортировки, счётчиков, exit codes, повторяемости и отсутствия
   машинных путей.
-- [ ] 10. Реализовать строгий приоритет стадий preflight и проверки: разбор CLI
+  Evidence: 2026-12-29 реализовано в `internal/checks/docsasbuilt/types.go`
+  (`Result`, `Finding`, `Error`, `Summary`, `Canonical`, `ExitCode`,
+  `EncodeJSON`, компараторы сортировки, `MarshalJSON`, `errorResult`); точная
+  форма JSON, закрытые списки, `null`, сортировка, счётчики, статусы и exit
+  codes покрыты `types_test.go` (`TestResultCanonicalSortsAndDerivesStatus`,
+  `TestResultCanonicalSortsNullableFindingFields`,
+  `TestResultJSONShapeAndKeys`, `TestResultJSONEmptySlicesEncodeAsArrays`),
+  `run_fixtures_test.go` (`TestRunFixtures`,
+  `TestRunDeterministicAndNoMachinePaths`) и
+  `cmd/groundwork/docs_asbuilt_test.go`
+  (`TestDocsAsbuiltExitCodesAndFixtures`); снимок входов до/после —
+  `TestRunReadOnlySnapshot`.
+- [x] 10. Реализовать строгий приоритет стадий preflight и проверки: разбор CLI
   и защита `--output` от совпадения с конфигом → чтение и валидация конфига
   (`config_unreadable`, `invalid_configuration`) → защита `--output` от
   объявленных документов → проверка эффективного корня (`root_invalid`) →
@@ -177,7 +240,22 @@
   `stdout` и отсутствие перезаписи. Evidence: заполнить путями к реализации и
   тестам приоритета, каскадной остановки каждой стадии и формирования
   результата при ошибках.
-- [ ] 11. Добавить fixtures и тесты на извлечение, границы, суффиксы,
+  Evidence: 2026-12-29 порядок стадий и каскадная остановка реализованы в
+  `internal/checks/docsasbuilt/run.go` (`Run`: защита конфига → чтение и
+  валидация конфига → защита объявленных документов → корень → чтение
+  документов → извлечение/нормализация → защита целей → проверка целей и
+  диапазонов; `errorResult`); тесты —
+  `internal/checks/docsasbuilt/run_preflight_test.go`
+  (`TestRunConfigUnreadableAndInvalidStopBeforeRoot`,
+  `TestRunRootSelectionAndValidation`, `TestRunDeclaredInputsValidation`,
+  `TestRunPreflightStagePriority`: invalid config > root > input > findings,
+  накопление `input_unreadable` по всем путям без каскада) и
+  `run_output_test.go` (`TestRunOutputCollisionReturnsError`: приоритет защиты
+  `--output`); CLI-тесты — `cmd/groundwork/docs_asbuilt_test.go`
+  (`TestDocsAsbuiltExitCodesAndFixtures`,
+  `TestDocsAsbuiltOutputFileAndPretty`,
+  `TestDocsAsbuiltOutputCollisionDoesNotOverwriteInputs`).
+- [x] 11. Добавить fixtures и тесты на извлечение, границы, суффиксы,
   нормализацию, символические ссылки, нечитаемые цели, диапазоны,
   findings/errors, сортировку, детерминизм, read-only поведение, отсутствие
   обращений к harness-манифесту, сети, LLM, git, mtime и внешним командам,
@@ -187,10 +265,26 @@
   fixtures. Evidence: заполнить списком fixtures/тестов, сравнением снимка
   входов до/после и результатами `gofmt -l .`, `go vet ./...`,
   `go build ./...`, `go test ./... -count=1`.
+  Evidence: 2026-12-29 fixtures — `internal/checks/docsasbuilt/testdata/clean/`
+  (4 валидные ссылки, exit `0`), `testdata/findings/` (12 findings, exit `1`),
+  `testdata/errors/` (3 `input_unreadable`, exit `2`); тесты —
+  `config_test.go`, `extract_test.go`, `types_test.go`,
+  `run_fixtures_test.go` (`TestRunFixtures`,
+  `TestRunDeterministicAndNoMachinePaths`, `TestRunReadOnlySnapshot` со
+  снимком входов до/после, `TestRunByteLineAndCRLFSemantics`, `TestCountLines`,
+  `TestRangeValid`), `run_preflight_test.go`, `run_output_test.go`,
+  `run_targets_test.go`, `run_special_unix_test.go`,
+  `isolation_static_test.go`
+  (`TestPackageAvoidsNetworkExternalCommandsTimeAndHarnessReferences`,
+  `TestProductionCodeEmbedsNoProjectSpecificValues`,
+  `TestFixturesUseLFWithoutBOM`), `cmd/groundwork/docs_asbuilt_test.go`.
+  `gofmt -l .` — пусто; `go vet ./...`, `go build ./...` и
+  `go test ./... -count=1` — все пакеты `ok`; fixtures LF/no BOM подтверждено
+  `TestFixturesUseLFWithoutBOM`.
 
 ## Интеграция в репозиторий и CI
 
-- [ ] 12. Добавить проектный конфиг `.groundwork/docs-asbuilt.json` с явными
+- [x] 12. Добавить проектный конфиг `.groundwork/docs-asbuilt.json` с явными
   `documents` и `source_suffixes`; dogfood-проверка на текущем репозитории MUST
   возвращать `clean`, exit `0`; намеренно внесённые fixture-дефекты MUST
   давать соответствующие findings/errors и коды выхода. При выборе `documents`
@@ -200,6 +294,17 @@
   включения документа в `documents`. Evidence: заполнить путями к конфигу,
   локальным выводом счётчиков, dogfood exit code и результатами проверок по
   fixtures.
+  Evidence: 2026-12-29 создан `.groundwork/docs-asbuilt.json` (`root: ".."`,
+  `documents`: `README.md`, `docs/architecture.md`, `docs/docs-asbuilt.md`,
+  `docs/decisions/0008-docs-asbuilt-check.md`; `source_suffixes`: `.go`, `.sh`).
+  Псевдоссылка `internal/checks/example/run.go:10-20` в ADR-0008 заменена на
+  текст без as-built кандидата, в `docs/docs-asbuilt.md` добавлена реальная
+  ссылка `internal/checks/docsasbuilt/run.go:68`. Локальный dogfood
+  `./bin/groundwork docs.asbuilt --pretty` — `status: clean`, exit `0`,
+  `scan_complete: true`, `documents_checked: 4`, `references_checked: 1`,
+  `finding_count: 0`, `error_count: 0`; тест
+  `TestDocsAsbuiltDogfoodConfig` проверяет счётчики и отсутствие машинных путей.
+  Fixture-матрица `clean`/`findings`/`errors` подтверждает exit `0`/`1`/`2`.
 - [ ] 13. Добавить шаг `Check docs asbuilt` (`./bin/groundwork docs.asbuilt`) в
   существующий CI job `build, vet, test` в `.github/workflows/verify.yml`; не
   добавлять новый job и не изменять список 14 jobs в
@@ -207,7 +312,10 @@
   детерминированный watcher для head PR согласно политике репозитория.
   Evidence: заполнить коммитом, PR/run id, статусами всех 14 jobs и
   состоянием watcher на head SHA.
-- [ ] 14. Обновить документацию реализации: создать публичное описание
+  Шаг `Check docs asbuilt` добавлен в `.github/workflows/verify.yml` в job
+  `build, vet, test` после `Check adr status`; список 14 jobs в
+  `.groundwork/ci-watch.json` не изменён. Ожидает CI verification.
+- [x] 14. Обновить документацию реализации: создать публичное описание
   `docs/docs-asbuilt.md` (CLI, конфиг, извлечение ссылок, нормализация и
   проверка целей, диапазоны, JSON, findings/errors, exit codes, защита
   `--output`, границы), добавить ссылки в `README.md` и `CHANGELOG.md`,
@@ -219,6 +327,19 @@
   ссылок, LF/no BOM, отсутствия машинных абсолютных путей, результатами
   `docs.freshness`, `docs.consistency`, `adr.status`, `agents.static`,
   `self-check` и dogfood-результатом.
+  Evidence: 2026-12-29 создано публичное описание `docs/docs-asbuilt.md`;
+  обновлены `README.md`, `CHANGELOG.md`, `docs/architecture.md`, `PROJECT.md`,
+  `docs/concept.md`, `docs/goals.md`, `openspec/project.md` и
+  `docs/decisions/0008-docs-asbuilt-check.md`; `docs/decisions/README.md` не
+  изменён (8 ADR). Все 361 относительная Markdown-ссылка в изменённых и новых
+  документах разрешается; изменённые и новые файлы LF/no BOM, машинных
+  абсолютных путей нет. Dogfood: `agents.static`, `docs.consistency`,
+  `docs.freshness`, `adr.status` (8 ADR, 8 записей), `docs.asbuilt`
+  (`status: clean`, `documents_checked: 4`, `references_checked: 1`) — exit
+  `0`; `self-check` — `status: passed`, 15 cases, exit `0`;
+  `harness-validate` — ok; POSIX shell-скрипты (`check-harness-sync`,
+  `check-no-powershell`, `test-hooks`, `test-build-release`,
+  `test-bootstrap`) — ok; `git diff --check` — чисто.
 
 ## Финальная приёмка и архивирование
 
