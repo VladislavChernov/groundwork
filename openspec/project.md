@@ -16,7 +16,7 @@ OpenSpec, формате change bundle и acceptance; архитектурный
 
 ## Текущая стадия
 
-Реализована версия v0.4.0: единый checks CLI `groundwork` с подкомандами
+Реализована версия v0.5.0: единый checks CLI `groundwork` с подкомандами
 `docs.links` (default-профиль `.groundwork/profile.json`), `agents.static`
 (default-конфиг `.groundwork/agents-static.json`), `docs.consistency`,
 `docs.freshness`, `adr.status`, `docs.asbuilt` и `self-check`, переносимый harness (`BOOTSTRAP.md`, каталог частей `harness/` с
@@ -26,7 +26,10 @@ gate), отдельный настраиваемый бинарник `groundwor
 цель, архивы `.tar.gz`/`.zip`, `SHA256SUMS` и bootstrap-матрица
 Linux/Windows/macOS. Компиляция и verification выполняются в GitHub Actions
 (`gofmt`, `go vet`, `go test`, self-check, валидация каталога и конфига,
-кросс-сборка, проверка архивов); локальный Go для этого не требуется.
+кросс-сборка, проверка архивов); локальный Go для этого не требуется. Релиз
+`v0.5.0` подготовлен: он включает принятую поставку `docs.asbuilt`; публикация
+tag и GitHub Release будет добавлена после merge release PR и подтверждения CI
+evidence.
 
 Change bundle `add-portable-harness` реализован, прошёл CI verification
 (PR #42, PR #43 и push-прогоны в `main`, все 14 jobs зелёные) и принят

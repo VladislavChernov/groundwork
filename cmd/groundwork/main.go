@@ -22,7 +22,7 @@ import (
 
 // version is the reported build version. Release builds may override it with
 // -ldflags "-X main.version=<value>".
-var version = "0.4.0"
+var version = "0.5.0"
 
 const defaultProfilePath = ".groundwork/profile.json"
 const defaultAgentsStaticConfigPath = ".groundwork/agents-static.json"

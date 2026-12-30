@@ -1,11 +1,11 @@
 {
   "schema_version": "groundwork-harness-manifest-v1",
-  "harness_version": "0.4.0",
+  "harness_version": "0.5.0",
   "commit": "development",
   "parts": [
     {
       "id": "core-rules",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "path": "harness/core-rules",
       "readme": "harness/core-rules/README.md",
       "summary": "Обязательный минимум обобщённых переносимых правил работы агента с проектом.",
@@ -25,7 +25,7 @@
     },
     {
       "id": "adapters/neutral",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "path": "harness/adapters/neutral",
       "readme": "harness/adapters/neutral/README.md",
       "summary": "Нейтральный baseline для агентов, не являющихся OpenCode.",
@@ -48,7 +48,7 @@
     },
     {
       "id": "adapters/opencode",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "path": "harness/adapters/opencode",
       "readme": "harness/adapters/opencode/README.md",
       "summary": "Адаптер OpenCode V2 с проектными слэш-командами и субагентом gate-reviewer.",
@@ -74,7 +74,7 @@
     },
     {
       "id": "docs-links",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "path": "harness/docs-links",
       "readme": "harness/docs-links/README.md",
       "summary": "Markdown-скилл настройки docs.links и шаблон чернового profile.json.",
@@ -99,7 +99,7 @@
     },
     {
       "id": "ci-watcher",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "path": "harness/ci-watcher",
       "readme": "harness/ci-watcher/README.md",
       "summary": "Модуль детерминированного наблюдения за GitHub Actions: скилл, шаблон конфига, POSIX hook и отдельный бинарник.",
@@ -133,7 +133,7 @@
     },
     {
       "id": "review-gate",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "path": "harness/review-gate",
       "readme": "harness/review-gate/README.md",
       "summary": "Опциональный модуль явного консультативного ревью одного OpenSpec change bundle.",
@@ -158,7 +158,7 @@
     },
     {
       "id": "sdd",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "path": "harness/sdd",
       "readme": "harness/sdd/README.md",
       "summary": "Опциональный модуль spec-driven development с настраиваемым layout change bundle.",
@@ -181,7 +181,7 @@
     },
     {
       "id": "presets",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "path": "harness/presets",
       "readme": "harness/presets/README.md",
       "summary": "Опциональные примеры и presets, вынесенные за пределы обобщённого core-rules.",

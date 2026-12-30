@@ -4,11 +4,13 @@
 любой LLM: workflow harness (правила, skills, human gates) и machine-checkable
 слой (checks, profiles, evidence).
 
-В v0.4.0 добавлен переносимый harness с каталогом частей
-[`harness/`](harness/README.md), агентской инструкцией первичной установки
-[`BOOTSTRAP.md`](BOOTSTRAP.md), модулем настройки `docs.links`, адаптерами
-агентов, SDD/presets и отдельным настраиваемым бинарником
-`groundwork-ci-watch`. Machine-checkable слой остаётся единым checks CLI
+В v0.5.0 machine-checkable слой дополнен подкомандой `docs.asbuilt` —
+read-only проверкой as-built ссылок на диапазоны строк. В v0.4.0 добавлен
+переносимый harness с каталогом частей [`harness/`](harness/README.md),
+агентской инструкцией первичной установки [`BOOTSTRAP.md`](BOOTSTRAP.md),
+модулем настройки `docs.links`, адаптерами агентов, SDD/presets и отдельным
+настраиваемым бинарником `groundwork-ci-watch`. Machine-checkable слой остаётся
+единым checks CLI
 `groundwork` с подкомандами [`docs.links`](docs/docs-links.md),
 [`agents.static`](docs/agents-static.md), [`docs.consistency`](docs/docs-consistency.md),
 [`docs.freshness`](docs/docs-freshness.md), [`adr.status`](docs/docs-adr-status.md),
@@ -19,6 +21,11 @@
 
 ## Статус
 
+- Релиз `v0.5.0` подготовлен: версия `0.5.0` включает принятую поставку
+  `docs.asbuilt`, а также `agents.static`, `docs.consistency`,
+  `docs.freshness`, `adr.status` и интегрированные исправления review.
+  Публикация tag и GitHub Release будет добавлена после merge release PR и
+  подтверждения CI evidence.
 - Реализация v0.4.0 проверена в GitHub Actions: `gofmt`, `go vet`,
   `go test ./...`, self-check, валидация каталога частей, кросс-сборка двух
   бинарников под 6 целей, проверка релизных архивов и bootstrap-матрица
