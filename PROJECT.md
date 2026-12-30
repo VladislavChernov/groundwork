@@ -1,7 +1,7 @@
 # groundwork: единый SSOT проекта
 
 **Статус:** действующий SSOT проекта (принят 2026-12-23, ADR-0004).
-**Дата:** 2026-12-29.
+**Дата:** 2026-12-30.
 **Область:** назначение проекта, границы, инварианты, статусы, текущее
 состояние и иерархия источников истины.
 
@@ -131,13 +131,15 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
 
 ## Текущее состояние
 
-Актуально на 2026-12-29.
+Актуально на 2026-12-30.
 
-- Опубликован релиз `v0.4.0`: checks CLI `groundwork` с `docs.links`,
-  `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status` и
-  `self-check`, переносимый harness с каталогом частей и bootstrap-матрицей,
-  отдельный `groundwork-ci-watch`, шесть целей сборки, release-архивы и
-  `SHA256SUMS`.
+- Релиз `v0.5.0` подготовлен: версия `0.5.0` включает checks CLI `groundwork`
+  с `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`,
+  `adr.status`, `docs.asbuilt` и `self-check`, переносимый harness с каталогом
+  частей и bootstrap-матрицей, отдельный `groundwork-ci-watch`, шесть целей
+  сборки, release-архивы и `SHA256SUMS`. Публикация tag и GitHub Release будет
+  добавлена после merge release PR и подтверждения CI evidence; ранее
+  опубликован `v0.4.0`.
 - `docs.links` — `implemented`: profile-defined структурные ссылки, approval
   bindings, стабильный JSON и exit codes. Контракт —
   [`openspec/specs/docs-links/spec.md`](openspec/specs/docs-links/spec.md).
