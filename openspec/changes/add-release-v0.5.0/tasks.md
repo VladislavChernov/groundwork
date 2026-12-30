@@ -12,11 +12,21 @@
   (8/8), `docs.asbuilt` (4 документа, 1 ссылка), `agents.static` и
   `self-check` (15 cases, `passed`) — `clean`/exit `0`; изменённые файлы
   LF/no BOM, машинных путей нет, относительные Markdown-ссылки разрешаются.
-- [ ] 2. Пройти CI verification release PR и push run в `main` после merge.
-  Evidence: заполнить номерами runs, heads и состоянием watcher.
-- [ ] 3. Скачать `release-dist` из push run в `main` и проверить 6 архивов,
+- [x] 2. Пройти CI verification release PR и push run в `main` после merge.
+  Evidence: PR #52, verify run `52731360045` для commit
+  `febf404e3ca116ff6b41e318a2a1bcdbb15b4439` — watcher `success` (exit `0`),
+  все 14 jobs успешны; после merge PR #52 (`4280458ee95139666b3f66aab8529e1d2f067d50`)
+  push run `52732138519` (attempt 2 после отмены зависшего в очереди
+  `bootstrap macos` и `rerun-failed-jobs`) — watcher `success` (exit `0`), все
+  14 jobs успешны.
+- [x] 3. Скачать `release-dist` из push run в `main` и проверить 6 архивов,
   `SHA256SUMS`, stamping манифеста, `groundwork version` и standalone-проверку.
-  Evidence: заполнить размерами, SHA-256 и результатами проверок.
+  Evidence: artifact `18232447705` run `52732138519`; контрольные суммы 6/6
+  совпали с `SHA256SUMS`; манифест `harness_version: 0.5.0`, `commit:
+  4280458ee95139666b3f66aab8529e1d2f067d50`; `groundwork.exe version` —
+  `groundwork 0.5.0` (exit `0`); `verify-standalone.sh` на распакованном
+  Windows-архиве — `windows binaries work without installed harness` (exit `0`);
+  размеры и SHA-256 всех архивов — в таблице `release-v0.5.0.md`.
 - [ ] 4. Зафиксировать asset evidence в release record отдельным PR и пройти
   CI. Evidence: заполнить номером evidence PR, merge-коммитом и runs.
 - [ ] 5. Создать tag `v0.5.0` на evidence-коммите и GitHub Release с 6 архивами

@@ -1,10 +1,10 @@
 # Релиз v0.5.0
 
-**Статус:** подготовлен; ожидает CI evidence и публикации
+**Статус:** подготовлен к публикации; CI evidence и артефакты подтверждены
 **Версия:** `0.5.0` (из `VERSION`)
 **Дата подготовки:** 2026-12-30
 **Tag:** будет создан после merge evidence PR
-**Коммит сборки (release push run):** уточняется после merge release PR
+**Коммит сборки (release push run):** `4280458ee95139666b3f66aab8529e1d2f067d50`
 
 ## Состав
 
@@ -30,12 +30,78 @@
 
 ## CI evidence
 
-Будет заполнено по результатам release PR, push run в `main`, evidence PR и
-финального PR.
+Release PR #52:
+https://github.com/VladislavChernov/groundwork/pull/52
 
-## Артефакты
+Verify run
+[`52731360045`](https://github.com/VladislavChernov/groundwork/actions/runs/52731360045)
+для commit `febf404e3ca116ff6b41e318a2a1bcdbb15b4439` (PR head) завершён
+watcher `groundwork-ci-watch` со состоянием `success` (exit `0`), все 14 jobs
+успешны.
 
-Будут заполнены после скачивания и проверки `release-dist`.
+После merge PR #52 в `main` push-run
+[`52732138519`](https://github.com/VladislavChernov/groundwork/actions/runs/52732138519)
+для merge-коммита `4280458ee95139666b3f66aab8529e1d2f067d50` (attempt 2 после
+отмены зависшего в очереди `bootstrap macos` и `rerun-failed-jobs`) завершён
+watcher `groundwork-ci-watch` со состоянием `success` (exit `0`). Во всех
+перечисленных run все 14 jobs успешны:
+
+| Job | Результат |
+|---|---|
+| `gofmt` | success |
+| `build, vet, test` | success |
+| `self-check` | success |
+| `cross-compile linux/amd64` | success |
+| `cross-compile linux/arm64` | success |
+| `cross-compile windows/amd64` | success |
+| `cross-compile windows/arm64` | success |
+| `cross-compile darwin/amd64` | success |
+| `cross-compile darwin/arm64` | success |
+| `release-package` | success |
+| `release-verify` | success |
+| `bootstrap linux` | success |
+| `bootstrap windows` | success |
+| `bootstrap macos` | success |
+
+`release-verify` проверяет состав архивов, stamping манифеста, отсутствие
+`review/`, `.git/ci-watch/`, временных файлов и машинных путей, `SHA256SUMS` и
+standalone-запуск `groundwork` без harness и `groundwork-ci-watch` без
+`BOOTSTRAP.md`. Bootstrap jobs распаковывают host-архив и запускают
+`verify-standalone.sh` и `test-bootstrap.sh release-target`.
+
+Локально на Go 1.26.0 также прошли: `gofmt -l .` (чисто), `go build ./...`,
+`go vet ./...`, `go test ./... -count=1`, `groundwork version`
+(`groundwork 0.5.0`), `groundwork self-check --manifest
+internal/testdata/selfcheck/manifest.json` (15 cases, `passed`),
+dogfood-проверки `docs.freshness`, `docs.consistency`, `adr.status` (8/8),
+`docs.asbuilt` (4 документа, 1 ссылка), `agents.static` — `clean`/exit `0`;
+`harness-validate --root . --version 0.5.0 --bootstrap BOOTSTRAP.md
+harness/manifest.json` (`8 parts`, `harness_version=0.5.0`) и
+`harness-validate --root . --ci-watch-config .groundwork/ci-watch.json`;
+POSIX-проверки `check-harness-sync.sh`, `check-no-powershell.sh`,
+`test-hooks.sh` и `test-bootstrap.sh`.
+
+## Артефакты release push run `52732138519`
+
+`release-dist` artifact (`18232447705`) скачан через GitHub API, контрольные
+суммы сверены локально с `SHA256SUMS` (6/6 совпали). Манифест внутри архивов:
+`harness_version: 0.5.0`, `commit:
+4280458ee95139666b3f66aab8529e1d2f067d50`.
+
+| Файл | Размер | SHA-256 |
+|---|---:|---|
+| `groundwork-0.5.0-linux-amd64.tar.gz` | 8125218 | `7d814af236b360927a088faa28800b6b96ed933a1a6da3d724e4d57675c87e0b` |
+| `groundwork-0.5.0-linux-arm64.tar.gz` | 7434512 | `947f3e94f6355252458bded2458d2594695f471f4b50b531c258faabe0e0363e` |
+| `groundwork-0.5.0-windows-amd64.zip` | 8269621 | `847bf2366623d1df1250eb48a6eaee0fa35bdaf2bc583fab22e97016abeeba80` |
+| `groundwork-0.5.0-windows-arm64.zip` | 7530037 | `d4cbba6987ac21423a3637c1de2ece7b0f282a9c23c4aee908f51ce18a06ae91` |
+| `groundwork-0.5.0-darwin-amd64.tar.gz` | 8307007 | `f8768d8ba35edcf70f709494e42fd114da679e189af577770ba60d4d520b3420` |
+| `groundwork-0.5.0-darwin-arm64.tar.gz` | 7772445 | `4d8ef3a9eba5a832280df627e12b9e7e5e6e505404454c6c9f18500bcdfbf0b0` |
+| `SHA256SUMS` | 612 | содержит шесть строк выше |
+
+Распакованный Windows-архив `groundwork-0.5.0-windows-amd64.zip` прошёл
+`groundwork.exe version` (`groundwork 0.5.0`, exit `0`) и
+`verify-standalone.sh` (`windows binaries work without installed harness`,
+exit `0`).
 
 ## Публикация, приёмка и архивирование
 
