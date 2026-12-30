@@ -1,0 +1,8 @@
+schema: spec-driven
+created: "2026-12-30"
+goal: Record the reviewed roadmap and OpenSpec validation findings in a separate review document.
+affected_areas:
+  - docs/roadmap.md
+  - openspec/
+  - review/
+skip_specs: true
