@@ -40,6 +40,10 @@
     {
       "id": "ADR-0008",
       "path": "docs/decisions/0008-docs-asbuilt-check.md"
+    },
+    {
+      "id": "ADR-0009",
+      "path": "docs/decisions/0009-roadmap-ssot.md"
     }
   ],
   "registries": [
