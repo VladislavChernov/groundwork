@@ -5,6 +5,7 @@
 
 **Статус ADR-0007:** принято
 **Статус ADR-0008:** принято
+**Статус ADR-0009:** принято
 
 ## Архитектурный SSOT
 
@@ -12,7 +13,9 @@
 компонентов, границы слоёв и варианты независимого использования в пределах
 инвариантов верхнеуровневого SSOT — [`PROJECT.md`](../PROJECT.md). Иерархия
 источников и делегирование зафиксированы ADR-0004
-([`decisions/0004-project-ssot.md`](decisions/0004-project-ssot.md)). История
+([`decisions/0004-project-ssot.md`](decisions/0004-project-ssot.md)), а
+выделение дорожной карты в делегированный SSOT планов — ADR-0009
+([`decisions/0009-roadmap-ssot.md`](decisions/0009-roadmap-ssot.md)). История
 почему решения были приняты хранится в [`decisions/`](decisions/).
 
 Границы переносимого harness, агентского bootstrap, модуля `docs-links` и
@@ -140,7 +143,8 @@ reconnaissance → architecture SSOT/ADR → OpenSpec bundle → contract accept
 
 | Вопрос | SSOT | Что не является SSOT |
 |---|---|---|
-| Назначение, границы проекта, инварианты, статусы, текущее состояние и правила приоритета | `PROJECT.md` | README, `concept.md`, `goals.md`, старые заметки |
+| Назначение, границы проекта, инварианты, словарь статусов, текущее состояние уровня проекта и релиза, правила приоритета | `PROJECT.md` | README, `concept.md`, `goals.md`, `roadmap.md`, старые заметки |
+| Планы частей, их статусы в плане, evidence статусов, этапы и порядок работ | `docs/roadmap.md` — не контракт | README, `concept.md`, `goals.md`, принятый контракт или обещание реализации |
 | Текущий состав и границы компонентов, dependency boundaries | `docs/architecture.md` в пределах `PROJECT.md` | README, примеры, старые bundle |
 | История архитектурных решений | `docs/decisions/*.md` | commit message без ADR |
 | Принятый machine-checkable contract | `openspec/specs/<capability>/spec.md` | active delta и proposal |

@@ -18,6 +18,7 @@ read-only проверкой as-built ссылок на диапазоны ст�
 
 **Статус ADR-0007:** принято
 **Статус ADR-0008:** принято
+**Статус ADR-0009:** принято
 
 ## Статус
 
@@ -28,144 +29,38 @@ read-only проверкой as-built ссылок на диапазоны ст�
   [`v0.5.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0)
   — 6 архивов и `SHA256SUMS`; сборка — push run `52732138519` (merge PR #52
   `4280458`, все 14 jobs зелёные); tag `v0.5.0` указывает на `aae144e`.
-- Реализация v0.4.0 проверена в GitHub Actions: `gofmt`, `go vet`,
-  `go test ./...`, self-check, валидация каталога частей, кросс-сборка двух
-  бинарников под 6 целей, проверка релизных архивов и bootstrap-матрица
-  Linux/Windows/macOS (PR #42, PR #43 и push-прогоны в `main`, все 14 jobs
-  зелёные). Релиз опубликован:
-  [`v0.4.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.4.0).
-- Подкоманда `agents.static` добавлена в единый `groundwork` и CI job
-  `build, vet, test`; pull_request run
-  [`51015213432`](https://github.com/VladislavChernov/groundwork/actions/runs/51015213432)
-  (PR #45, коммит `a7ab24b`) прошёл все 14 jobs, watcher подтвердил `success`.
-  Финальная приёмка поставки получена 2026-12-22: delta сведена в
-  [`openspec/specs/agents-static/spec.md`](openspec/specs/agents-static/spec.md),
-  bundle перенесён в
-  [`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md).
-- Подкоманда `docs.consistency` добавлена в единый `groundwork`: реализация,
-  тесты, fixtures, проектный конфиг `.groundwork/docs-consistency.json` и шаг
-  `Check docs consistency` в существующем CI job `build, vet, test`.
-  CI-прогон run `51341749429` (PR #47, коммит `c839ce4`) завершён успешно:
-  все 14 jobs зелёные, включая `bootstrap macos`; watcher вернул
-  `state: success`, exit `0`. Финальная приёмка поставки получена 2026-12-23:
-  delta сведена в
-  [`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
-  bundle перенесён в
-  [`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md);
-  статус — `implemented`.
-- Подкоманда `docs.freshness` добавлена в единый `groundwork`: реализация,
-  тесты, fixtures, проектный конфиг `.groundwork/docs-freshness.json`, реестр
-  [`docs/decisions/README.md`](docs/decisions/README.md), публичное описание
-  [`docs/docs-freshness.md`](docs/docs-freshness.md) и шаг
-  `Check docs freshness` в существующем CI job `build, vet, test`.
-  CI-прогон run `51770214927` (head `82e82a4`) завершён успешно: все 14 jobs
-  зелёные, включая `bootstrap macos`; watcher вернул `state: success`, exit
-  `0`. Финальная приёмка поставки получена 2026-12-25: delta сведена в
-  [`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md),
-  bundle перенесён в
-  [`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md);
-  статус — `implemented`.
-- Подкоманда `adr.status` добавлена в единый `groundwork`: реализация, тесты,
-  fixtures, проектный конфиг `.groundwork/adr-status.json`, публичное описание
-  [`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг `Check adr status`
-  в существующем CI job `build, vet, test`. Implementation review PR #48
-  выявил blocker: `--output` мог перезаписать нормализованную цель ссылки
-  реестра при `registry_invalid`; исправлено коммитом `48e722b` с
-  regression-тестами, повторный review — `APPROVE-WITH-NITS`, блокеров нет.
-  CI-прогоны: run `51927309094` (head `48e722b`) и run `51927731559` (head
-  `7cf6f6b`) завершены успешно — все 14 jobs зелёные, включая
-  `bootstrap macos`; watcher вернул `state: success`, exit `0`. Финальная
-  приёмка поставки получена 2026-12-26: delta сведена в
-  [`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md),
-  bundle перенесён в
-  [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
-  статус — `implemented`. Новый бинарник, слой, релизный артефакт и набор CI
-  jobs не вводятся.
-- `docs.asbuilt` — `implemented`: ADR-0008
-  ([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
-  статус: принято) и контракт bundle `add-docs-asbuilt` приняты 2026-12-27
-  ([`contract-acceptance.md`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md)).
-  Реализация добавлена 2026-12-29 в единый `groundwork`: подкоманда
-  `docs.asbuilt`, пакет `internal/checks/docsasbuilt/`, тесты и fixtures,
-  проектный конфиг `.groundwork/docs-asbuilt.json`, публичное описание
-  [`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
-  существующем CI job `build, vet, test`. Implementation review выявил только
-  bookkeeping-замечания по evidence в задачах 5/6 (исправлены в `bde4ff1`),
-  повторный review — `APPROVE-WITH-NITS`, блокеров нет. CI verification
-  пройдена (PR #51, push run `52516197047` и PR run `52516207305`, head
-  `bde4ff1`, attempt 2 после отмены `bootstrap macos`; все 14 jobs `success`;
-  watcher — `state: success`, exit `0`), финальная приёмка поставки получена
-  2026-12-29: delta сведена в
-  [`openspec/specs/docs-asbuilt/spec.md`](openspec/specs/docs-asbuilt/spec.md),
-  bundle перенесён в
-  [`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md).
-  Новый бинарник, слой, релизный артефакт и набор CI jobs не вводятся.
+- В релиз входят единый checks CLI `groundwork` с подкомандами
+  [`docs.links`](docs/docs-links.md), [`agents.static`](docs/agents-static.md),
+  [`docs.consistency`](docs/docs-consistency.md),
+  [`docs.freshness`](docs/docs-freshness.md),
+  [`adr.status`](docs/docs-adr-status.md), [`docs.asbuilt`](docs/docs-asbuilt.md),
+  `self-check`, `version`, `help`; переносимый harness с каталогом частей
+  [`harness/`](harness/README.md) и [`BOOTSTRAP.md`](BOOTSTRAP.md); отдельный
+  настраиваемый бинарник `groundwork-ci-watch`.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
 - Поддерживаются цели `linux/amd64`, `linux/arm64`, `windows/amd64`,
-  `windows/arm64`, `darwin/amd64`, `darwin/arm64`.
-- На каждую цель релиз содержит один архив
-  `groundwork-<version>-<os>-<arch>.tar.gz` (для Windows — `.zip`) с двумя
-  бинарниками `groundwork` и `groundwork-ci-watch`, `BOOTSTRAP.md`, каталогом
-  `harness/` (`manifest.json`), `README.md`, `docs/` и `LICENSE.md`; рядом
-  публикуется `SHA256SUMS`. Итого 12 бинарных артефактов до контрольных сумм.
+  `windows/arm64`, `darwin/amd64`, `darwin/arm64`; на каждую цель публикуется
+  один архив `groundwork-<version>-<os>-<arch>.tar.gz` (для Windows — `.zip`) с
+  двумя бинарниками, `BOOTSTRAP.md`, каталогом `harness/` (`manifest.json`),
+  `README.md`, `docs/` и `LICENSE.md`; рядом публикуется `SHA256SUMS`. Итого 12
+  бинарных артефактов до контрольных сумм.
 - Разработка ведётся на Go; локальный Go нужен только для сборки из исходников.
 - Лицензия — **MIT**.
+- Текущие статусы частей, evidence, этапы и порядок работ ведутся в
+  [`docs/roadmap.md`](docs/roadmap.md); верхнеуровневый SSOT проекта —
+  [`PROJECT.md`](PROJECT.md).
 
-## Концепт и глобальный план
+## Концепт и планы
 
 Единый SSOT проекта — [`PROJECT.md`](PROJECT.md): назначение, границы,
-инварианты, статусы и иерархия источников истины. Общая картина проекта,
-возможные части и порядок вертикальных срезов зафиксированы в
-[`docs/concept.md`](docs/concept.md). Детальная карта исходных проверок и их
-статусов — в [`docs/goals.md`](docs/goals.md). Выбран путь
-развития полного anti-drift toolkit: `docs.links` реализован глубоко,
-`agents.static` реализован, проверен в CI и принят в поставке 2026-12-22;
-`docs.consistency` — `implemented`: ADR-0005 и контракт приняты 2026-12-23
-([`contract-acceptance.md`](openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)),
-реализация проверена в CI (PR #47, run `51341749429`, все 14 jobs зелёные) и
-принята в поставке 2026-12-23; каноническая спецификация —
-[`openspec/specs/docs-consistency/spec.md`](openspec/specs/docs-consistency/spec.md),
-bundle перенесён в
-[`openspec/changes/archive/2026-12-23-add-docs-consistency/`](openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md).
-`docs.freshness` — `implemented`: контракт зафиксирован 2026-12-24
-([`contract-acceptance.md`](openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)),
-ADR-0006 (статус: принято), реализация проверена в CI (run `51770214927`, head
-`82e82a4`, все 14 jobs зелёные) и принята в поставке 2026-12-25; каноническая
-спецификация —
-[`openspec/specs/docs-freshness/spec.md`](openspec/specs/docs-freshness/spec.md),
-bundle перенесён в
-[`openspec/changes/archive/2026-12-25-add-docs-freshness/`](openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md).
-`adr status` — `implemented`: ADR-0007
-([`docs/decisions/0007-adr-status-check.md`](docs/decisions/0007-adr-status-check.md),
-статус: принято) и контракт приняты 2026-12-25
-([`contract-acceptance.md`](openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)),
-реализация добавлена в единый `groundwork` (подкоманда `adr.status`, проектный
-конфиг, тесты, fixtures, публичное описание
-[`docs/docs-adr-status.md`](docs/docs-adr-status.md) и шаг в существующем CI job
-`build, vet, test`), review fix `48e722b` и CI-прогоны `51927309094`/`51927731559`
-(все 14 jobs зелёные, включая `bootstrap macos`) подтвердили поставку, финальная
-приёмка получена 2026-12-26; каноническая спецификация —
-[`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md), bundle
-перенесён в
-[`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
-`docs.asbuilt` — `implemented`: ADR-0008
-([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
-статус: принято) и контракт bundle `add-docs-asbuilt` приняты 2026-12-27
-([`contract-acceptance.md`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md));
-реализация добавлена 2026-12-29 (подкоманда, конфиг, тесты, fixtures,
-[`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг CI), CI verification
-пройдена (PR #51, run `52516207305`, все 14 jobs `success`), финальная приёмка
-поставки получена 2026-12-29; каноническая спецификация —
-[`openspec/specs/docs-asbuilt/spec.md`](openspec/specs/docs-asbuilt/spec.md),
-bundle перенесён в
-[`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md).
-Остальные две проверки (`gate`,
-`instrument check`) запланированы. Контракт `agents.static` принят
-пользователем 2026-12-22
-(ADR-0003, bundle
-[`openspec/changes/archive/2026-12-22-add-agents-static/`](openspec/changes/archive/2026-12-22-add-agents-static/proposal.md)).
+инварианты, словарь статусов и иерархия источников истины. Зачем существует
+проект, его принципы и путь появления новой части описаны в
+[`docs/concept.md`](docs/concept.md). Текущие статусы всех частей, evidence,
+этапы и порядок работ — в [`docs/roadmap.md`](docs/roadmap.md); дорожная карта
+не является принятым контрактом. Определения восьми исходных проверок и их
+границы — в [`docs/goals.md`](docs/goals.md).
 
 ## Слои
 
@@ -323,7 +218,13 @@ scan-affecting определениям семейств. Правка этих 
 Подробности:
 
 - [`PROJECT.md`](PROJECT.md) — единый SSOT проекта: назначение, границы,
-  инварианты, статусы и иерархия источников истины;
+  инварианты, словарь статусов и иерархия источников истины;
+- [`docs/roadmap.md`](docs/roadmap.md) — SSOT планов частей, статусов, evidence,
+  этапов и порядка работ;
+- [`docs/concept.md`](docs/concept.md) — зачем существует проект, принципы и
+  путь появления новой части;
+- [`docs/goals.md`](docs/goals.md) — цель и определения восьми исходных
+  проверок;
 - [`docs/docs-links.md`](docs/docs-links.md) — поведение, режимы, CLI и exit
   codes;
 - [`docs/profile-schema.md`](docs/profile-schema.md) — формат профиля v1;
@@ -358,9 +259,11 @@ scan-affecting определениям семейств. Правка этих 
   включая ADR-0002 о переносимом harness и bootstrap, ADR-0003 о
   `agents.static`, ADR-0004 о едином проектном SSOT, принятый ADR-0005 о
   `docs.consistency`, принятый ADR-0006 о `docs.freshness`, принятый ADR-0007
-  о `adr.status` и принятый ADR-0008
+  о `adr.status`, принятый ADR-0008
   ([`0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md)) о
-  `docs.asbuilt`.
+  `docs.asbuilt` и принятый ADR-0009
+  ([`0009-roadmap-ssot.md`](docs/decisions/0009-roadmap-ssot.md)) о дорожной
+  карте как SSOT планов.
 
 ## Проверка на внешних репозиториях
 

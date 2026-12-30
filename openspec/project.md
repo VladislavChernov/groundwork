@@ -12,135 +12,35 @@ machine-checkable checks/profiles/evidence. Он не зависит от вне
 источников истины. Этот файл остаётся каноническим соглашением о ведении
 OpenSpec, формате change bundle и acceptance; архитектурный SSOT —
 `docs/architecture.md`, SSOT принятого поведения — канонические specs в
-`openspec/specs/`.
+`openspec/specs/`, SSOT планов частей, их статусов, evidence, этапов и порядка
+работ — [`docs/roadmap.md`](../docs/roadmap.md) (не контракт).
 
 ## Текущая стадия
 
-Реализована версия v0.5.0: единый checks CLI `groundwork` с подкомандами
-`docs.links` (default-профиль `.groundwork/profile.json`), `agents.static`
-(default-конфиг `.groundwork/agents-static.json`), `docs.consistency`,
-`docs.freshness`, `adr.status`, `docs.asbuilt` и `self-check`, переносимый harness (`BOOTSTRAP.md`, каталог частей `harness/` с
+Опубликована версия v0.5.0 (2026-12-30): единый checks CLI `groundwork` с
+подкомандами `docs.links` (default-профиль `.groundwork/profile.json`),
+`agents.static` (default-конфиг `.groundwork/agents-static.json`),
+`docs.consistency`, `docs.freshness`, `adr.status`, `docs.asbuilt` и
+`self-check`; переносимый harness (`BOOTSTRAP.md`, каталог частей `harness/` с
 `manifest.json`, адаптеры, модуль настройки `docs-links`, SDD, presets и review
-gate), отдельный настраиваемый бинарник `groundwork-ci-watch` с проектным
-конфигом и POSIX `sh` hooks. Релиз собирается для 6 целей: по два бинарника на
-цель, архивы `.tar.gz`/`.zip`, `SHA256SUMS` и bootstrap-матрица
-Linux/Windows/macOS. Компиляция и verification выполняются в GitHub Actions
-(`gofmt`, `go vet`, `go test`, self-check, валидация каталога и конфига,
-кросс-сборка, проверка архивов); локальный Go для этого не требуется. Релиз
-`v0.5.0` опубликован 2026-12-30: tag `v0.5.0` (`aae144e`), GitHub Release
+gate); отдельный настраиваемый бинарник `groundwork-ci-watch` с проектным
+конфигом и POSIX `sh` hooks; релиз для 6 целей (по два бинарника на цель,
+архивы `.tar.gz`/`.zip`, `SHA256SUMS` и bootstrap-матрица
+Linux/Windows/macOS). Tag `v0.5.0` (`aae144e`), GitHub Release
 https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0 — 6 архивов
-и `SHA256SUMS`; сборка — push run `52732138519` (`4280458`, PR #52), все 14 jobs
+и `SHA256SUMS`; сборка — push run `52732138519` (`4280458`), все 14 jobs
 зелёные; release bundle перенесён в
 `openspec/changes/archive/2026-12-30-add-release-v0.5.0/`.
 
-Change bundle `add-portable-harness` реализован, прошёл CI verification
-(PR #42, PR #43 и push-прогоны в `main`, все 14 jobs зелёные) и принят
-пользователем 2026-12-21. Релиз `v0.4.0` опубликован; delta specs сведены в
-канонические `openspec/specs/harness-bootstrap/spec.md`,
-`harness-docs-links-setup/spec.md`, `ci-watcher/spec.md`,
-`harness-release/spec.md` и `docs-links/spec.md`, bundle перенесён в
-`openspec/changes/archive/2026-12-21-add-portable-harness/`.
+Компиляция и verification выполняются в GitHub Actions (`gofmt`, `go vet`,
+`go test`, self-check, валидация каталога и конфига, кросс-сборка, проверка
+архивов); локальный Go для этого не требуется.
 
-Продуктовая цель, возможные части и порядок работ зафиксированы в
-`docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
-Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
-реализованы и приняты `docs.links`, `agents.static`, `docs.consistency`,
-`docs.freshness`, `adr status` и `docs.asbuilt`; остальные две проверки
-(`gate`, `instrument check`) запланированы. Для `docs.freshness`
-контракт принят 2026-12-24
-([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md),
-ADR-0006), реализация проверена в CI (run `51770214927`, head `82e82a4`, все
-14 jobs зелёные), финальная приёмка поставки получена 2026-12-25. Для
-`adr status` ADR-0007 и контракт приняты 2026-12-25
-([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)),
-реализация проверена в CI (PR #48, runs `51927309094` и `51927731559`, все 14
-jobs зелёные, включая `bootstrap macos`), финальная приёмка поставки получена
-2026-12-26; delta сведена в
-[`openspec/specs/adr-status/spec.md`](specs/adr-status/spec.md), bundle
-перенесён в `openspec/changes/archive/2026-12-26-add-adr-status/`.
-
-`docs.asbuilt` — `implemented`: ADR-0008
-([`0008-docs-asbuilt-check.md`](../docs/decisions/0008-docs-asbuilt-check.md),
-статус: принято) и контракт OpenSpec bundle `add-docs-asbuilt` приняты
-2026-12-27
-([`contract-acceptance.md`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md)).
-Реализация добавлена 2026-12-29 в единый `groundwork`: подкоманда
-`docs.asbuilt`, пакет `internal/checks/docsasbuilt/`, тесты и fixtures, проектный
-конфиг `.groundwork/docs-asbuilt.json`, публичное описание
-[`docs/docs-asbuilt.md`](../docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
-существующем CI job `build, vet, test`. Implementation review выявил только
-bookkeeping-замечания по evidence в задачах 5/6 (исправлены в `bde4ff1`);
-повторный review — `APPROVE-WITH-NITS`, блокеров нет. CI verification
-пройдена (PR #51, push run `52516197047` и PR run `52516207305`, head
-`bde4ff1`, attempt 2 после отмены `bootstrap macos`; все 14 jobs `success`;
-watcher — `state: success`, exit `0`), финальная приёмка поставки получена
-2026-12-29. Delta сведена в
-[`openspec/specs/docs-asbuilt/spec.md`](specs/docs-asbuilt/spec.md), bundle
-перенесён в `openspec/changes/archive/2026-12-29-add-docs-asbuilt/`; новый
-бинарник, слой, релизный пакет и набор CI jobs не вводятся.
-
-`agents.static` (ADR-0003): ADR и контракт приняты 2026-12-22, реализация
-проверена в CI (PR #45, все 14 jobs зелёные) и принята в поставке 2026-12-22.
-Delta сведена в `openspec/specs/agents-static/spec.md`, bundle перенесён в
-`openspec/changes/archive/2026-12-22-add-agents-static/`.
-
-`docs.consistency` — `implemented`: ADR-0005
-(`docs/decisions/0005-docs-consistency-check.md`, статус: принято) и контракт
-приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md));
-OpenSpec bundle (proposal, design, delta spec, задачи): реализация, тесты,
-fixtures и проектный конфиг добавлены, CI verification пройдена (PR #47, run
-`51341749429`, все 14 jobs зелёные), финальная приёмка поставки получена
-2026-12-23. Delta сведена в `openspec/specs/docs-consistency/spec.md`, bundle
-перенесён в
-`openspec/changes/archive/2026-12-23-add-docs-consistency/`; CLI, релизный
-пакет и набор CI jobs не менялись.
-
-`docs.freshness` — `implemented`: ADR-0006
-(`docs/decisions/0006-docs-freshness-check.md`, статус: принято) и контракт
-приняты 2026-12-24
-([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md));
-реализация, тесты, fixtures, проектный конфиг и публичное описание добавлены
-2026-12-24, CI verification пройдена (run `51770214927`, все 14 jobs зелёные),
-финальная приёмка поставки получена 2026-12-25. Delta сведена в
-[`openspec/specs/docs-freshness/spec.md`](specs/docs-freshness/spec.md), bundle
-перенесён в
-`openspec/changes/archive/2026-12-25-add-docs-freshness/`; новый бинарник,
-релизный пакет и набор CI jobs не вводились.
-
-`adr status` — `implemented`: ADR-0007
-([`0007-adr-status-check.md`](../docs/decisions/0007-adr-status-check.md),
-статус: принято) и OpenSpec bundle `add-adr-status` (proposal, design, delta
-spec, задачи) подготовлены; контракт принят 2026-12-25
-([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)).
-В тот же день реализация добавлена в единый `groundwork`: подкоманда
-`adr.status`, пакет `internal/checks/adrstatus/`, тесты и fixtures, проектный
-конфиг `.groundwork/adr-status.json`, публичное описание
-[`docs/docs-adr-status.md`](../docs/docs-adr-status.md) и шаг
-`Check adr status` в существующем CI job `build, vet, test`. Implementation
-review PR #48 выявил blocker перезаписи `--output` нормализованной цели
-реестра при `registry_invalid`; blocker закрыт коммитом `48e722b` с
-regression-тестами, повторный review — `APPROVE-WITH-NITS`. Реализация
-проверена в CI (PR #48, runs `51927309094` на `48e722b` и `51927731559` на
-`7cf6f6b`, все 14 jobs зелёные, включая `bootstrap macos`; watcher —
-`state: success`, exit `0`), финальная приёмка поставки получена 2026-12-26.
-Delta сведена в [`openspec/specs/adr-status/spec.md`](specs/adr-status/spec.md),
-bundle перенесён в
-`openspec/changes/archive/2026-12-26-add-adr-status/`; новый бинарник, слой,
-релизный пакет и набор CI jobs не вводились.
-
-Исправления senior+ ревью и review-bundles `fix-senior-review-findings` и
-`fix-ciwatch-response-and-report-persistence` интегрированы через PR #50
-(`integrate/review-fixes`) после финальной приёмки
-поставки 2026-12-27. Implementation review — `APPROVE-WITH-NITS`, блокеров нет;
-CI verification — runs `52095460358` (head `6905510`) и `52101749671` (head
-`a361ddf`), все 14 jobs `success`, watcher — `state: success`, exit `0`. Delta
-сведена в [`openspec/specs/agents-static/spec.md`](specs/agents-static/spec.md),
-[`ci-watcher/spec.md`](specs/ci-watcher/spec.md),
-[`docs-links/spec.md`](specs/docs-links/spec.md),
-[`harness-bootstrap/spec.md`](specs/harness-bootstrap/spec.md) и
-[`harness-release/spec.md`](specs/harness-release/spec.md); bundles перенесены в
-`openspec/changes/archive/2026-12-27-fix-senior-review-findings/` и
-`openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/`.
+Текущие статусы частей, evidence, этапы и порядок работ ведутся в
+[`docs/roadmap.md`](../docs/roadmap.md); концепт — в
+[`docs/concept.md`](../docs/concept.md), определения восьми исходных проверок —
+в [`docs/goals.md`](../docs/goals.md). Дорожная карта не является принятым
+контрактом.
 
 ## Разделение слоёв
 
