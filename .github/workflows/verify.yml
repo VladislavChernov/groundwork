@@ -92,6 +92,10 @@ jobs:
         shell: bash
         run: ./bin/groundwork adr.status
 
+      - name: Check docs asbuilt
+        shell: bash
+        run: ./bin/groundwork docs.asbuilt
+
       - name: Check harness sync and POSIX-only scripts
         shell: bash
         run: |

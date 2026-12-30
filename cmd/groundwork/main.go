@@ -12,6 +12,7 @@ import (
 	"github.com/VladislavChernov/groundwork/internal/atomicfile"
 	"github.com/VladislavChernov/groundwork/internal/checks/adrstatus"
 	"github.com/VladislavChernov/groundwork/internal/checks/agentsstatic"
+	"github.com/VladislavChernov/groundwork/internal/checks/docsasbuilt"
 	"github.com/VladislavChernov/groundwork/internal/checks/docsconsistency"
 	"github.com/VladislavChernov/groundwork/internal/checks/docsfreshness"
 	"github.com/VladislavChernov/groundwork/internal/checks/docslinks"
@@ -28,6 +29,7 @@ const defaultAgentsStaticConfigPath = ".groundwork/agents-static.json"
 const defaultDocsConsistencyConfigPath = ".groundwork/docs-consistency.json"
 const defaultDocsFreshnessConfigPath = ".groundwork/docs-freshness.json"
 const defaultAdrStatusConfigPath = ".groundwork/adr-status.json"
+const defaultDocsAsbuiltConfigPath = ".groundwork/docs-asbuilt.json"
 
 const rootUsage = `groundwork - portable machine-checkable practices
 
@@ -37,6 +39,7 @@ Usage:
   groundwork docs.consistency [--config <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork docs.freshness [--config <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork adr.status [--config <path>] [--root <path>] [--output <path>] [--pretty]
+  groundwork docs.asbuilt [--config <path>] [--root <path>] [--output <path>] [--pretty]
   groundwork self-check --manifest <path>
   groundwork version
   groundwork help
@@ -47,6 +50,7 @@ Commands:
   docs.consistency  Check the configured retired-term registry and exceptions.
   docs.freshness    Check declared header claims and navigation targets.
   adr.status        Check declared ADR lifecycle, supersession, registries and status claims.
+  docs.asbuilt      Check declared as-built file and line-range references.
   self-check        Check repository-owned profiles and expected results.
   version           Print the groundwork version.
   help              Print this message.
@@ -94,6 +98,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runDocsFreshness(args[1:], stdout, stderr)
 	case "adr.status":
 		return runAdrStatus(args[1:], stdout, stderr)
+	case "docs.asbuilt":
+		return runDocsAsbuilt(args[1:], stdout, stderr)
 	case "self-check":
 		return runSelfCheck(args[1:], stdout, stderr)
 	default:
@@ -393,6 +399,79 @@ func runAdrStatus(args []string, stdout, stderr io.Writer) int {
 	}
 
 	return adrstatus.ExitCode(result)
+}
+
+const docsAsbuiltUsage = `Usage:
+  groundwork docs.asbuilt [--config <path>] [--root <path>] [--output <path>] [--pretty]
+
+Flags:
+  --config <path>   Config JSON file to run (default: .groundwork/docs-asbuilt.json).
+  --root <path>     Request root; takes precedence over the configured root.
+  --output <path>   Write the JSON result to a file instead of stdout.
+  --pretty          Indent the JSON result with two spaces.
+
+Exit codes:
+  0  clean
+  1  findings
+  2  error or usage problem
+`
+
+func runDocsAsbuilt(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("docs.asbuilt", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.Usage = func() {}
+
+	configPath := flags.String("config", "", "config JSON file to run")
+	rootPath := flags.String("root", "", "request root")
+	outputPath := flags.String("output", "", "write the JSON result to a file")
+	pretty := flags.Bool("pretty", false, "indent the JSON result")
+
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprint(stdout, docsAsbuiltUsage)
+			return 0
+		}
+		fmt.Fprintf(stderr, "groundwork docs.asbuilt: %v\n\n", err)
+		fmt.Fprint(stderr, docsAsbuiltUsage)
+		return 2
+	}
+	if *configPath == "" {
+		*configPath = defaultDocsAsbuiltConfigPath
+	}
+	if flags.NArg() > 0 {
+		fmt.Fprintf(stderr, "groundwork docs.asbuilt: unexpected argument %q\n\n", flags.Arg(0))
+		fmt.Fprint(stderr, docsAsbuiltUsage)
+		return 2
+	}
+
+	result, err := docsasbuilt.Run(docsasbuilt.Options{
+		ConfigPath: *configPath,
+		RootPath:   *rootPath,
+		OutputPath: *outputPath,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "groundwork docs.asbuilt: %v\n", err)
+		return 2
+	}
+
+	encoded, err := docsasbuilt.EncodeJSON(result, *pretty)
+	if err != nil {
+		fmt.Fprintf(stderr, "groundwork docs.asbuilt: %v\n", err)
+		return 2
+	}
+	if *outputPath != "" {
+		if err := atomicfile.WriteFile(*outputPath, encoded, 0o644); err != nil {
+			fmt.Fprintf(stderr, "groundwork docs.asbuilt: write output: %v\n", err)
+			return 2
+		}
+	} else {
+		if _, err := stdout.Write(encoded); err != nil {
+			fmt.Fprintf(stderr, "groundwork docs.asbuilt: write result: %v\n", err)
+			return 2
+		}
+	}
+
+	return docsasbuilt.ExitCode(result)
 }
 
 const selfCheckUsage = `Usage:

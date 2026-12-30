@@ -1,0 +1,14 @@
+{
+  "schema_version": "groundwork-docs-asbuilt-config-v1",
+  "root": "..",
+  "documents": [
+    "README.md",
+    "docs/architecture.md",
+    "docs/docs-asbuilt.md",
+    "docs/decisions/0008-docs-asbuilt-check.md"
+  ],
+  "source_suffixes": [
+    ".go",
+    ".sh"
+  ]
+}

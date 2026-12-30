@@ -1,0 +1,12 @@
+{
+  "schema_version": "groundwork-docs-asbuilt-config-v1",
+  "root": "..",
+  "documents": [
+    "docs/guide.md",
+    "docs/second.md"
+  ],
+  "source_suffixes": [
+    ".go",
+    ".sh"
+  ]
+}

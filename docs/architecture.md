@@ -4,6 +4,7 @@
 потребитель обязан использовать весь проект.
 
 **Статус ADR-0007:** принято
+**Статус ADR-0008:** принято
 
 ## Архитектурный SSOT
 
@@ -95,6 +96,29 @@ read-only проверки жизненного цикла ADR (статусов
 реестров решений и статусных утверждений) по явному проектному конфигу без
 нового бинарника, слоя или зависимости от harness.
 
+Проверка `docs.asbuilt` принята ADR-0008
+([`decisions/0008-docs-asbuilt-check.md`](decisions/0008-docs-asbuilt-check.md),
+статус: принято); контракт bundle `add-docs-asbuilt` принят 2026-12-27
+([`contract-acceptance.md`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md));
+OpenSpec bundle —
+[`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md).
+Реализация добавлена 2026-12-29 в существующий `groundwork`: подкоманда
+`docs.asbuilt`, пакет `internal/checks/docsasbuilt/`, тесты и fixtures,
+проектный конфиг `.groundwork/docs-asbuilt.json`, публичное описание
+[`docs/docs-asbuilt.md`](docs-asbuilt.md) и шаг `Check docs asbuilt` в
+существующем CI job `build, vet, test`. Implementation review выявил только
+bookkeeping-замечания по evidence в задачах 5/6 (исправлены в `bde4ff1`);
+повторный review — `APPROVE-WITH-NITS`, блокеров нет. CI verification
+пройдена (PR #51, push run `52516197047` и PR run `52516207305`, head
+`bde4ff1`, attempt 2 после отмены `bootstrap macos`; все 14 jobs `success`;
+watcher — `state: success`, exit `0`), финальная приёмка поставки получена
+2026-12-29; статус — `implemented`. Каноническая спецификация —
+[`openspec/specs/docs-asbuilt/spec.md`](../openspec/specs/docs-asbuilt/spec.md),
+bundle перенесён в архив. Новый бинарник, слой, релизный пакет и набор CI
+jobs не вводятся. Граница — подкоманда существующего checks CLI для
+read-only проверки as-built ссылок на диапазоны строк по явному проектному
+конфигу без нового бинарника, слоя или зависимости от harness.
+
 Если описание в README, отдельной инструкции или change bundle расходится с
 этим файлом, сначала уточняется архитектурный SSOT, а затем обновляются
 производные документы. Канонический контракт поведения при этом хранится не
@@ -140,7 +164,8 @@ groundwork
 │       ├── agents.static (реализовано и принято 2026-12-22, ADR-0003)
 │       ├── docs.consistency (реализовано и принято 2026-12-23, ADR-0005)
 │       ├── docs.freshness (реализовано и принято 2026-12-25, ADR-0006)
-│       └── adr.status (реализовано и принято 2026-12-26, ADR-0007)
+│       ├── adr.status (реализовано и принято 2026-12-26, ADR-0007)
+│       └── docs.asbuilt (реализовано и принято 2026-12-29, ADR-0008)
 ├── portable harness (ADR-0002)
 │   ├── BOOTSTRAP.md — агентская инструкция первичной установки
 │   ├── каталог частей + manifest.json
@@ -164,7 +189,7 @@ groundwork
 
 | Часть | Назначение | Основные пути | Статус и runtime |
 |---|---|---|---|
-| **`groundwork` CLI** | Единый checks CLI: подкоманды `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status`, `self-check`, `version`, `help` | `cmd/groundwork/`, `internal/checks/docslinks/`, `internal/checks/agentsstatic/`, `internal/checks/docsconsistency/`, `internal/checks/docsfreshness/`, `internal/checks/adrstatus/`, `internal/profile/`, `internal/contract/`, `internal/links/`, `internal/scope/`, `internal/output/`, `internal/selfcheck/` | Реализовано; Go-бинарник, для пользователя portable binary |
+| **`groundwork` CLI** | Единый checks CLI: подкоманды `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`, `adr.status`, `docs.asbuilt`, `self-check`, `version`, `help` | `cmd/groundwork/`, `internal/checks/docslinks/`, `internal/checks/agentsstatic/`, `internal/checks/docsconsistency/`, `internal/checks/docsfreshness/`, `internal/checks/adrstatus/`, `internal/checks/docsasbuilt/`, `internal/profile/`, `internal/contract/`, `internal/links/`, `internal/scope/`, `internal/output/`, `internal/selfcheck/` | Реализовано; Go-бинарник, для пользователя portable binary |
 | **`docs.links`** | Машинная проверка profile-defined ссылок в документации | `internal/checks/docslinks/`, `docs/docs-links.md`, `docs/profile-schema.md` | Реализовано; вызов `groundwork docs.links` |
 | **Profile authoring** | Инструкции человеку и LLM по подготовке draft profile и evidence | `docs/llm-profile-authoring.md`, `docs/profile-schema.md`, `docs/docs-links.md` | Вне runtime; core LLM не вызывает |
 | **Self-check** | Регрессионная проверка собственных profiles, fixtures и expected results | `internal/selfcheck/`, `internal/testdata/selfcheck/`, `docs/self-check.md`, CI job `self-check` | Внутренний/опциональный инструмент; подкоманда `groundwork self-check`, не отдельный бинарник |
@@ -172,6 +197,7 @@ groundwork
 | **`docs.consistency`** | Read-only проверка реестра снятых символов/лексики в одном месте, возврата снятого символа, meta-guard «правило ещё ловит» через probes и явных исключений с обнаружением неиспользованных | `internal/checks/docsconsistency/`, `cmd/groundwork/`, `.groundwork/docs-consistency.json`, `docs/docs-consistency.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-23: ADR-0005 и контракт приняты 2026-12-23 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-23-add-docs-consistency/contract-acceptance.md)); контракт сведён в [`openspec/specs/docs-consistency/spec.md`](../openspec/specs/docs-consistency/spec.md), bundle [`add-docs-consistency`](../openspec/changes/archive/2026-12-23-add-docs-consistency/proposal.md) архивирован |
 | **`docs.freshness`** | Read-only проверка объявленных детерминированных источников значений, утверждений в шапках и существования локальных целей навигационных таблиц | `internal/checks/docsfreshness/`, `cmd/groundwork/`, `.groundwork/docs-freshness.json`, `docs/docs-freshness.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-25: ADR-0006 и контракт приняты 2026-12-24 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md)); контракт сведён в [`openspec/specs/docs-freshness/spec.md`](../openspec/specs/docs-freshness/spec.md), bundle [`add-docs-freshness`](../openspec/changes/archive/2026-12-25-add-docs-freshness/proposal.md) архивирован. Вызов `groundwork docs.freshness`; без LLM, сети, git, mtime и harness runtime |
 | **`adr.status`** | Read-only проверка жизненного цикла ADR: статусы и словарь, цепочки замен, реестры решений и статусные утверждения по явному проектному конфигу | `internal/checks/adrstatus/`, `cmd/groundwork/`, `.groundwork/adr-status.json`, `docs/docs-adr-status.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-26: ADR-0007 и контракт приняты 2026-12-25 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-26-add-adr-status/contract-acceptance.md)); контракт сведён в [`openspec/specs/adr-status/spec.md`](../openspec/specs/adr-status/spec.md), bundle [`add-adr-status`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md) архивирован. Вызов `groundwork adr.status`; read-only, без LLM, сети, git, mtime, внешних команд и harness runtime |
+| **`docs.asbuilt`** | Read-only проверка as-built ссылок на диапазоны строк исходников как evidence по явному проектному конфигу; смысл ссылки не проверяется | `internal/checks/docsasbuilt/`, `cmd/groundwork/`, `.groundwork/docs-asbuilt.json`, `docs/docs-asbuilt.md`, CI job `build, vet, test` | Реализовано, проверено в CI и принято 2026-12-29: ADR-0008 ([`0008-docs-asbuilt-check.md`](decisions/0008-docs-asbuilt-check.md)) и контракт приняты 2026-12-27 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md)); контракт сведён в [`openspec/specs/docs-asbuilt/spec.md`](../openspec/specs/docs-asbuilt/spec.md), bundle [`add-docs-asbuilt`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md) архивирован. Вызов `groundwork docs.asbuilt`; read-only, без LLM, сети, git, mtime, внешних команд и harness runtime; CLI, релизный пакет и набор CI jobs не меняются |
 | **`core-rules`** | Обязательный минимум обобщённых переносимых правил | каталог частей harness (`harness/core-rules/…`) | Реализовано в v0.4.0 (ADR-0002) |
 | **Agent adapters** | Нейтральный baseline и OpenCode-адаптер; честное описание ограничений | `harness/adapters/…`, `.opencode/` | Реализовано в v0.4.0 (ADR-0002) |
 | **`docs-links` setup skill** | Агентская настройка `docs.links` под проект: поиск семейств, черновик `profile.json`, запуск проверки и помощь с approval | `harness/docs-links/…` (Markdown + шаблон профиля), `.opencode/skills/docs-links/` | Реализовано в v0.4.0 (ADR-0002) |
@@ -188,8 +214,8 @@ groundwork
 планируется и отменено (ADR-0002). Внутренние пакеты (`internal/checks/docslinks`,
 `internal/checks/agentsstatic`, `internal/checks/docsconsistency`,
 `internal/checks/docsfreshness`, `internal/checks/adrstatus`,
-`internal/selfcheck`, `internal/profile`, `internal/links`, `internal/scope`,
-`internal/output`) остаются модульными, но
+`internal/checks/docsasbuilt`, `internal/selfcheck`, `internal/profile`,
+`internal/links`, `internal/scope`, `internal/output`) остаются модульными, но
 это внутренняя структура, а не публичный контракт отдельных бинарников.
 
 - `groundwork docs.links` — основной пользовательский сценарий проверки
@@ -215,6 +241,11 @@ groundwork
   подкоманда для проверки статусов и словаря ADR, цепочек замен, реестров
   решений и статусных утверждений по явному проектному конфигу. Read-only, без
   LLM, сети, git, mtime, внешних команд и зависимости от harness.
+- `groundwork docs.asbuilt` (реализовано и принято 2026-12-29, ADR-0008) —
+  подкоманда для проверки as-built ссылок на диапазоны строк по явному
+  проектному конфигу. Read-only, без LLM, сети, git, mtime, внешних команд и
+  зависимости от harness; цель читается как байты для подсчёта строк, смысл
+  ссылок не проверяется.
 
 ## Переносимый harness
 
@@ -395,6 +426,33 @@ canonical spec —
 bundle архивирован в
 [`openspec/changes/archive/2026-12-26-add-adr-status/`](../openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
 
+### Нужна только проверка `docs.asbuilt`
+
+Достаточно того же portable binary `groundwork` и явного проектного конфига
+(по умолчанию `.groundwork/docs-asbuilt.json`):
+
+```sh
+./groundwork docs.asbuilt --config path/to/docs-asbuilt.json
+```
+
+Проверка читает только конфиг, эффективный корень, объявленные документы и
+цели найденных ссылок; содержимое целей читается как байты для подсчёта строк
+и не исполняется. Она не зависит от harness, bootstrap, watcher, сети и git и
+не запускает внешние команды. Границы зафиксированы в ADR-0008
+([`decisions/0008-docs-asbuilt-check.md`](decisions/0008-docs-asbuilt-check.md),
+статус: принято); контракт bundle `add-docs-asbuilt` принят 2026-12-27
+([`contract-acceptance.md`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md)).
+Реализация добавлена 2026-12-29: подкоманда `docs.asbuilt`, пакет
+`internal/checks/docsasbuilt/`, тесты и fixtures, проектный конфиг
+`.groundwork/docs-asbuilt.json`, публичное описание
+[`docs/docs-asbuilt.md`](docs-asbuilt.md) и шаг `Check docs asbuilt` в
+существующем CI job `build, vet, test`. Поставка принята 2026-12-29; canonical
+spec —
+[`openspec/specs/docs-asbuilt/spec.md`](../openspec/specs/docs-asbuilt/spec.md),
+bundle архивирован в
+[`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md).
+Новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
+
 ### Нужен только `ci-watcher`
 
 Модуль `ci-watcher` можно взять/установить отдельно от остальных частей
@@ -427,8 +485,8 @@ docs/docs-links.md
 ## Границы независимости
 
 - Checks core (`groundwork`: `docs.links`, `agents.static`, `docs.consistency`,
-  `docs.freshness`, `adr.status`, `self-check`) не зависит от harness,
-  bootstrap-материалов, watcher или адаптеров.
+  `docs.freshness`, `adr.status`, `docs.asbuilt`, `self-check`) не зависит от
+  harness, bootstrap-материалов, watcher или адаптеров.
 - `agents.static` (реализовано) не зависит от harness runtime, OpenCode, сети
   или LLM; `canonical_source`, `markers`, `targets` и `references` задаются
   только проектным конфигом, а не значениями по умолчанию ядра.
@@ -445,6 +503,11 @@ docs/docs-links.md
   git, mtime и внешних команд; префиксы, словарь, ADR, реестры и статусные
   утверждения задаются только проектным конфигом, а содержимое целей ссылок
   реестра не читается и не исполняется.
+- `docs.asbuilt` (реализовано и принято 2026-12-29, ADR-0008) — read-only
+  подкоманда того же checks CLI без зависимости от harness runtime, сети, LLM,
+  git, mtime и внешних команд; объявленные документы, суффиксы источников и
+  корень задаются только проектным конфигом, а цели читаются как байты для
+  подсчёта строк.
 - Harness может вызывать checks CLI или watcher как отдельные процессы, но
   checks core не вызывает harness.
 - `groundwork-ci-watch` не зависит от bootstrap-инструкции; bootstrap может

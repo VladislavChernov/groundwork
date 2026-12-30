@@ -2,6 +2,63 @@
 
 ## Не выпущено
 
+### 2026-12-29
+
+- Реализована подкоманда `groundwork docs.asbuilt [--config] [--root]
+  [--output] [--pretty]` в существующем едином checks CLI без нового бинарника,
+  слоя, релизного артефакта или отдельного CI job. Конфиг
+  `groundwork-docs-asbuilt-config-v1` строго валидируется (UTF-8 JSON без BOM,
+  закрытые поля, уникальные члены, `root`, `documents` и `source_suffixes`);
+  по умолчанию используется `.groundwork/docs-asbuilt.json`, discovery и
+  встроенных предметных значений нет.
+- Реализованы preflight стадий CLI и защита `--output` от конфига →
+  конфиг (`config_unreadable`, `invalid_configuration`) → защита `--output` от
+  объявленных документов → корень (`root_invalid`) → чтение документов
+  (`input_unreadable`) → лексическое извлечение кандидатов ссылок
+  `<path>:<line>`/`<path>:<line>-<line>` → нормализация путей и защита
+  `--output` от целей → проверка существования обычного читаемого файла без
+  обхода символических ссылок и диапазона строк по `\n`. Findings (4):
+  `invalid_asbuilt_reference`, `missing_asbuilt_target`,
+  `unreadable_asbuilt_target`, `invalid_asbuilt_range`; errors (4):
+  `config_unreadable`, `invalid_configuration`, `root_invalid`,
+  `input_unreadable`.
+- Результат `groundwork-docs-asbuilt-result-v1` детерминирован: JSON с
+  `status`, `findings`, `errors`, `summary`, коды завершения `0`/`1`/`2`,
+  детерминированная сортировка, отсутствие временных меток, секретов и
+  машинных путей; `--output` пишется атомарно через временный файл-сосед.
+  Проверка read-only: без Markdown AST, code fences, LLM, сети, git, mtime,
+  внешних команд и зависимости от harness; смысл ссылок не проверяется.
+- Добавлены пакет `internal/checks/docsasbuilt/` с тестами и fixtures,
+  CLI-тесты `cmd/groundwork/docs_asbuilt_test.go`, проектный конфиг
+  `.groundwork/docs-asbuilt.json`, публичное описание
+  [`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
+  существующем CI job `build, vet, test`. Обновлены `README.md`,
+  `docs/architecture.md`, ADR-0008, `PROJECT.md`, `docs/concept.md`,
+  `docs/goals.md` и `openspec/project.md`.
+- Локальные проверки: `gofmt -l .` — пусто, `go vet ./...`, `go build ./...`
+  и `go test ./... -count=1` — успешно; dogfood `./bin/groundwork docs.asbuilt`
+  — `status: clean`, exit `0`; `agents.static`, `docs.consistency`,
+  `docs.freshness`, `adr.status` (8 ADR), `self-check` — успешно.
+- CI verification: PR #51, run `52509227721` (head `7236384`, повторный запуск
+  после отмен `bootstrap macos` без назначения runner) — все 14 jobs `success`,
+  включая `bootstrap macos` и шаг `Check docs asbuilt`; watcher —
+  `state: success`, exit `0`. Implementation review: первый проход —
+  `REQUEST-CHANGES` только по bookkeeping задачам 5/6 (evidence и отметки), без
+  поведенческих блокеров; после исправления evidence в `bde4ff1` повторный
+  review — `APPROVE-WITH-NITS`, блокеров нет (nits: пустые значения
+  `--config ""`/`--root ""`/`--output ""` трактуются как «не задано», TOCTOU
+  между `os.Lstat` и `os.ReadFile`, dogfood-тест проверяет `> 0`, а не точные
+  4/1).
+- CI verification на head `bde4ff1`: PR #51, push run `52516197047` (attempt 1)
+  и PR run `52516207305` (attempt 2 после отмены `bootstrap macos`) — все 14
+  jobs `success`, watcher — `state: success`, exit `0`.
+- Финальная приёмка поставки `docs.asbuilt` получена 2026-12-29: delta
+  сведена в
+  [`openspec/specs/docs-asbuilt/spec.md`](openspec/specs/docs-asbuilt/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md);
+  статус `docs.asbuilt` переведён в `implemented` в статусных документах.
+
 ### 2026-12-27
 
 - Интегрированы подтверждённые исправления senior+ ревью и двух review-bundle
