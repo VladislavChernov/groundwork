@@ -830,7 +830,7 @@ func TestDocsFreshnessDogfoodConfig(t *testing.T) {
 		SourcesChecked:           3,
 		HeaderClaimsChecked:      3,
 		NavigationTablesChecked:  2,
-		NavigationTargetsChecked: 4,
+		NavigationTargetsChecked: 5,
 		FindingCount:             0,
 		ErrorCount:               0,
 	}

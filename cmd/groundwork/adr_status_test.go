@@ -879,10 +879,10 @@ func TestADRStatusDogfoodConfig(t *testing.T) {
 	}
 	wantSummary := adrStatusCLISummary{
 		ScanComplete:           true,
-		ADRsChecked:            8,
+		ADRsChecked:            9,
 		SupersededADRsChecked:  0,
 		RegistriesChecked:      1,
-		RegistryEntriesChecked: 8,
+		RegistryEntriesChecked: 9,
 		StatusClaimsChecked:    3,
 		FindingCount:           0,
 		ErrorCount:             0,
