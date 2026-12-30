@@ -43,6 +43,14 @@
   `SHA256SUMS`; распакованный Windows-архив прошёл `groundwork.exe version`
   (`groundwork 0.5.0`, exit `0`) и `verify-standalone.sh` (`windows binaries
   work without installed harness`, exit `0`).
-- [ ] 6. Опубликовать release record, обновить статус на опубликованный,
-  архивировать release bundle и пройти финальный CI. Evidence: заполнить датой
-  публикации, путём архива и runs.
+- [x] 6. Опубликовать release record, обновить статус на опубликованный,
+  архивировать release bundle и пройти финальный CI. Evidence: GitHub Release
+  опубликован 2026-12-30T10:50:51Z, статус в `CHANGELOG.md`, `README.md`,
+  `PROJECT.md`, `openspec/project.md`, `docs/concept.md`, `docs/goals.md` и
+  release record обновлён на «опубликован»; release bundle перенесён в
+  `openspec/changes/archive/2026-12-30-add-release-v0.5.0/`; tag push run
+  `52734506481` для `v0.5.0` (`aae144e`) — completed success; publish PR #54
+  verify run `52734995754` для commit
+  `c6dbc6bfdce015a9b29bb06ea6ad60bc50a43e95` (attempt 3 после отмены
+  зависшего в очереди `bootstrap macos` и `rerun-failed-jobs`) — watcher
+  `success` (exit `0`), все 14 jobs успешны.
