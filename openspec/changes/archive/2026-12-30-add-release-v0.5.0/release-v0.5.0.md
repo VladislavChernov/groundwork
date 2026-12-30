@@ -1,10 +1,16 @@
 # Релиз v0.5.0
 
-**Статус:** подготовлен к публикации; CI evidence и артефакты подтверждены
+**Статус:** опубликован; финальная приёмка поставки `docs.asbuilt` получена
+2026-12-29
 **Версия:** `0.5.0` (из `VERSION`)
 **Дата подготовки:** 2026-12-30
-**Tag:** будет создан после merge evidence PR
+**Tag:** [`v0.5.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0)
+**Коммит tag:** `aae144e49f318aedf794cdc25a0f69eef1d46256`
 **Коммит сборки (release push run):** `4280458ee95139666b3f66aab8529e1d2f067d50`
+
+Tag указывает на merge-коммит evidence-PR #53; финальные релизные ассеты
+собраны push-run в `main` для merge-коммита PR #52 (`4280458`). Разница между
+коммитами — только release record, evidence и документация.
 
 ## Состав
 
@@ -43,8 +49,17 @@ watcher `groundwork-ci-watch` со состоянием `success` (exit `0`), в
 [`52732138519`](https://github.com/VladislavChernov/groundwork/actions/runs/52732138519)
 для merge-коммита `4280458ee95139666b3f66aab8529e1d2f067d50` (attempt 2 после
 отмены зависшего в очереди `bootstrap macos` и `rerun-failed-jobs`) завершён
-watcher `groundwork-ci-watch` со состоянием `success` (exit `0`). Во всех
-перечисленных run все 14 jobs успешны:
+watcher `groundwork-ci-watch` со состоянием `success` (exit `0`).
+
+Evidence PR #53:
+https://github.com/VladislavChernov/groundwork/pull/53
+
+Verify run
+[`52733450951`](https://github.com/VladislavChernov/groundwork/actions/runs/52733450951)
+для commit `7d64ca9ac3560b5bfc608770d69c3730c359c958` (PR head, attempt 2
+после отмены зависшего в очереди `bootstrap macos` и `rerun-failed-jobs`)
+завершён watcher `groundwork-ci-watch` со состоянием `success` (exit `0`). Во
+всех перечисленных run все 14 jobs успешны:
 
 | Job | Результат |
 |---|---|
@@ -108,5 +123,18 @@ exit `0`).
 - Финальная приёмка поставки `docs.asbuilt` получена пользователем 2026-12-29
   формулировкой: «1. поставку принимаю. выпускай.»; этой же формулировкой
   поручён выпуск релиза `v0.5.0`.
-- Публикация tag и GitHub Release, архивирование release bundle и финальные
-  статусы будут заполнены после выполнения release tasks.
+- Tag `v0.5.0` создан на merge-коммите evidence-PR #53
+  `aae144e49f318aedf794cdc25a0f69eef1d46256` и запушен в `origin`.
+- GitHub Release `groundwork v0.5.0` опубликован 2026-12-30:
+  https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0.
+- Загружены 7 ассетов: 6 архивов и `SHA256SUMS`; размеры и SHA-256 совпадают
+  с таблицей release push run `52732138519`.
+- Все ассеты скачаны по `browser_download_url`; контрольные суммы 6/6 совпали
+  с опубликованным `SHA256SUMS`. Распакованный Windows-архив прошёл
+  `groundwork.exe version` (`groundwork 0.5.0`) и `verify-standalone.sh`
+  (`windows binaries work without installed harness`, exit `0`).
+- Delta specs поставок `docs.asbuilt`, `agents.static`, `docs.consistency`,
+  `docs.freshness` и `adr.status` сведены в канонические `openspec/specs/`;
+  их bundles архивированы ранее.
+- Release bundle перенесён в
+  `openspec/changes/archive/2026-12-30-add-release-v0.5.0/`.

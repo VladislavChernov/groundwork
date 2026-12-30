@@ -2,11 +2,17 @@
 
 ## 0.5.0 — 2026-12-30
 
-Релиз v0.5.0 подготовлен: версия `0.5.0` включает принятую поставку
-`docs.asbuilt`, поставки `agents.static`, `docs.consistency`, `docs.freshness`
-и `adr.status`, а также интегрированные исправления review. Публикация tag и
-GitHub Release, а также финальная запись о результатах CI будут добавлены после
-merge release PR и подтверждения release evidence.
+Релиз опубликован:
+https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0.
+
+Tag `v0.5.0` указывает на `aae144e` (merge evidence-PR #53); ассеты собраны
+push-run `52732138519` из `4280458` (merge PR #52), разница — только release
+record, evidence и документация. Verify CI прошёл все 14 jobs, включая
+`release-package`, `release-verify` и bootstrap-матрицу Linux/Windows/macOS.
+Опубликованы 6 архивов и `SHA256SUMS`; скачанные ассеты сверены с
+контрольными суммами (6/6). Финальная приёмка поставки `docs.asbuilt` получена
+2026-12-29; release bundle перенесён в
+`openspec/changes/archive/2026-12-30-add-release-v0.5.0/`.
 
 ### 2026-12-29
 

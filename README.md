@@ -21,11 +21,13 @@ read-only проверкой as-built ссылок на диапазоны ст�
 
 ## Статус
 
-- Релиз `v0.5.0` подготовлен: версия `0.5.0` включает принятую поставку
-  `docs.asbuilt`, а также `agents.static`, `docs.consistency`,
+- Релиз `v0.5.0` опубликован 2026-12-30: версия `0.5.0` включает принятую
+  поставку `docs.asbuilt`, а также `agents.static`, `docs.consistency`,
   `docs.freshness`, `adr.status` и интегрированные исправления review.
-  Публикация tag и GitHub Release будет добавлена после merge release PR и
-  подтверждения CI evidence.
+  GitHub Release:
+  [`v0.5.0`](https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0)
+  — 6 архивов и `SHA256SUMS`; сборка — push run `52732138519` (merge PR #52
+  `4280458`, все 14 jobs зелёные); tag `v0.5.0` указывает на `aae144e`.
 - Реализация v0.4.0 проверена в GitHub Actions: `gofmt`, `go vet`,
   `go test ./...`, self-check, валидация каталога частей, кросс-сборка двух
   бинарников под 6 целей, проверка релизных архивов и bootstrap-матрица

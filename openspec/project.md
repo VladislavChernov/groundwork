@@ -27,9 +27,11 @@ gate), отдельный настраиваемый бинарник `groundwor
 Linux/Windows/macOS. Компиляция и verification выполняются в GitHub Actions
 (`gofmt`, `go vet`, `go test`, self-check, валидация каталога и конфига,
 кросс-сборка, проверка архивов); локальный Go для этого не требуется. Релиз
-`v0.5.0` подготовлен: он включает принятую поставку `docs.asbuilt`; публикация
-tag и GitHub Release будет добавлена после merge release PR и подтверждения CI
-evidence.
+`v0.5.0` опубликован 2026-12-30: tag `v0.5.0` (`aae144e`), GitHub Release
+https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0 — 6 архивов
+и `SHA256SUMS`; сборка — push run `52732138519` (`4280458`, PR #52), все 14 jobs
+зелёные; release bundle перенесён в
+`openspec/changes/archive/2026-12-30-add-release-v0.5.0/`.
 
 Change bundle `add-portable-harness` реализован, прошёл CI verification
 (PR #42, PR #43 и push-прогоны в `main`, все 14 jobs зелёные) и принят

@@ -133,13 +133,17 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
 
 Актуально на 2026-12-30.
 
-- Релиз `v0.5.0` подготовлен: версия `0.5.0` включает checks CLI `groundwork`
-  с `docs.links`, `agents.static`, `docs.consistency`, `docs.freshness`,
-  `adr.status`, `docs.asbuilt` и `self-check`, переносимый harness с каталогом
-  частей и bootstrap-матрицей, отдельный `groundwork-ci-watch`, шесть целей
-  сборки, release-архивы и `SHA256SUMS`. Публикация tag и GitHub Release будет
-  добавлена после merge release PR и подтверждения CI evidence; ранее
-  опубликован `v0.4.0`.
+- Релиз `v0.5.0` опубликован 2026-12-30: версия `0.5.0` включает checks CLI
+  `groundwork` с `docs.links`, `agents.static`, `docs.consistency`,
+  `docs.freshness`, `adr.status`, `docs.asbuilt` и `self-check`, переносимый
+  harness с каталогом частей и bootstrap-матрицей, отдельный
+  `groundwork-ci-watch`, шесть целей сборки, release-архивы и `SHA256SUMS`.
+  Tag `v0.5.0` указывает на `aae144e`; GitHub Release
+  https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0 содержит
+  6 архивов и `SHA256SUMS`; сборка — push run `52732138519` (`4280458`), все
+  14 jobs зелёные; release bundle перенесён в
+  `openspec/changes/archive/2026-12-30-add-release-v0.5.0/`. Ранее опубликован
+  `v0.4.0`.
 - `docs.links` — `implemented`: profile-defined структурные ссылки, approval
   bindings, стабильный JSON и exit codes. Контракт —
   [`openspec/specs/docs-links/spec.md`](openspec/specs/docs-links/spec.md).

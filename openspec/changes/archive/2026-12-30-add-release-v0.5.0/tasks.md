@@ -27,11 +27,22 @@
   `groundwork 0.5.0` (exit `0`); `verify-standalone.sh` на распакованном
   Windows-архиве — `windows binaries work without installed harness` (exit `0`);
   размеры и SHA-256 всех архивов — в таблице `release-v0.5.0.md`.
-- [ ] 4. Зафиксировать asset evidence в release record отдельным PR и пройти
-  CI. Evidence: заполнить номером evidence PR, merge-коммитом и runs.
-- [ ] 5. Создать tag `v0.5.0` на evidence-коммите и GitHub Release с 6 архивами
-  и `SHA256SUMS`; проверить скачанные ассеты. Evidence: заполнить URL tag,
-  release и результатами сверки.
+- [x] 4. Зафиксировать asset evidence в release record отдельным PR и пройти
+  CI. Evidence: PR #53, merge-коммит
+  `aae144e49f318aedf794cdc25a0f69eef1d46256`; PR verify run `52733450951`
+  для commit `7d64ca9ac3560b5bfc608770d69c3730c359c958` (attempt 2 после
+  отмены зависшего в очереди `bootstrap macos` и `rerun-failed-jobs`) —
+  watcher `success` (exit `0`), все 14 jobs успешны.
+- [x] 5. Создать tag `v0.5.0` на evidence-коммите и GitHub Release с 6 архивами
+  и `SHA256SUMS`; проверить скачанные ассеты. Evidence: tag `v0.5.0`
+  указывает на `aae144e49f318aedf794cdc25a0f69eef1d46256`; GitHub Release
+  `groundwork v0.5.0` опубликован 2026-12-30T10:50:51Z:
+  https://github.com/VladislavChernov/groundwork/releases/tag/v0.5.0 — 7
+  ассетов (6 архивов и `SHA256SUMS`); все ассеты скачаны по
+  `browser_download_url`, контрольные суммы 6/6 совпали с опубликованным
+  `SHA256SUMS`; распакованный Windows-архив прошёл `groundwork.exe version`
+  (`groundwork 0.5.0`, exit `0`) и `verify-standalone.sh` (`windows binaries
+  work without installed harness`, exit `0`).
 - [ ] 6. Опубликовать release record, обновить статус на опубликованный,
   архивировать release bundle и пройти финальный CI. Evidence: заполнить датой
   публикации, путём архива и runs.
