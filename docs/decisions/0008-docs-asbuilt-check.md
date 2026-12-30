@@ -252,7 +252,7 @@ findings — по `path`, `line`, `column`, `kind`, `target` (`null` раньш�
   проектным конфигом `.groundwork/docs-asbuilt.json`, без нового бинарника,
   слоя, релизного артефакта или CI job) и дал contract acceptance bundle
   `add-docs-asbuilt` до начала реализации; решение зафиксировано в
-  [`contract-acceptance.md`](../../openspec/changes/add-docs-asbuilt/contract-acceptance.md).
+  [`contract-acceptance.md`](../../openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md).
   На момент принятия реализация не начата; CLI, релизный пакет и набор CI jobs
   не менялись.
 - 2026-12-29 реализация добавлена в существующий `groundwork`: подкоманда
@@ -260,9 +260,19 @@ findings — по `path`, `line`, `column`, `kind`, `target` (`null` раньш�
   `internal/checks/docsasbuilt/`, тесты и fixtures, проектный конфиг
   `.groundwork/docs-asbuilt.json`, публичное описание
   [`docs/docs-asbuilt.md`](../../docs/docs-asbuilt.md) и шаг
-  `Check docs asbuilt` в существующем CI job `build, vet, test`. Статус
-  `docs.asbuilt` остаётся `accepted` до финальной приёмки поставки и
-  архивирования bundle `add-docs-asbuilt`.
+  `Check docs asbuilt` в существующем CI job `build, vet, test`.
+  Implementation review выявил только bookkeeping-замечания по evidence в
+  задачах 5/6 (исправлены в `bde4ff1`), повторный review —
+  `APPROVE-WITH-NITS`, блокеров нет. CI verification пройдена (PR #51, push
+  run `52516197047` и PR run `52516207305`, head `bde4ff1`, attempt 2 после
+  отмены `bootstrap macos`; все 14 jobs `success`; watcher —
+  `state: success`, exit `0`).
+- Финальная приёмка поставки получена 2026-12-29 после зелёного CI evidence,
+  review fix и сведения delta: каноническая спецификация —
+  [`openspec/specs/docs-asbuilt/spec.md`](../../openspec/specs/docs-asbuilt/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](../../openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md);
+  статус `docs.asbuilt` в статусных документах — `implemented`.
 - Изменение остаётся подкомандой существующего `groundwork`: без нового
   бинарника, harness-части, release-артефакта и без изменения состава 14 CI
   jobs или `.groundwork/ci-watch.json`.

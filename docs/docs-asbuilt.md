@@ -2,8 +2,14 @@
 
 **Статус ADR-0008:** принято
 
-> **Статус: `accepted` — ADR-0008 и контракт приняты 2026-12-27, реализация
-> добавлена 2026-12-29; финальная приёмка поставки не получена.**
+> **Статус: `implemented` — ADR-0008 и контракт приняты 2026-12-27,
+> поставка принята 2026-12-29.**
+> Implementation review выявил только bookkeeping-замечания по evidence в
+> задачах 5/6 (исправлены в `bde4ff1`), повторный review —
+> `APPROVE-WITH-NITS`, блокеров нет.
+> CI verification: PR #51, push run `52516197047` и PR run `52516207305`
+> (head `bde4ff1`, attempt 2 после отмены `bootstrap macos`); все 14 jobs
+> `success`, включая `bootstrap macos`; watcher — `state: success`, exit `0`.
 > Подкоманда `groundwork docs.asbuilt` входит в единый checks CLI и проверяет
 > объявленные as-built ссылки на диапазоны строк: путь цели должен
 > нормализоваться под эффективный корень и указывать на существующий обычный
@@ -11,10 +17,11 @@
 > ADR-0008
 > ([`decisions/0008-docs-asbuilt-check.md`](decisions/0008-docs-asbuilt-check.md))
 > и [`architecture.md`](architecture.md); принятый контракт зафиксирован в
-> [`contract-acceptance.md`](../openspec/changes/add-docs-asbuilt/contract-acceptance.md),
-> активный bundle изменения —
-> [`openspec/changes/add-docs-asbuilt/`](../openspec/changes/add-docs-asbuilt/proposal.md).
-> Каноническая спецификация будет создана после финальной приёмки поставки.
+> [`contract-acceptance.md`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md),
+> bundle изменения архивирован в
+> [`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md).
+> Каноническая спецификация —
+> [`openspec/specs/docs-asbuilt/spec.md`](../openspec/specs/docs-asbuilt/spec.md).
 
 `docs.asbuilt` — read-only проверка: она не генерирует и не исправляет файлы,
 не меняет документы и исходники, не исполняет содержимое выбранных файлов, не
@@ -381,6 +388,7 @@ job, бинарник, релизный артефакт или изменени
 |---|---|
 | Архитектура | `docs/architecture.md` |
 | ADR-0008 | `docs/decisions/0008-docs-asbuilt-check.md` |
-| Активный bundle `add-docs-asbuilt` | `openspec/changes/add-docs-asbuilt/proposal.md` |
-| Контракт `docs.asbuilt` | `openspec/changes/add-docs-asbuilt/contract-acceptance.md` |
-| Delta-спецификация `docs.asbuilt` | `openspec/changes/add-docs-asbuilt/specs/docs-asbuilt/spec.md` |
+| Каноническая спецификация `docs.asbuilt` | `openspec/specs/docs-asbuilt/spec.md` |
+| Контракт `docs.asbuilt` | `openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md` |
+| Архив bundle `add-docs-asbuilt` | `openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md` |
+| Delta-спецификация `docs.asbuilt` | `openspec/changes/archive/2026-12-29-add-docs-asbuilt/specs/docs-asbuilt/spec.md` |

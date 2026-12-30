@@ -3,14 +3,17 @@
 Architecture context: change добавляет подкоманду в существующий checks CLI и
 вводит границу read-only проверки as-built ссылок на диапазоны строк
 источников без нового бинарника, слоя или runtime-зависимости. Архитектурный
-SSOT — [`docs/architecture.md`](../../../docs/architecture.md), решение —
+SSOT — [`docs/architecture.md`](../../../../docs/architecture.md), решение —
 ADR-0008
-([`docs/decisions/0008-docs-asbuilt-check.md`](../../../docs/decisions/0008-docs-asbuilt-check.md),
+([`docs/decisions/0008-docs-asbuilt-check.md`](../../../../docs/decisions/0008-docs-asbuilt-check.md),
 статус: принято). Это следующий срез выбранного пути развития полного
-anti-drift toolkit ([`docs/goals.md`](../../../docs/goals.md)). ADR-0008 и
+anti-drift toolkit ([`docs/goals.md`](../../../../docs/goals.md)). ADR-0008 и
 границы подтверждены пользователем, contract acceptance получен 2026-12-27
-([`contract-acceptance.md`](contract-acceptance.md)); на момент принятия
-реализация не начата, CLI, релизный пакет и набор CI jobs не менялись.
+([`contract-acceptance.md`](contract-acceptance.md)); реализация добавлена
+2026-12-29, проверена в CI и прошла implementation review; финальная приёмка
+поставки получена 2026-12-29, delta сведена в
+[`openspec/specs/docs-asbuilt/spec.md`](../../../specs/docs-asbuilt/spec.md),
+bundle перенесён в архив.
 
 ## Почему
 

@@ -72,19 +72,25 @@
   [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md);
   статус — `implemented`. Новый бинарник, слой, релизный артефакт и набор CI
   jobs не вводятся.
-- `docs.asbuilt` — `accepted`: ADR-0008
+- `docs.asbuilt` — `implemented`: ADR-0008
   ([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
-  статус: принято) и контракт bundle
-  [`add-docs-asbuilt`](openspec/changes/add-docs-asbuilt/proposal.md) приняты
-  2026-12-27
-  ([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md)).
+  статус: принято) и контракт bundle `add-docs-asbuilt` приняты 2026-12-27
+  ([`contract-acceptance.md`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md)).
   Реализация добавлена 2026-12-29 в единый `groundwork`: подкоманда
   `docs.asbuilt`, пакет `internal/checks/docsasbuilt/`, тесты и fixtures,
   проектный конфиг `.groundwork/docs-asbuilt.json`, публичное описание
   [`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
-  существующем CI job `build, vet, test`. Финальная приёмка поставки ещё не
-  получена; новый бинарник, слой, релизный артефакт и набор CI jobs не
-  вводятся.
+  существующем CI job `build, vet, test`. Implementation review выявил только
+  bookkeeping-замечания по evidence в задачах 5/6 (исправлены в `bde4ff1`),
+  повторный review — `APPROVE-WITH-NITS`, блокеров нет. CI verification
+  пройдена (PR #51, push run `52516197047` и PR run `52516207305`, head
+  `bde4ff1`, attempt 2 после отмены `bootstrap macos`; все 14 jobs `success`;
+  watcher — `state: success`, exit `0`), финальная приёмка поставки получена
+  2026-12-29: delta сведена в
+  [`openspec/specs/docs-asbuilt/spec.md`](openspec/specs/docs-asbuilt/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md).
+  Новый бинарник, слой, релизный артефакт и набор CI jobs не вводятся.
 - Пользовательский runtime поставляется как portable binaries: устанавливать
   Go, Python, Docker, Node, `curl` или `jq` не требуется. Hooks и harness-скрипты
   используют POSIX `sh`, включая `sh` из Git for Windows.
@@ -135,15 +141,18 @@ bundle перенесён в
 [`openspec/specs/adr-status/spec.md`](openspec/specs/adr-status/spec.md), bundle
 перенесён в
 [`openspec/changes/archive/2026-12-26-add-adr-status/`](openspec/changes/archive/2026-12-26-add-adr-status/proposal.md).
-`docs.asbuilt` — `accepted`: ADR-0008
+`docs.asbuilt` — `implemented`: ADR-0008
 ([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
-статус: принято) и контракт bundle
-[`add-docs-asbuilt`](openspec/changes/add-docs-asbuilt/proposal.md) приняты
-2026-12-27
-([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md));
+статус: принято) и контракт bundle `add-docs-asbuilt` приняты 2026-12-27
+([`contract-acceptance.md`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md));
 реализация добавлена 2026-12-29 (подкоманда, конфиг, тесты, fixtures,
-[`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг CI), финальная приёмка
-поставки ещё не получена. Остальные две проверки (`gate`,
+[`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг CI), CI verification
+пройдена (PR #51, run `52516207305`, все 14 jobs `success`), финальная приёмка
+поставки получена 2026-12-29; каноническая спецификация —
+[`openspec/specs/docs-asbuilt/spec.md`](openspec/specs/docs-asbuilt/spec.md),
+bundle перенесён в
+[`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md).
+Остальные две проверки (`gate`,
 `instrument check`) запланированы. Контракт `agents.static` принят
 пользователем 2026-12-22
 (ADR-0003, bundle

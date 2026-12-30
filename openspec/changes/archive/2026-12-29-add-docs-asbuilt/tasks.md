@@ -5,7 +5,7 @@
 документационное ревью проведено 2026-12-27 до contract acceptance;
 реализация добавлена 2026-12-29. Задачи 3–14 закрыты локальной проверкой и
 CI verification; implementation review завершён (`APPROVE-WITH-NITS`);
-впереди финальная приёмка поставки (task 15). Отметка `[x]` ставится только
+финальная приёмка поставки получена 2026-12-29. Отметка `[x]` ставится только
 после проверенного выполнения с указанным evidence.
 
 ## Документационное ревью и контракт
@@ -363,7 +363,7 @@ CI verification; implementation review завершён (`APPROVE-WITH-NITS`);
 
 ## Финальная приёмка и архивирование
 
-- [ ] 15. После зелёного CI провести implementation review и получить
+- [x] 15. После зелёного CI провести implementation review и получить
   отдельную явную финальную приёмку поставки пользователем; затем свести delta
   в каноническую `openspec/specs/docs-asbuilt/spec.md`, перенести полный
   bundle в `openspec/changes/archive/YYYY-MM-DD-add-docs-asbuilt/`, перевести
@@ -374,3 +374,30 @@ CI verification; implementation review завершён (`APPROVE-WITH-NITS`);
   implementation review, ссылкой на каноническую спецификацию, путём архива,
   обновлёнными статусами и CI evidence. Выпуск `v0.5.0` и merge в `main`
   выполняются только по отдельному решению пользователя.
+  Evidence: implementation review выполнен до финальной приёмки: первый проход
+  — `REQUEST-CHANGES` только по bookkeeping задачам 5/6 (evidence и отметки), без
+  поведенческих блокеров; после исправления evidence в `bde4ff1` повторный
+  review — `APPROVE-WITH-NITS`, блокеров нет; неблокирующие nits: пустые
+  значения `--config ""`/`--root ""`/`--output ""` трактуются как «не задано»,
+  TOCTOU между `os.Lstat` и `os.ReadFile`, dogfood-тест проверяет `> 0`, а не
+  точные 4/1. CI verification: PR #51, push run `52516197047` (head `bde4ff1`,
+  attempt 1) и PR run `52516207305` (head `bde4ff1`, attempt 2 после отмены
+  `bootstrap macos` без назначения runner) — все 14 jobs `success`; watcher на
+  head `bde4ff1` — `state: success`, exit `0`. Финальная приёмка поставки
+  получена пользователем 2026-12-29 формулировкой: «1. поставку принимаю.
+  выпускай.». Delta сведена в каноническую спецификацию
+  [`openspec/specs/docs-asbuilt/spec.md`](../../../specs/docs-asbuilt/spec.md)
+  (`# Спецификация: docs-asbuilt`, `## Requirements`); полный bundle перенесён
+  в
+  [`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](proposal.md);
+  заголовки и относительные ссылки архивных `proposal.md`, `design.md`,
+  `contract-acceptance.md` и delta spec актуализированы. Статус `docs.asbuilt`
+  переведён в `implemented` (принято 2026-12-29) в `PROJECT.md`, `README.md`,
+  `CHANGELOG.md`, `docs/architecture.md`, `docs/concept.md`, `docs/goals.md`,
+  `docs/docs-asbuilt.md`, `docs/decisions/0008-docs-asbuilt-check.md` и
+  `openspec/project.md`; ссылки на активный bundle заменены ссылками на
+  каноническую спецификацию и архив. Локальные проверки после правок:
+  `docs.freshness`, `docs.consistency`, `adr.status` (8 ADR, 8 записей),
+  `docs.asbuilt` (`status: clean`, 4 документа, 1 ссылка), `agents.static`,
+  `self-check` (15 cases) — exit `0`; относительные ссылки разрешаются, LF/no
+  BOM и машинных путей нет.

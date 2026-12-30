@@ -217,20 +217,28 @@ ADR/bundle, `accepted` — зафиксированного contract acceptance,
   [`openspec/changes/archive/2026-12-27-fix-senior-review-findings/`](openspec/changes/archive/2026-12-27-fix-senior-review-findings/proposal.md)
   и
   [`openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/`](openspec/changes/archive/2026-12-27-fix-ciwatch-response-and-report-persistence/proposal.md).
-- `docs.asbuilt` — `accepted`: ADR-0008
+- `docs.asbuilt` — `implemented`: ADR-0008
   ([`docs/decisions/0008-docs-asbuilt-check.md`](docs/decisions/0008-docs-asbuilt-check.md),
-  статус: принято) и контракт OpenSpec bundle
-  [`add-docs-asbuilt`](openspec/changes/add-docs-asbuilt/proposal.md) приняты
+  статус: принято) и контракт OpenSpec bundle `add-docs-asbuilt` приняты
   2026-12-27
-  ([`contract-acceptance.md`](openspec/changes/add-docs-asbuilt/contract-acceptance.md)).
+  ([`contract-acceptance.md`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md)).
   Граница — read-only проверка as-built ссылок на диапазоны строк по явному
   проектному конфигу; смысл ссылок не проверяется. Реализация добавлена
   2026-12-29 в единый `groundwork`: подкоманда `docs.asbuilt`, пакет
   `internal/checks/docsasbuilt/`, тесты и fixtures, проектный конфиг
   `.groundwork/docs-asbuilt.json`, публичное описание
   [`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
-  существующем CI job `build, vet, test`. Финальная приёмка поставки ещё не
-  получена; новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
+  существующем CI job `build, vet, test`. Implementation review выявил только
+  bookkeeping-замечания по evidence в задачах 5/6 (исправлены в `bde4ff1`),
+  повторный review — `APPROVE-WITH-NITS`, блокеров нет. CI verification
+  пройдена (PR #51, push run `52516197047` и PR run `52516207305`, head
+  `bde4ff1`, attempt 2 после отмены `bootstrap macos`; все 14 jobs `success`;
+  watcher — `state: success`, exit `0`), финальная приёмка поставки получена
+  2026-12-29. Контракт —
+  [`openspec/specs/docs-asbuilt/spec.md`](openspec/specs/docs-asbuilt/spec.md);
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md).
+  Новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
 - Остальные исходные проверки — `planned`: `gate`, `instrument check`. Порядок
   и детали — в [`docs/goals.md`](docs/goals.md).
 - `candidate`: aggregate `groundwork check`, публичный Go-библиотечный API,

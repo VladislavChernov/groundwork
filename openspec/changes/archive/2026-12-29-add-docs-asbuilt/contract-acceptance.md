@@ -2,7 +2,7 @@
 
 **Дата:** 2026-12-27
 **Решение:** принято пользователем до реализации
-**Финальная приёмка поставки:** не получена
+**Финальная приёмка поставки:** подтверждена пользователем 2026-12-29
 
 ## Подтверждение пользователя
 
@@ -13,7 +13,11 @@
 момент решения реализация (tasks 3–15) не начиналась; CLI-команда, проектный
 конфиг, код, fixtures, тесты и публичное описание ещё не были добавлены.
 Contract acceptance зафиксирован до реализации. Финальная приёмка поставки
-потребуется отдельно после implementation review и зелёного CI.
+получена 2026-12-29 формулировкой: «1. поставку принимаю. выпускай.». После
+этого delta сведена в
+[`openspec/specs/docs-asbuilt/spec.md`](../../../specs/docs-asbuilt/spec.md),
+bundle перенесён в
+[`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](proposal.md).
 
 ## Принятые границы
 
@@ -112,7 +116,8 @@ Contract acceptance зафиксирован до реализации. Фина
 
 ## Ссылки
 
-- ADR-0008: [`docs/decisions/0008-docs-asbuilt-check.md`](../../../docs/decisions/0008-docs-asbuilt-check.md)
+- ADR-0008: [`docs/decisions/0008-docs-asbuilt-check.md`](../../../../docs/decisions/0008-docs-asbuilt-check.md)
+- Каноническая спецификация: [`openspec/specs/docs-asbuilt/spec.md`](../../../specs/docs-asbuilt/spec.md)
 - Delta-контракт: [`specs/docs-asbuilt/spec.md`](specs/docs-asbuilt/spec.md)
 - Design: [`design.md`](design.md)
 - Proposal: [`proposal.md`](proposal.md)

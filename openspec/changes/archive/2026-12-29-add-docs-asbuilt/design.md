@@ -1,13 +1,15 @@
 # Design: проверка as-built ссылок на диапазоны строк `docs.asbuilt`
 
 Architecture context: граница принята ADR-0008
-([`docs/decisions/0008-docs-asbuilt-check.md`](../../../docs/decisions/0008-docs-asbuilt-check.md),
+([`docs/decisions/0008-docs-asbuilt-check.md`](../../../../docs/decisions/0008-docs-asbuilt-check.md),
 статус: принято) и отражена в
-[`docs/architecture.md`](../../../docs/architecture.md). Этот design
-описывает принятое поведение: contract acceptance получен 2026-12-27
-([`contract-acceptance.md`](contract-acceptance.md)); реализация не начата,
-каноническая спецификация не создана, bundle активен
-([`proposal.md`](proposal.md), [`specs/docs-asbuilt/spec.md`](specs/docs-asbuilt/spec.md)).
+[`docs/architecture.md`](../../../../docs/architecture.md). Этот design
+описывает принятое поведение после contract acceptance 2026-12-27
+([`contract-acceptance.md`](contract-acceptance.md)), реализации и проверки
+в CI; финальная приёмка поставки получена 2026-12-29. Каноническая
+спецификация —
+[`openspec/specs/docs-asbuilt/spec.md`](../../../specs/docs-asbuilt/spec.md);
+bundle перенесён в архив.
 
 ## Границы решения
 

@@ -40,9 +40,8 @@ Change bundle `add-portable-harness` реализован, прошёл CI verif
 `docs/concept.md`; детальная карта проверок и их статусов — в `docs/goals.md`.
 Выбран путь развития полного anti-drift toolkit; из восьми исходных проверок
 реализованы и приняты `docs.links`, `agents.static`, `docs.consistency`,
-`docs.freshness` и `adr status`; для `docs.asbuilt` контракт принят 2026-12-27,
-реализация добавлена 2026-12-29 и ожидает финальной приёмки поставки;
-остальные две проверки (`gate`, `instrument check`) запланированы. Для `docs.freshness`
+`docs.freshness`, `adr status` и `docs.asbuilt`; остальные две проверки
+(`gate`, `instrument check`) запланированы. Для `docs.freshness`
 контракт принят 2026-12-24
 ([`contract-acceptance.md`](../openspec/changes/archive/2026-12-25-add-docs-freshness/contract-acceptance.md),
 ADR-0006), реализация проверена в CI (run `51770214927`, head `82e82a4`, все
@@ -55,18 +54,25 @@ jobs зелёные, включая `bootstrap macos`), финальная пр�
 [`openspec/specs/adr-status/spec.md`](specs/adr-status/spec.md), bundle
 перенесён в `openspec/changes/archive/2026-12-26-add-adr-status/`.
 
-`docs.asbuilt` — `accepted`: ADR-0008
+`docs.asbuilt` — `implemented`: ADR-0008
 ([`0008-docs-asbuilt-check.md`](../docs/decisions/0008-docs-asbuilt-check.md),
-статус: принято) и контракт OpenSpec bundle
-[`add-docs-asbuilt`](../openspec/changes/add-docs-asbuilt/proposal.md) приняты
+статус: принято) и контракт OpenSpec bundle `add-docs-asbuilt` приняты
 2026-12-27
-([`contract-acceptance.md`](../openspec/changes/add-docs-asbuilt/contract-acceptance.md)).
+([`contract-acceptance.md`](../openspec/changes/archive/2026-12-29-add-docs-asbuilt/contract-acceptance.md)).
 Реализация добавлена 2026-12-29 в единый `groundwork`: подкоманда
 `docs.asbuilt`, пакет `internal/checks/docsasbuilt/`, тесты и fixtures, проектный
 конфиг `.groundwork/docs-asbuilt.json`, публичное описание
 [`docs/docs-asbuilt.md`](../docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
-существующем CI job `build, vet, test`. Финальная приёмка поставки ещё не
-получена; новый бинарник, слой, релизный пакет и набор CI jobs не вводятся.
+существующем CI job `build, vet, test`. Implementation review выявил только
+bookkeeping-замечания по evidence в задачах 5/6 (исправлены в `bde4ff1`);
+повторный review — `APPROVE-WITH-NITS`, блокеров нет. CI verification
+пройдена (PR #51, push run `52516197047` и PR run `52516207305`, head
+`bde4ff1`, attempt 2 после отмены `bootstrap macos`; все 14 jobs `success`;
+watcher — `state: success`, exit `0`), финальная приёмка поставки получена
+2026-12-29. Delta сведена в
+[`openspec/specs/docs-asbuilt/spec.md`](specs/docs-asbuilt/spec.md), bundle
+перенесён в `openspec/changes/archive/2026-12-29-add-docs-asbuilt/`; новый
+бинарник, слой, релизный пакет и набор CI jobs не вводятся.
 
 `agents.static` (ADR-0003): ADR и контракт приняты 2026-12-22, реализация
 проверена в CI (PR #45, все 14 jobs зелёные) и принята в поставке 2026-12-22.

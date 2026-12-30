@@ -34,9 +34,7 @@
   [`docs/docs-asbuilt.md`](docs/docs-asbuilt.md) и шаг `Check docs asbuilt` в
   существующем CI job `build, vet, test`. Обновлены `README.md`,
   `docs/architecture.md`, ADR-0008, `PROJECT.md`, `docs/concept.md`,
-  `docs/goals.md` и `openspec/project.md`; статус `docs.asbuilt` остаётся
-  `accepted` до финальной приёмки поставки и архивирования bundle
-  `add-docs-asbuilt`.
+  `docs/goals.md` и `openspec/project.md`.
 - Локальные проверки: `gofmt -l .` — пусто, `go vet ./...`, `go build ./...`
   и `go test ./... -count=1` — успешно; dogfood `./bin/groundwork docs.asbuilt`
   — `status: clean`, exit `0`; `agents.static`, `docs.consistency`,
@@ -44,9 +42,22 @@
 - CI verification: PR #51, run `52509227721` (head `7236384`, повторный запуск
   после отмен `bootstrap macos` без назначения runner) — все 14 jobs `success`,
   включая `bootstrap macos` и шаг `Check docs asbuilt`; watcher —
-  `state: success`, exit `0`. Implementation review: поведенческих blocker нет;
-  замечания по evidence/чекбоксам в `tasks.md` исправлены. Финальная приёмка
-  поставки ещё не получена; статус `docs.asbuilt` остаётся `accepted`.
+  `state: success`, exit `0`. Implementation review: первый проход —
+  `REQUEST-CHANGES` только по bookkeeping задачам 5/6 (evidence и отметки), без
+  поведенческих блокеров; после исправления evidence в `bde4ff1` повторный
+  review — `APPROVE-WITH-NITS`, блокеров нет (nits: пустые значения
+  `--config ""`/`--root ""`/`--output ""` трактуются как «не задано», TOCTOU
+  между `os.Lstat` и `os.ReadFile`, dogfood-тест проверяет `> 0`, а не точные
+  4/1).
+- CI verification на head `bde4ff1`: PR #51, push run `52516197047` (attempt 1)
+  и PR run `52516207305` (attempt 2 после отмены `bootstrap macos`) — все 14
+  jobs `success`, watcher — `state: success`, exit `0`.
+- Финальная приёмка поставки `docs.asbuilt` получена 2026-12-29: delta
+  сведена в
+  [`openspec/specs/docs-asbuilt/spec.md`](openspec/specs/docs-asbuilt/spec.md),
+  bundle перенесён в
+  [`openspec/changes/archive/2026-12-29-add-docs-asbuilt/`](openspec/changes/archive/2026-12-29-add-docs-asbuilt/proposal.md);
+  статус `docs.asbuilt` переведён в `implemented` в статусных документах.
 
 ### 2026-12-27
 
