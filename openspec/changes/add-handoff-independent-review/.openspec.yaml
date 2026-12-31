@@ -1,0 +1,7 @@
+schema: spec-driven
+created: "2026-12-30"
+goal: Add the independent agent review comments to the roadmap review handoff without rewriting existing review materials.
+affected_areas:
+  - review/
+  - openspec/
+skip_specs: true
