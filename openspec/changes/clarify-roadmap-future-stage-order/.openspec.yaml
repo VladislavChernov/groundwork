@@ -1,0 +1,6 @@
+schema: spec-driven
+created: "2026-12-31"
+goal: Document the provisional order and entry/exit expectations for roadmap stages 5 and 6 without locking the order.
+affected_areas:
+  - docs/roadmap.md
+skip_specs: true
