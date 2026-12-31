@@ -1,5 +1,7 @@
 # Спецификация: agents-static
 
+## Purpose
+
 Канонический контракт статической проверки `agents.static`: явный проектный
 конфиг, выбор корня и preflight входных файлов, обнаружение и сравнение
 управляемого блока правил, проверка объявленных references, стабильный JSON,
@@ -8,6 +10,8 @@
 ## Requirements
 
 ### Requirement: explicit-project-config
+
+`groundwork agents.static` MUST использовать `.groundwork/agents-static.json` относительно текущего каталога или `--config` с приоритетом флага, MUST NOT искать конфиг вверх или сканировать каталоги, а `root`, `canonical_source`, `markers`, `targets` и `references` MUST браться только из конфига без встроенных значений по умолчанию.
 
 #### Scenario: Конфиг по умолчанию и явный `--config`
 
@@ -109,6 +113,8 @@ MUST быть запрещены
 
 ### Requirement: root-selection-and-preflight
 
+Проверка MUST выбирать эффективный корень с приоритетом `--root` над `root` из конфига, MUST валидировать синтаксис `root` и читать `canonical_source` и `targets` только как обычные читаемые файлы внутри корня до разбора; недоступный корень или вход MUST давать `root_invalid`/`input_unreadable` с exit code `2`, а `references` на preflight MUST NOT читаться.
+
 #### Scenario: Приоритет корня
 
 **WHEN** задан `--root`
@@ -168,6 +174,8 @@ root-relative пути с exit code `2`, `status: error`, пустым `findings
 
 ### Requirement: managed-block-detection
 
+Разбор target MUST трактовать `CRLF`/`CR` как `LF` с нумерацией строк с `1`, MUST распознавать маркеры после обрезки ASCII пробелов и табуляций в любом месте файла без разбора Markdown и MUST давать ровно одно finding на target: `malformed_block`, `missing_block`, `duplicate_block` либо передавать единственный блок на сравнение.
+
 #### Scenario: Нормализация строк и распознавание маркеров
 
 **WHEN** target разбирается на управляемые блоки
@@ -225,6 +233,8 @@ root-relative пути с exit code `2`, `status: error`, пустым `findings
 
 ### Requirement: canonical-block-comparison
 
+Сравнение MUST использовать строки строго между маркерами, трактовать `CRLF`/`CR` как `LF`, удалять только ведущие и замыкающие пустые строки нулевой длины у блока и всего канонического файла, соединять строки через `\n` и сравнивать побайтово; значимое различие MUST давать `block_drift` со строкой `markers.start`, а различия переводов строк и пустых строк по краям MUST NOT давать finding.
+
 #### Scenario: Нормализация содержимого
 
 **WHEN** содержимое единственного блока сравнивается с `canonical_source`
@@ -267,6 +277,8 @@ MUST трактоваться как `LF`
 сравнение.
 
 ### Requirement: declared-references-existence
+
+Каждый путь `references` MUST проверяться относительно корня без чтения и исполнения файла; отсутствие или не-обычный файл MUST давать `missing_reference` с `path` и `line: null` без остановки проверки, а при завершённом сканировании `references_checked` MUST равняться числу элементов `references`.
 
 #### Scenario: Существующая ссылка
 
@@ -315,6 +327,8 @@ MUST трактоваться как `LF`
 **AND** MUST NOT читать содержимое целевого файла
 
 ### Requirement: preflight-error-mapping
+
+Ошибки предусловий MUST принадлежать закрытому списку `config_unreadable`, `invalid_configuration`, `root_invalid`, `input_unreadable`, MUST иметь ровно поля `kind`, `path`, `message` и следовать приоритету стадий; `errors` MUST перечислять все недоступные входы, а отсутствующая ссылка MUST NOT быть ошибкой предусловий и MUST давать `status: findings`, exit code `1` и `missing_reference`.
 
 #### Scenario: Закрытый список ошибок
 
@@ -366,6 +380,8 @@ preflight-входы корректны
 `errors` и finding `missing_reference`.
 
 ### Requirement: stable-json-result
+
+JSON-результат MUST содержать ровно поля `schema_version`, `status`, `findings`, `errors`, `summary` с версией `groundwork-agents-static-result-v1`, допустимым `status`, полями findings `kind`, `path`, `line`, `message` и детерминированной сортировкой; статус, `scan_complete` и счётчики MUST быть согласованы, при ошибке `findings` пуст и счётчики нулевые, а при отсутствии ошибок и findings `status` MUST быть `clean` только при `scan_complete: true`.
 
 #### Scenario: Форма результата
 
@@ -439,6 +455,8 @@ targets с ровно одним структурно корректным бл�
 значения окружения MUST NOT входить в результат.
 
 ### Requirement: exit-codes
+
+Процесс MUST завершаться с кодом `0` при `clean`, `1` при findings без ошибок и `2` при ошибках конфига, корня или входных файлов независимо от частичных данных; ошибка MUST иметь приоритет над findings.
 
 #### Scenario: Clean
 
@@ -517,6 +535,8 @@ targets с ровно одним структурно корректным бл�
 `stdout` MUST оставаться пустым, а входной файл MUST NOT перезаписываться.
 
 ### Requirement: isolation-and-read-only
+
+Проверка MUST читать только конфиг, `canonical_source` и `targets`, проверять только существование `references` без чтения их содержимого, MUST NOT изменять входы, создавать скрытые файлы состояния, запускать код, обращаться к сети или LLM и зависеть от harness; единственная допустимая запись — `--output`, не совпадающий с входом.
 
 #### Scenario: Только чтение объявленных входов
 

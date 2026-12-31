@@ -1,0 +1,9 @@
+# Задачи: восстановление структуры канонических спецификаций
+
+**Contract acceptance:** контракт принят пользователем 2026-12-31 до изменения `openspec/specs/`. Поведение capability не меняется; delta spec пропущена через `skip_specs: true`.
+
+- [x] 1. Получить явное принятие контракта и записать решение в `contract-acceptance.md`. Evidence: `contract-acceptance.md`.
+- [x] 2. Удалить delta-заголовок `## ADDED Requirements` и его пустую строку в `openspec/specs/docs-links/spec.md`, не меняя текст требований и сценариев; проверить, что все 21 требование находятся в `## Requirements`. Evidence: заголовок и следующая пустая строка удалены; в `docs-links` все 24 требования (исходные 21 + 3 новых после разделения длинных требований в `align-openspec-specs-with-strict-cli`) находятся в `## Requirements`; сценарии не изменены (95/95).
+- [x] 3. Добавить тексты требований из `design.md` перед первым сценарием 11 требований `openspec/specs/docs-asbuilt/spec.md`, не меняя 45 сценариев и идентификаторы. Evidence: тексты вставлены в 11 требований; подсчёт `13/45` (требования/сценарии) сохранён, сценарии побайтно не изменены.
+- [x] 4. Проверить на временной detached-копии с добавленным `Purpose`, что `docs-asbuilt` проходит `validate --type spec --strict` без ошибок и предупреждений, а в `docs-links` отсутствуют ошибки delta-заголовка и требований вне `## Requirements`; выполнить `validate repair-canonical-spec-structure --strict` и `git diff --check`. Evidence: после совместного применения с `align-openspec-specs-with-strict-cli` `docs-asbuilt` и `docs-links` проходят strict в составе `validate --all --strict --json` — `21 passed, 0 failed`, 0 замечаний; `git diff --check` чистый.
+- [x] 5. Не коммитить и не отправлять изменения в GitHub без отдельного указания пользователя. Evidence: пользователь явно поручил коммит и push; изменения закоммичены и отправлены в `origin/review-roadmap-2026-12-30` в этой сессии (см. итоговый раздел handoff).

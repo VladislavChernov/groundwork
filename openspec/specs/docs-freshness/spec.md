@@ -1,5 +1,7 @@
 # Спецификация: docs-freshness
 
+## Purpose
+
 Канонический контракт проверки гигиены документации `docs.freshness`:
 явные проектный конфиг и источники значений, утверждения в шапках, локальные
 цели навигационных таблиц, детерминированный JSON, коды завершения, CLI и
@@ -10,6 +12,8 @@
 ## Requirements
 
 ### Requirement: explicit-project-config
+
+`groundwork docs.freshness` MUST использовать `.groundwork/docs-freshness.json` относительно текущего каталога или `--config` с приоритетом флага, MUST NOT искать конфиг вверх или сканировать каталоги, а `root`, источники, шаблоны утверждений и навигационные таблицы MUST браться только из конфига без встроенных значений по умолчанию.
 
 #### Scenario: Конфиг по умолчанию и явный `--config`
 
@@ -153,6 +157,8 @@ MUST NOT начинаться.
 
 ### Requirement: exact-declared-paths
 
+Пути `sources[].path`, `header_claims[].path` и `navigation_tables[].path` MUST быть непустыми строками только с `/` без ведущего/замыкающего `/`, пустых сегментов, `.` и `..`, `\`, NUL и абсолютного/дискового/UNC-префикса; пути MUST разрешаться относительно эффективного корня как точные root-relative пути без glob, нормализации и discovery.
+
 #### Scenario: Синтаксис объявленных путей
 
 **WHEN** конфиг объявляет `sources[].path`, `header_claims[].path` или
@@ -174,6 +180,8 @@ MUST NOT начинаться.
 root-relative путь с `/`.
 
 ### Requirement: root-selection-and-preflight
+
+Проверка MUST выбирать эффективный корень с приоритетом `--root` над `root` из конфига, MUST валидировать синтаксис перекрытого `root` и MUST выполнять предусловия до чтения файлов, вычисления источников, разбора таблиц и проверки утверждений; недоступный корень MUST давать `root_invalid` с exit code `2`, пустым `findings` и `scan_complete: false`.
 
 #### Scenario: Приоритет корня
 
@@ -211,6 +219,8 @@ exit code `2`, `status: error`, пустым `findings`, `scan_complete: false` 
 проверка утверждений MUST NOT начинаться.
 
 ### Requirement: source-value-kinds
+
+Значение MUST вычисляться по `kind`: `trimmed_file` MUST читать файл как байты с удалением ASCII-пробельных байтов по краям, `first_heading_date` — искать первую валидную дату `YYYY-MM-DD` в первом ATX-заголовке, `matching_line_count` — считать строки с точной подстрокой `match`; значение MUST не содержать `\r`, `\n`, NUL, иначе MUST возвращаться `source_value_unavailable` с exit code `2`.
 
 #### Scenario: `trimmed_file`
 
@@ -275,6 +285,8 @@ exit code `2`, `status: error`, пустым `findings`, `scan_complete: false` 
 
 ### Requirement: header-claim-checking
 
+Утверждение `header_claims` MUST рендериться заменой единственного `{value}` в `template` на байтовое значение источника без экранирования и нормализации и считаться выполненным при точном совпадении хотя бы с одной строкой целевого файла после разбиения по `\n`, удаления одного `\r` и обрезки ASCII пробелов и табуляций; иначе MUST выдаваться `stale_header_claim` без разбора Markdown.
+
 #### Scenario: Рендеринг утверждения
 
 **WHEN** проверяется запись `header_claims`
@@ -315,6 +327,8 @@ exit code `2`, `status: error`, пустым `findings`, `scan_complete: false` 
 случайно в другом месте документа.
 
 ### Requirement: navigation-table-checking
+
+Запись `navigation_tables` MUST разбирать валидный UTF-8 файл с ровно одним ATX-заголовком `section` и первой непустой pipe-таблицей с корректным разделителем и ячейками, а ячейка колонки MUST быть допустимой локальной целью; нарушение структуры MUST давать `navigation_table_invalid`, недопустимая или отсутствующая цель — `invalid_navigation_target` или `missing_navigation_target`.
 
 #### Scenario: Поиск раздела и таблицы
 
@@ -454,6 +468,8 @@ URL, query и семантика подписи MUST NOT проверяться.
 
 ### Requirement: preflight-error-mapping
 
+Ошибки предусловий MUST принадлежать закрытому списку `config_unreadable`, `invalid_configuration`, `root_invalid`, `input_unreadable`, `source_value_unavailable`, `navigation_table_invalid`, MUST иметь ровно поля `kind`, `path`, `source`, `message` и приоритет стадий; при непустом `errors` MUST быть `status: error`, пустой `findings`, `scan_complete: false`, нулевые счётчики кроме `error_count` и exit code `2`.
+
 #### Scenario: Закрытый список ошибок
 
 **WHEN** проверка не может выполнить полный проход из-за предусловий
@@ -527,6 +543,8 @@ root-relative путём для `input_unreadable` (объявленный фа�
 **AND** exit code MUST быть `2`.
 
 ### Requirement: stable-json-result
+
+JSON-результат MUST содержать ровно поля `schema_version`, `status`, `findings`, `errors`, `summary` с версией `groundwork-docs-freshness-result-v1`, допустимым `status`, массивами `[]` не `null` и детерминированной сортировкой; форма findings/summary, статус и счётчики MUST быть согласованы, а `status: clean` MUST быть только при `scan_complete: true` и нулевом `finding_count`.
 
 #### Scenario: Форма результата
 
@@ -617,6 +635,8 @@ root-relative путём отсутствующей цели
 
 ### Requirement: exit-codes
 
+Процесс MUST завершаться с кодом `0` при `clean`, `1` при findings без ошибок и `2` при ошибках конфига, корня, файла, источника или структуры таблицы, не позволяющих выполнить полную проверку; ошибка MUST иметь приоритет над findings.
+
 #### Scenario: Clean
 
 **WHEN** проверка завершена, ошибок и findings нет, а `status: clean`
@@ -700,6 +720,8 @@ NOT вводиться.
 оставаться пустым, а вход/цель MUST NOT перезаписываться.
 
 ### Requirement: isolation-and-read-only
+
+Проверка MUST читать только конфиг, корень, объявленные `sources`/`header_claims`/`navigation_tables` и проверять существование и тип локальных целей таблиц, MUST NOT изменять входы, создавать скрытые файлы состояния, обращаться к сети, LLM, git, внешним командам или зависеть от harness; единственная допустимая запись — `--output`, не совпадающий с конфигом, входами или целями.
 
 #### Scenario: Только заявленные входы и отсутствие изменений
 

@@ -1,5 +1,9 @@
 # Спецификация: harness-release
 
+## Purpose
+
+Спецификация фиксирует контракт релизной сборки harness: состав архивов и бинарных артефактов для поддерживаемых целей, каталог manifest с checksums, единую версию, транзакционную сборку и CI-проверку целостности.
+
 ## Requirements
 
 ### Requirement: release-archive-per-target

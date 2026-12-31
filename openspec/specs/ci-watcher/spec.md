@@ -1,5 +1,9 @@
 # Спецификация: ci-watcher
 
+## Purpose
+
+Спецификация фиксирует контракт модуля `ci-watcher`: наблюдение за GitHub Actions run по workflow, SHA и событию, оценку required jobs, стабильный JSON-отчёт, коды завершения, редактирование логов, POSIX hook и отсутствие побочных эффектов.
+
 ## Requirements
 
 ### Requirement: ci-watcher-module-and-binary
@@ -84,19 +88,7 @@ Workflow и список jobs MUST NOT быть зашиты в бинарник
 
 ### Requirement: ci-watcher-run-discovery
 
-Watcher MUST находить GitHub Actions run по точному совпадению имени
-workflow, `head_sha` = переданному SHA и выбранному `event` (по умолчанию
-`pull_request`), с ограниченным discovery-таймаутом и polling. Поиск MUST
-проходить страницы ответа, пока не получены все результаты по `total_count`, не
-получена пустая страница или не достигнут предел в 1000 результатов,
-установленный GitHub для фильтров `event` и `head_sha`. Если на первой странице
-нет подходящего run, watcher MUST NOT считать поиск исчерпанным, пока остаются
-страницы в пределах этого предела. Превышение предела без исчерпания ответа
-MUST давать явную ошибку, а не неполный результат. Run разных событий для
-одного SHA MUST NOT смешиваться. При нескольких совпадающих run выбор MUST быть
-детерминированным (самый новый по времени создания, при равенстве — по
-`run_id`). Отсутствие run до истечения таймаута MUST давать `timeout`, а не
-success.
+Watcher MUST находить GitHub Actions run по точному совпадению имени workflow, `head_sha` = переданному SHA и выбранному `event` (по умолчанию `pull_request`) с ограниченным discovery-таймаутом и polling; run разных событий MUST NOT смешиваться, при нескольких совпадающих run выбор MUST быть детерминированным (самый новый по времени создания, при равенстве — по `run_id`), а истечение таймаута без run MUST давать `timeout`, а не success.
 
 #### Scenario: Задержанное появление run
 
@@ -130,6 +122,10 @@ workflow и event.
 
 **AND** при истечении таймаута MUST вернуть не-success.
 
+### Requirement: ci-watcher-run-pagination
+
+Поиск MUST проходить страницы ответа, пока не получены все результаты по `total_count`, не получена пустая страница или не достигнут предел в 1000 результатов для фильтров `event` и `head_sha`; если на первой странице нет подходящего run, поиск MUST NOT считаться исчерпанным, пока остаются страницы, а превышение предела без исчерпания ответа MUST давать явную ошибку, а не неполный результат.
+
 #### Scenario: Run находится на следующей странице
 
 **WHEN** подходящий run отсутствует на первой странице ответа GitHub, но
@@ -150,7 +146,6 @@ workflow и event.
 
 **THEN** watcher MUST вернуть явную ошибку API discovery и MUST NOT выдавать
 неполный список как завершённый
-
 ### Requirement: ci-watcher-job-evaluation
 
 Watcher MUST оценивать каждый job из `required_jobs` по точному имени среди
@@ -219,18 +214,9 @@ cancelled | timeout`, а также состояние `error` для ошибо
 
 **AND** MUST отличать это состояние от `failure` и `timeout` в отчёте.
 
-### Requirement: ci-watcher-report-and-exit-codes
+### Requirement: ci-watcher-report-schema
 
-Watcher MUST выдавать стабильный machine-readable JSON-отчёт со схемой
-`groundwork-ci-watch-report-v1`: `provider`, `state`, `repository`,
-`pull_request` (nullable), `branch` (nullable), `sha`, `workflow`, `event`,
-`run_id` (nullable), `run_url` (nullable), `jobs`, `message` (nullable). Каждый
-job MUST содержать `name`, `status`, `conclusion`, `url`, `log_url`
-(nullable), а также `job_id` (nullable для отсутствующего job) и `steps` —
-метаданные всех шагов с полями `number`, `name`, `status`, `conclusion`.
-Порядок jobs MUST соответствовать `required_jobs`, а одинаковые входы MUST
-давать эквивалентный отчёт. Exit codes: `0` — `success`; `1` —
-`failure`/`cancelled`/`timeout`; `2` — `error`.
+Watcher MUST выдавать стабильный machine-readable JSON-отчёт схемы `groundwork-ci-watch-report-v1` с `provider`, `state`, `repository`, `pull_request`, `branch`, `sha`, `workflow`, `event`, `run_id`, `run_url`, `jobs`, `message`; каждый job MUST иметь `name`, `status`, `conclusion`, `url`, `log_url`, `job_id` и `steps` с `number`, `name`, `status`, `conclusion`, порядок jobs MUST соответствовать `required_jobs`, а одинаковые входы MUST давать эквивалентный отчёт.
 
 #### Scenario: Отчёт при failure
 
@@ -247,22 +233,18 @@ job MUST содержать `name`, `status`, `conclusion`, `url`, `log_url`
 **THEN** JSON MUST содержать `state: "success"`, полный список jobs и процесс
 MUST завершиться кодом `0`.
 
+### Requirement: ci-watcher-report-exit-codes
+
+Процесс MUST завершаться с кодом `0` при `state: success`, кодом `1` при `failure`/`cancelled`/`timeout` и кодом `2` при `error`; при некорректном конфиге или аргументах процесс MUST завершиться кодом `2` и выдать `state: error`.
+
 #### Scenario: Ошибка входных данных
 
 **WHEN** конфиг или аргументы некорректны
 
 **THEN** процесс MUST завершиться кодом `2` и выдать `state: "error"`.
+### Requirement: ci-watcher-redaction
 
-### Requirement: ci-watcher-redaction-and-logs
-
-GitHub token MUST NOT попадать в отчёт, stdout/stderr, логи или имена файлов;
-Authorization header MUST NOT логироваться. Логи MAY скачиваться только в явно
-заданный `logs_dir`; без `logs_dir` логи MUST NOT скачиваться. Автоматически
-при непустом `logs_dir` скачиваются только отдельные шаги с conclusion
-`failure` или `timed_out` из неуспешных required jobs; успешные шаги и полный
-лог job автоматически MUST NOT загружаться. Явный повторяемый
-`--step-log <job-id>:<step-number>` MAY добавить выбранный шаг, включая
-успешный, но MUST NOT включать загрузку полного лога job.
+GitHub token MUST NOT попадать в отчёт, stdout/stderr, логи или имена файлов; Authorization header MUST NOT логироваться.
 
 #### Scenario: Токен в окружении или credential helper
 
@@ -271,6 +253,10 @@ Authorization header MUST NOT логироваться. Логи MAY скачи�
 
 **THEN** ни один сохранённый отчёт, лог или вывод MUST NOT содержать значение
 токена или Authorization header.
+
+### Requirement: ci-watcher-log-download-policy
+
+Логи MAY скачиваться только в явно заданный `logs_dir`; без `logs_dir` логи MUST NOT скачиваться. Автоматически при непустом `logs_dir` скачиваются только отдельные шаги с conclusion `failure` или `timed_out` из неуспешных required jobs; успешные шаги и полный лог job автоматически MUST NOT загружаться. Явный повторяемый `--step-log <job-id>:<step-number>` MAY добавить выбранный шаг, включая успешный, но MUST NOT включать загрузку полного лога job.
 
 #### Scenario: Загрузка логов
 
@@ -286,7 +272,6 @@ Authorization header MUST NOT логироваться. Логи MAY скачи�
 
 **THEN** watcher MUST NOT скачивать логи и ограничиться ссылками/сообщениями в
 отчёте.
-
 ### Requirement: ci-watcher-idempotency-and-no-side-effects
 
 Повторный запуск watcher для того же workflow/SHA/event MUST читать

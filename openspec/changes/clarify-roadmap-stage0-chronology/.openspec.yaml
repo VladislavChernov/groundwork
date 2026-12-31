@@ -1,0 +1,6 @@
+schema: spec-driven
+created: "2026-12-31"
+goal: Clarify the stage 0 chronology in docs/roadmap.md without changing the documented review date.
+affected_areas:
+  - docs/roadmap.md
+skip_specs: true

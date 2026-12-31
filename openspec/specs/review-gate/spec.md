@@ -1,5 +1,9 @@
 # Спецификация: review gate
 
+## Purpose
+
+Спецификация фиксирует контракт опционального консультативного review gate: явный запуск и разрешения, разрешение цели изменения, формат отчёта и классификацию находок, локальный реестр ревью, проверку устаревания и границы harness.
+
 ## Requirements
 
 ### Requirement: review-gate-is-explicit-and-advisory
@@ -73,18 +77,21 @@ Reviewer MUST быть OpenCode V2 subagent с deny-by-default permissions. Он
 
 **THEN** команда сообщает usage либо причину пропуска и не начинает ревью
 
-### Requirement: review-report-contract
+### Requirement: review-report-fields
 
-Каждый сохранённый отчёт MUST содержать run number, date, reviewer, model,
-change, HEAD, working-tree state, прочитанные и непрочитанные inputs, verdict,
-findings, вопросы, verification boundaries, staleness inputs и Boundary.
-Неизвестные значения MUST быть помечены как неизвестные, а не выдуманы.
+Каждый сохранённый отчёт MUST содержать run number, date, reviewer, model, change, HEAD, working-tree state, прочитанные и непрочитанные inputs, verdict, findings, вопросы, verification boundaries, staleness inputs и Boundary; неизвестные значения MUST быть помечены как неизвестные, а не выдуманы; Boundary MUST указывать, что отчёт не является approval и reviewer не менял tracked files.
 
-Verdict MUST быть одним из `findings`, `no-blockers`, `incomplete` и MUST NOT
-использоваться как approval. Finding MUST содержать стабильный finding ID,
-rule ID из checklist, severity (`blocker`, `major` или `minor`), category (`planned`, `silent-debt` или
-`doc-lie`), `file:line` либо ссылку на предоставленное command evidence и
-recommendation.
+#### Scenario: Граница отчёта
+
+**WHEN** reviewer завершает отчёт
+
+**THEN** Boundary говорит, что отчёт не является approval и reviewer не менял
+tracked files (`tracked tree unchanged by this reviewer: yes`); непереданное
+состояние working tree не объявляется проверенным
+
+### Requirement: review-report-verdict-and-findings
+
+Verdict MUST быть одним из `findings`, `no-blockers`, `incomplete` и MUST NOT использоваться как approval. Finding MUST содержать стабильный finding ID, rule ID из checklist, severity (`blocker`, `major` или `minor`), category (`planned`, `silent-debt` или `doc-lie`), `file:line` либо ссылку на предоставленное command evidence и recommendation.
 
 #### Scenario: У отчёта есть находки
 
@@ -99,15 +106,6 @@ recommendation.
 
 **THEN** он перечисляется как непрочитанный, verification boundaries ограничены,
 а verdict не скрывает неполноту
-
-#### Scenario: Граница отчёта
-
-**WHEN** reviewer завершает отчёт
-
-**THEN** Boundary говорит, что отчёт не является approval и reviewer не менял
-tracked files (`tracked tree unchanged by this reviewer: yes`); непереданное
-состояние working tree не объявляется проверенным
-
 ### Requirement: review-finding-classification
 
 Reviewer MUST различать объявленную незавершённую работу, нераскрытый долг и

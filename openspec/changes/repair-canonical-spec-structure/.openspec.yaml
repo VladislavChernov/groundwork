@@ -1,0 +1,8 @@
+schema: spec-driven
+created: "2026-12-31"
+goal: Repair confirmed structural defects in canonical docs-links and docs-asbuilt specs without changing accepted behavior.
+affected_areas:
+  - openspec/specs/docs-links/spec.md
+  - openspec/specs/docs-asbuilt/spec.md
+  - openspec/
+skip_specs: true

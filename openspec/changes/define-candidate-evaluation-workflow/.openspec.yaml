@@ -1,0 +1,6 @@
+schema: spec-driven
+created: "2026-12-31"
+goal: Define how roadmap candidates are evaluated one at a time and either pursued or declined.
+affected_areas:
+  - docs/roadmap.md
+skip_specs: true
