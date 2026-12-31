@@ -1,5 +1,7 @@
 # Спецификация: docs-consistency
 
+## Purpose
+
 Канонический контракт проверки снятых символов и лексики `docs.consistency`:
 явный проектный реестр `retired` и исключения, meta-guard probes, область
 исходных файлов, побайтовый поиск, детерминированный JSON, коды завершения,
@@ -10,6 +12,8 @@ bundle архивирован в
 ## Requirements
 
 ### Requirement: explicit-project-config
+
+`groundwork docs.consistency` MUST использовать `.groundwork/docs-consistency.json` относительно текущего каталога или `--config` с приоритетом флага, MUST NOT искать конфиг вверх или сканировать каталоги, а `root`, область, реестр снятых символов и исключения MUST браться только из конфига без встроенных значений по умолчанию.
 
 #### Scenario: Конфиг по умолчанию и явный `--config`
 
@@ -104,6 +108,8 @@ MUST быть запрещены
 
 ### Requirement: source-scope-selector-syntax
 
+Селекторы `source_scope` MUST быть непустыми root-relative строками с `/` и регистрозависимым сравнением, где `*` — ноль или более символов, `?` — один символ, `**` — ноль или более компонентов пути, прочие символы буквальны; `include_selectors` MUST быть непустым уникальным массивом, `exclude_selectors` — уникальных объектов `{selector, reason}`, нарушения MUST давать `invalid_configuration`.
+
 #### Scenario: Синтаксис селекторов области
 
 **WHEN** конфиг объявляет `source_scope.include_selectors` или
@@ -167,6 +173,8 @@ MUST быть запрещены
 
 ### Requirement: exceptions-config-contract
 
+Запись `exceptions` MUST быть объектом ровно с полями `term_id`, `path`, `reason`: `term_id` точно совпадает с `id` записи `retired`, `path` — точный root-relative путь без ведущего/замыкающего `/`, пустых сегментов, `.`, `..`, `\`, NUL и абсолютных префиксов, `reason` непуст с непробельным символом, пары `(term_id, path)` уникальны; нарушение MUST давать `invalid_configuration`.
+
 #### Scenario: Форма исключений
 
 **WHEN** конфиг объявляет `exceptions`
@@ -196,6 +204,8 @@ MUST быть запрещены
 **AND** `summary.exceptions_total` MUST быть нулём.
 
 ### Requirement: root-selection-and-preflight
+
+Проверка MUST выбирать эффективный корень с приоритетом `--root` над `root` из конфига, MUST валидировать синтаксис перекрытого `root` и MUST выполнять предусловия до применения селекторов и чтения файлов; недоступный корень MUST давать `root_invalid` с exit code `2`, пустым `findings` и `scan_complete: false` без сканирования.
 
 #### Scenario: Приоритет корня
 
@@ -232,6 +242,8 @@ NOT выполняться.
 **AND** применение селекторов и чтение исходных файлов MUST NOT начинаться.
 
 ### Requirement: source-scope-resolution
+
+Область MUST выбираться из обычных файлов под корнем без обхода символических ссылок объединением `include_selectors` и последующим применением `exclude_selectors` с приоритетом исключений; несовпавший селектор, пустая область или недоступный файл MUST давать ошибку с exit code `2` без сканирования, а исключённые файлы MUST не читаться и попадать в `excluded_sources`.
 
 #### Scenario: Сбор кандидатов и применение селекторов
 
@@ -316,6 +328,8 @@ code `2`
 
 ### Requirement: retired-term-matching
 
+Поиск MUST читать файлы как байты без разбора Markdown, находить не перекрывающиеся вхождения слева направо для каждой пары «файл, запись `retired`» независимо, поддерживать `substring` и `word` с границами `[A-Za-z0-9_]` и точное побайтовое либо ASCII-регистронезависимое сравнение; совпадение без исключения MUST давать `retired_term_found` с 1-based `line` и байтовой `column`.
+
 #### Scenario: Режим `substring`
 
 **WHEN** запись `retired` имеет `match: "substring"` и выбранный файл содержит
@@ -384,6 +398,8 @@ Markdown, кодировок, fences, комментариев или AST
 
 ### Requirement: probe-meta-guard
 
+До проверки корня и чтения файлов каждый probe записи `retired` MUST проверяться тем же правилом `match` и `case_sensitive` с границами `word`; probe MUST считаться прошедшим только при наличии совпадения, иначе MUST возвращаться `probe_not_matched` для каждой такой записи с exit code `2` без сканирования, а `probes_checked` при завершённом сканировании MUST равняться числу всех probes.
+
 #### Scenario: Проверка «правило ещё ловит»
 
 **WHEN** конфиг валиден
@@ -420,6 +436,8 @@ Markdown, кодировок, fences, комментариев или AST
 findings `retired_term_found`.
 
 ### Requirement: exceptions-and-unused-detection
+
+Исключение MUST подавлять только совпадения своего `term_id` в точно совпадающем `path`, увеличивать `matches_excepted` и помечаться использованным; неиспользованное исключение MUST давать `unused_exception` с `line: null` и `column: null` без остановки сканирования, а `exceptions_used` MUST равняться числу исключений, подавивших хотя бы одно совпадение.
 
 #### Scenario: Использованное исключение
 
@@ -460,6 +478,8 @@ code `1`
 диапазоны строк или отдельные вхождения.
 
 ### Requirement: preflight-error-mapping
+
+Ошибки предусловий MUST принадлежать закрытому списку `config_unreadable`, `invalid_configuration`, `probe_not_matched`, `root_invalid`, `include_selector_no_match`, `exclude_selector_no_match`, `empty_scope`, `input_unreadable`, MUST иметь ровно поля `kind`, `path`, `selector`, `term_id`, `message` и приоритет стадий; при непустом `errors` MUST быть `status: error`, пустой `findings` и `excluded_sources`, `scan_complete: false`, нулевые счётчики кроме `error_count` и exit code `2`.
 
 #### Scenario: Закрытый список ошибок
 
@@ -531,6 +551,8 @@ probes, корня, области или исходных файлов
 **AND** exit code MUST быть `2`.
 
 ### Requirement: stable-json-result
+
+JSON-результат MUST содержать ровно поля `schema_version`, `status`, `findings`, `errors`, `excluded_sources`, `summary` с версией `groundwork-docs-consistency-result-v1`, допустимым `status`, массивами `[]` не `null` и детерминированной сортировкой; форма findings/excluded_sources/summary, статус и счётчики MUST быть согласованы, включая `finding_count` как сумму неподавленных совпадений и неиспользованных исключений.
 
 #### Scenario: Форма результата
 
@@ -631,6 +653,8 @@ probes, корня, области или исходных файлов
 
 ### Requirement: exit-codes
 
+Процесс MUST завершаться с кодом `0` при `clean`, `1` при findings без ошибок и `2` при ошибках конфига, probes, корня, области или файлов, не позволяющих выполнить полную проверку; ошибка MUST иметь приоритет над findings.
+
 #### Scenario: Clean
 
 **WHEN** проверка завершена, ошибок и findings нет, а `status: clean`
@@ -711,6 +735,8 @@ probes, корня, области или исходных файлов
 оставаться пустым, а входной файл MUST NOT перезаписываться.
 
 ### Requirement: isolation-and-read-only
+
+Проверка MUST обращаться только к конфигу, каталогам и обычным файлам под корнем и выбранным исходным файлам, MUST NOT изменять конфиг или файлы, создавать скрытые файлы состояния, вызывать LLM, обращаться к сети, запускать внешние команды или зависеть от harness; единственная допустимая запись — `--output`, не совпадающий с конфигом или выбранным файлом.
 
 #### Scenario: Только заявленные входы и отсутствие изменений
 

@@ -1,5 +1,9 @@
 # Спецификация: harness-docs-links-setup
 
+## Purpose
+
+Спецификация фиксирует контракт модуля настройки `docs.links` в составе harness: содержимое Markdown-скилла и шаблона `profile.json`, обнаружение и генерацию профиля, запуск и итерации, интеграцию с CI и отсутствие отдельного Go-конфигуратора или CLI.
+
 ## Requirements
 
 ### Requirement: docs-links-setup-module-content

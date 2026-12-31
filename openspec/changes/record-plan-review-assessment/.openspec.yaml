@@ -1,0 +1,7 @@
+schema: spec-driven
+created: "2026-12-31"
+goal: Record the assessment of the independent planning review and the owner decision on F-01 in the review handoff.
+affected_areas:
+  - review/
+  - openspec/
+skip_specs: true

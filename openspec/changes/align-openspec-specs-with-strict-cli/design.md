@@ -94,6 +94,19 @@ OpenSpec CLI `2.5.0` в строгом режиме считает предуп�
 
 Без решения владельца запрещено удалять нормативные клаузы, сокращать текст за счёт потери условий или переписывать сценарии. В этом контракте нет предварительного выбора варианта: он фиксирует необходимость решения и его границы.
 
+### Принятое решение владельца (2026-12-31)
+
+Владелец выбрал **вариант 2** для всех 6 требований: разделить каждое на несколько требований с новыми идентификаторами, сохранив нормативные условия и все сценарии без изменения их текста. Применённое распределение:
+
+- `ci-watcher:ci-watcher-run-discovery` → `ci-watcher-run-discovery` (4 сценария: задержанное появление run, два run на один push, run не появился, PR head ещё не совпал с SHA) + `ci-watcher-run-pagination` (2 сценария: следующая страница, исчерпание/предел пагинации);
+- `ci-watcher:ci-watcher-report-and-exit-codes` → `ci-watcher-report-schema` (2 сценария: отчёт при failure и success) + `ci-watcher-report-exit-codes` (1 сценарий: ошибка входных данных);
+- `ci-watcher:ci-watcher-redaction-and-logs` → `ci-watcher-redaction` (1 сценарий: токен в окружении или credential helper) + `ci-watcher-log-download-policy` (2 сценария: загрузка логов, `logs_dir` не задан);
+- `review-gate:review-report-contract` → `review-report-fields` (1 сценарий: граница отчёта) + `review-report-verdict-and-findings` (2 сценария: находки, непрочитанные входы);
+- `docs-links:template-v1-reference-syntax` → `template-v1-syntax-grammar` (3 сценария) + `template-v1-boundary` (4 сценария) + `template-v1-case-folding` (3 сценария);
+- `docs-links:markdown-region-detection-filter` → `markdown-region-filtering` (3 сценария) + `markdown-region-scope-and-preservation` (4 сценария).
+
+Тексты новых требований выведены из соответствующих сценариев и исходного текста, каждый ID имеет минимум один сценарий, длина текста каждого нового требования ≤ 500 символов. Итог: 6 требований заменены на 13, общее число требований выросло со 147 до 154, число сценариев не изменилось (486).
+
 ## 4. `openspec/project.md`
 
 После принятия контракта дополнить раздел `## Формат delta и ручной convention` (после абзаца, заканчивающегося словами «технологический стек», перед `### Эволюция стабильного JSON-контракта`) абзацем:
@@ -122,3 +135,5 @@ runtime- или CI-зависимостью проекта без отдельн
 3. `git diff --check`, UTF-8 без BOM и LF во всех изменённых файлах.
 4. Diff не затрагивает код, CI, `docs/roadmap.md`, `PROJECT.md`, `review/ROADMAP-REVIEW-2026-12-30.md`, `review/HANDOFF-ROADMAP-REVIEW-2026-12-30.md` и архивные bundle.
 5. Число требований и сценариев в каждой спецификации совпадает с исходным, кроме случаев, явно одобренных в рамках решения по длинным требованиям.
+
+**Результат применения (2026-12-31):** `validate --all --strict --json` — `21 passed, 0 failed`, 0 ошибок и предупреждений (9 change bundles + 12 specs); `validate --archived --strict` — `18 passed, 0 failed`; сценарии сохранены побайтно (486); требования: 147 → 154 за счёт одобренного разделения 6 → 13; все изменённые документы — UTF-8 без BOM и LF; `git diff --check` чистый.

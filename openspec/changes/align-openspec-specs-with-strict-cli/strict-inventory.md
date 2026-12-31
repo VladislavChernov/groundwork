@@ -170,3 +170,18 @@
 - Инвентаризация измеряет только формат/структуру канонических specs в OpenSpec CLI `2.5.0`; смысловая корректность требований и сценариев ею не проверяется.
 - `validate --archived --strict` (`18 passed, 0 failed` по данным handoff) проверяет архивные bundle, а не канонические specs, и не отменяет эти ошибки.
 - Инвентаризация не изменяет рабочие specs; `repair-canonical-spec-structure` и данный контракт остаются предложениями до явного принятия.
+
+## Применённое решение и итог (2026-12-31)
+
+Инвентаризация выше сохранена как снимок до исправлений (`HEAD` `4c10b5e`). После принятия владельцем обоих контрактов и применения изменений:
+
+- 6 длинных требований разделены на 13 по варианту 2 (таблица в `contract-acceptance.md`, раздел 3 `design.md`):
+  - `ci-watcher:ci-watcher-run-discovery` → `ci-watcher-run-discovery`, `ci-watcher-run-pagination`;
+  - `ci-watcher:ci-watcher-report-and-exit-codes` → `ci-watcher-report-schema`, `ci-watcher-report-exit-codes`;
+  - `ci-watcher:ci-watcher-redaction-and-logs` → `ci-watcher-redaction`, `ci-watcher-log-download-policy`;
+  - `review-gate:review-report-contract` → `review-report-fields`, `review-report-verdict-and-findings`;
+  - `docs-links:template-v1-reference-syntax` → `template-v1-syntax-grammar`, `template-v1-boundary`, `template-v1-case-folding`;
+  - `docs-links:markdown-region-detection-filter` → `markdown-region-filtering`, `markdown-region-scope-and-preservation`.
+- Во все 12 specs добавлен `## Purpose`; нормативные тексты добавлены в 54 требования; в `docs-asbuilt` восстановлены 11 текстов, в `docs-links` удалён delta-заголовок; `openspec/project.md` дополнен абзацем о формате CLI 2.5.0.
+- Итоговая проверка: `validate --all --strict --json` — `21 passed, 0 failed`, 0 ошибок и предупреждений (9 change bundles + 12 specs); `validate --archived --strict` — `18 passed, 0 failed`; сценарии сохранены побайтно (486); требования 147 → 154; `git diff --check` чистый; изменённые файлы — UTF-8 без BOM и LF.
+- Старые ID из этого снимка остаются только в исторических разделах handoff, архивных bundle и данной инвентаризации; в канонических specs используются новые ID (кроме `ci-watcher-run-discovery`, сохранённого за одним из новых требований).

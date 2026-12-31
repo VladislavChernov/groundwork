@@ -1,5 +1,7 @@
 # Спецификация: adr-status
 
+## Purpose
+
 Канонический контракт проверки жизненного цикла ADR `adr.status`: явный
 проектный конфиг, разбор ADR, строки и цепочки замены, реестры решений,
 статусные утверждения, детерминированный JSON, коды завершения, CLI и границы
@@ -10,6 +12,8 @@
 ## Requirements
 
 ### Requirement: explicit-project-config
+
+`groundwork adr.status` MUST использовать `.groundwork/adr-status.json` относительно текущего каталога или путь из `--config` с приоритетом флага, MUST NOT искать конфиг вверх по дереву или сканировать каталоги, а параметры конфига MUST быть единственным источником проектных значений.
 
 #### Scenario: Конфиг по умолчанию и явный `--config`
 
@@ -173,6 +177,8 @@ BOM, завершающий мусор, дублирующийся член, н�
 
 ### Requirement: exact-declared-paths
 
+Пути `adrs[].path`, `registries[].path` и `status_claims[].path` MUST быть непустыми root-relative строками с `/` без ведущего/замыкающего `/`, пустых сегментов, `.` и `..`, `\`, NUL и абсолютных префиксов; пути MUST разрешаться от эффективного корня и сравниваться регистрозависимо без glob, нормализации и discovery.
+
 #### Scenario: Синтаксис объявленных путей
 
 **WHEN** конфиг объявляет `adrs[].path`, `registries[].path` или
@@ -196,6 +202,8 @@ root-relative путь с `/`
 **AND** сравнение путей MUST быть регистрозависимым.
 
 ### Requirement: root-selection-and-preflight
+
+Проверка MUST выбирать эффективный корень с приоритетом `--root` над `root` из конфига, MUST валидировать синтаксис перекрытого `root` и MUST выполнять предусловия до чтения файлов и разбора; недоступный корень MUST давать `root_invalid` с exit code `2` и пустым `findings` без частичного сканирования.
 
 #### Scenario: Приоритет корня
 
@@ -233,6 +241,8 @@ NOT выполняться.
 утверждений и формирование findings MUST NOT начинаться.
 
 ### Requirement: adr-status-line-and-vocabulary
+
+ADR-документ MUST быть валидным UTF-8 со строками по `\n`, удалением одного завершающего `\r` и нумерацией с `1`; строка статуса MUST быть ровно одна и после обрезки ASCII пробелов и табуляций начинаться с `status_prefix`, а её метка MUST точно входить в `status_vocabulary` и давать класс `draft`, `accepted` или `superseded`.
 
 #### Scenario: Нормализация строк ADR-документа
 
@@ -300,6 +310,8 @@ MUST обрезаться ведущие и замыкающие ASCII проб�
 
 ### Requirement: superseded-by-line-contract
 
+Строка замены MUST начинаться после обрезки ASCII пробелов и табуляций с `superseded_by_prefix`, MUST быть не более одной в ADR и MUST NOT быть строкой статуса; её остаток MUST быть непустым списком уникальных идентификаторов формы `[A-Za-z0-9][A-Za-z0-9._-]*`, а нарушения MUST давать `adr_document_invalid`.
+
 #### Scenario: Строка замены
 
 **WHEN** строка после обрезки начинается с `superseded_by_prefix`
@@ -358,6 +370,8 @@ MUST быть `2`.
 
 Проверки этого требования применяются к успешно разобранным ADR после успешного
 завершения разбора всех ADR и всех реестров.
+
+Проверка MUST классифицировать замены по закрытым правилам findings, MUST строить рёбра только от `superseded` к объявленным преемникам, MUST сообщать ровно один `superseded_chain_cycle` на ADR в цикле длины не менее двух и MUST NOT изменять ADR или требовать удаления заменённого ADR.
 
 #### Scenario: `superseded` без строки замены
 
@@ -438,6 +452,8 @@ MUST NOT изменять его содержимое.
 
 ### Requirement: registry-structure-parsing
 
+Реестр MUST быть валидным UTF-8 со строками по `\n` и одним завершающим `\r` и содержать ровно один ATX-заголовок с текстом `section`; записи после него до следующего ATX-заголовка MUST начинаться после обрезки пробелов и табуляций с `entry_prefix`, иметь корректный токен и ровно одну допустимую inline-ссылку, иначе MUST возвращаться `registry_invalid`.
+
 #### Scenario: Заголовок раздела реестра
 
 **WHEN** разбирается объявление `registries`
@@ -513,6 +529,8 @@ Markdown: ровно одно вхождение `](`, перед которым
 
 ### Requirement: registry-consistency-checking
 
+Каждый объявленный ADR MUST ровно один раз встречаться в каждом реестре; проверка MUST сообщать `missing_registry_entry`, `duplicate_registry_entry`, `unexpected_registry_entry`, MUST нормализовать цель записи относительно каталога реестра без выхода за корень и MUST требовать её точного регистрозависимого совпадения с `adrs[].path`, иначе возвращать `registry_entry_target_mismatch`.
+
 #### Scenario: Пропущенная, повторная и необъявленная запись
 
 **WHEN** выполняются семантические проверки каждого объявления `registries`
@@ -585,6 +603,8 @@ MUST проверяться независимо; повторная запис�
 
 ### Requirement: status-claim-checking
 
+Статусное утверждение MUST рендериться заменой единственного `{status}` в `template` на сырую метку статуса указанного ADR и сравниваться побайтово и точно хотя бы с одной нормализованной строкой целевого файла; при отсутствии совпадения MUST выдаваться `stale_adr_status_claim`, а проверка остальных утверждений MUST продолжаться без разбора Markdown.
+
 #### Scenario: Рендеринг и точное сравнение утверждения
 
 **WHEN** проверяется запись `status_claims`
@@ -628,6 +648,8 @@ MUST проверяться независимо; повторная запис�
 утверждения и семантика прозы MUST NOT проверяться.
 
 ### Requirement: preflight-error-mapping
+
+Ошибки предусловий MUST принадлежать закрытому списку `config_unreadable`, `invalid_configuration`, `root_invalid`, `input_unreadable`, `adr_document_invalid`, `unknown_adr_status`, `registry_invalid`, MUST иметь ровно поля `kind`, `path`, `line`, `adr_id`, `message` и следовать приоритету стадий; при непустом `errors` MUST быть `status: error`, пустой `findings`, `scan_complete: false`, нулевые счётчики кроме `error_count` и exit code `2`.
 
 #### Scenario: Закрытый список ошибок
 
@@ -714,6 +736,8 @@ ADR, а `line` MUST быть `null` для невалидного UTF-8, отс�
 **AND** exit code MUST быть `2`.
 
 ### Requirement: stable-json-result
+
+JSON-результат MUST содержать ровно поля `schema_version`, `status`, `findings`, `errors`, `summary` с версией `groundwork-adr-status-result-v1`, допустимым `status`, массивами `[]` не `null` и детерминированной сортировкой; статус, `scan_complete` и счётчики MUST быть согласованы с `findings`/`errors`, а findings и summary MUST иметь закрытые поля контракта.
 
 #### Scenario: Форма результата
 
@@ -827,6 +851,8 @@ ADR, а `line` MUST быть `null` для невалидного UTF-8, отс�
 
 ### Requirement: exit-codes
 
+Процесс MUST завершаться с кодом `0` при `clean`, `1` при findings без ошибок и `2` при любой ошибке предусловий или неполной проверке; ошибка MUST иметь приоритет над findings.
+
 #### Scenario: Clean
 
 **WHEN** проверка завершена, ошибок и findings нет, а `status: clean`
@@ -914,6 +940,8 @@ checks CLI. Новый бинарник, слой или отдельный ре
 разборе реестров.
 
 ### Requirement: isolation-and-read-only
+
+Проверка MUST читать только конфиг, корень и объявленные `adrs`/`registries`/`status_claims`, MUST NOT читать цели ссылок реестра, изменять входы, создавать скрытые файлы состояния, обращаться к сети, LLM, git или внешним командам и зависеть от harness; единственная допустимая запись — `--output`, не совпадающий с конфигом, входами и нормализованными целями.
 
 #### Scenario: Только заявленные входы и отсутствие изменений
 

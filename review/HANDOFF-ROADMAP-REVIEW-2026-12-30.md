@@ -180,3 +180,67 @@
 На проверенном checkout адресные команды `validate <slug> --strict` для четырёх bundle завершились успешно на OpenSpec CLI `2.5.0`; `git diff --check` на `4c10b5e..9cc8b1c` прошёл без замечаний. Полная `validate --all --strict` на `9cc8b1c` показывает `7 passed, 12 failed`: все семь change bundles прошли, все 12 canonical specs не прошли из-за отсутствующего `## Purpose`. Это исходное состояние до реализации миграции, не провал четырёх новых bundles.
 
 Не проверялись будущие изменения документации, реализация, проектные Go-тесты и CI для этих планов. Итоговая валидация после реализации и оценка содержательного качества всех предложенных требований остаются следующему этапу.
+
+## Оценка ревью планирования и решение по F-01 — 2026-12-31
+
+**Проверенная вершина:** `0226b1e` (`origin/review-roadmap-2026-12-30`).
+**Вывод:** независимое ревью планирования в разделе выше корректно и принимается; критических замечаний к плану нет.
+
+### Воспроизведённые проверки
+
+- `validate record-roadmap-plan-review-handoff --strict` — `Change 'record-roadmap-plan-review-handoff' is valid`.
+- `validate --all --strict` на `0226b1e`: `8 passed, 12 failed` — проходят все 8 change bundles, 12 канонических specs падают только из-за отсутствующего `## Purpose`; на `9cc8b1c` было `7 passed, 12 failed`.
+- Diff handoff между `9cc8b1c` и `0226b1e` — только `23` добавленные строки, `0` удалений.
+
+### F-01 — решение владельца
+
+**Решение владельца (2026-12-31):** признать замечание F-01 несущественным, а документационное ревью `concept.md` и `goals.md` от 2026-12-22 — состоявшимся фактом. Вопрос о подтверждении события ревью закрыт; дата ревью не является ошибочной. Формулировка контракта `clarify-roadmap-stage0-chronology` остаётся в силе.
+
+### Оценка остальных пунктов
+
+- **F-02:** замечание точное. Абзац делает порядок этапов 5–6 предварительным и не закрепляет зависимость, но не объясняет, почему `gate` указан раньше `instrument check`; это неблокирующая рекомендация.
+- **F-03:** замечание о порядке задач `align-openspec-specs-with-strict-cli` подтверждается: task 2 проверяет `docs-asbuilt` strict с `Purpose` до task 3, которая добавляет `Purpose`. До реализации task 2 нужно явно отнести к временной копии с планируемым `Purpose` либо переставить/переформулировать задачи 2–3. Решение владельца по 6 длинным требованиям остаётся открытым.
+- **Дополнительно:** в `openspec/changes/record-roadmap-plan-review-handoff/tasks.md` задача 4 (коммит и отправка) оставлена `[ ]`, хотя коммит `0226b1e` уже находится в `origin/review-roadmap-2026-12-30`; это расхождение статуса, не влияющее на содержание ревью.
+
+**Границы:** это оценка планирования и решение по F-01; реализация принятых контрактов, правка задач и решение по длинным требованиям не выполнялись.
+
+## Применение принятых решений — 2026-12-31
+
+**Статус:** по явному поручению владельца все принятые решения по F-01/F-02/F-03 и 6 длинным требованиям внесены в документы; `repair-canonical-spec-structure` и `align-openspec-specs-with-strict-cli` применены (сначала структурное исправление, затем миграция), `validate --all --strict --json` проходит полностью. Изменения закоммичены и отправлены в `origin/review-roadmap-2026-12-30` поверх `0226b1e`.
+
+### Принятые решения
+
+- **F-01:** замечание признано несущественным, документационное ревью `concept.md` и `goals.md` от 2026-12-22 — состоявшимся фактом; формулировка `clarify-roadmap-stage0-chronology` применена (строка 77 `docs/roadmap.md`).
+- **F-02:** порядок этапов 5–6 — предварительный, неблокирующая рекомендация; абзац о нём добавлен в конец раздела «Этапы и порядок работ» `docs/roadmap.md`.
+- **F-03:** контракты применяются в порядке `repair-canonical-spec-structure`, затем `align-openspec-specs-with-strict-cli`; в `align-openspec-specs-with-strict-cli/tasks.md` task 2 (`## Purpose`) и task 3 (проверка структурного исправления и `docs-asbuilt`/`docs-links`) поменяны местами.
+- **6 длинных требований:** выбран вариант 2 — разделение на несколько требований с новыми ID; нормативные условия сохранены, сценарии перенесены без изменения текста.
+
+| Старый ID | Новые ID |
+|---|---|
+| `ci-watcher:ci-watcher-run-discovery` | `ci-watcher-run-discovery`, `ci-watcher-run-pagination` |
+| `ci-watcher:ci-watcher-report-and-exit-codes` | `ci-watcher-report-schema`, `ci-watcher-report-exit-codes` |
+| `ci-watcher:ci-watcher-redaction-and-logs` | `ci-watcher-redaction`, `ci-watcher-log-download-policy` |
+| `review-gate:review-report-contract` | `review-report-fields`, `review-report-verdict-and-findings` |
+| `docs-links:template-v1-reference-syntax` | `template-v1-syntax-grammar`, `template-v1-boundary`, `template-v1-case-folding` |
+| `docs-links:markdown-region-detection-filter` | `markdown-region-filtering`, `markdown-region-scope-and-preservation` |
+
+### Внесённые изменения
+
+- `docs/roadmap.md`: заменена строка 77 (F-01), добавлен абзац о предварительном порядке этапов 5–6 (F-02).
+- `openspec/specs/*/spec.md`: во все 12 спецификаций добавлен `## Purpose` (6 существующих вводных абзацев перенесены без изменения текста, 6 черновиков добавлены дословно); нормативные тексты с `MUST`/`SHALL` добавлены в 54 требования; в `docs-asbuilt` добавлены 11 текстов требований; в `docs-links` удалён delta-заголовок `## ADDED Requirements`; 6 длинных требований разделены на 13 (общее число требований 147 → 154). Все 486 сценариев сохранены побайтно; исходный описательный текст `adr-status:supersession-graph-and-findings` и `docs-links:profile-defined-reference-resolution` сохранён (существовавшая опечатка «формате формате» не исправлялась без отдельного решения).
+- `openspec/project.md`: добавлен абзац о формате канонических спецификаций, совместимом с OpenSpec CLI `2.5.0`, при сохранении ручного convention и отсутствии обязательной runtime/CI-зависимости.
+- Bundle: в `clarify-roadmap-stage0-chronology`, `clarify-roadmap-future-stage-order`, `repair-canonical-spec-structure`, `align-openspec-specs-with-strict-cli` и `record-roadmap-plan-review-handoff` задачи отмечены выполненными с evidence; `align-openspec-specs-with-strict-cli` (`proposal.md`, `design.md`, `contract-acceptance.md`, `strict-inventory.md`) дополнен решением по длинным требованиям, новыми ID и итогами проверок; в `record-roadmap-plan-review-handoff` task 4 закрыт со ссылкой на `0226b1e`. Добавлен bundle `record-plan-review-assessment` с оценкой ревью и решением по F-01; его task 4 (коммит/отправка) закрывается после push.
+- Предыдущие разделы handoff и исходный отчёт `review/ROADMAP-REVIEW-2026-12-30.md` не изменялись; handoff только дополнен этим разделом.
+
+### Проверки
+
+- `validate --all --strict --json`: `21 passed, 0 failed` (9 change bundles + 12 канонических specs), 0 ошибок и 0 предупреждений.
+- `validate --archived --strict`: `18 passed, 0 failed` (без изменений).
+- Сценарии: 486 до и после, побайтное сравнение блоков сценариев с `HEAD` — расхождений нет; каждый новый ID имеет минимум один сценарий; длина текста каждого требования ≤ 500 символов.
+- В канонических specs старые ID длинных требований не используются как заголовки (кроме `ci-watcher-run-discovery`, сохранённого за одним из новых требований); они остаются только в исторических разделах handoff, архивных bundle, `strict-inventory.md` и исторических описаниях подготовки.
+- `git diff --check` чистый; все изменённые и новые файлы — UTF-8 без BOM и LF.
+- Код и CI не изменялись; в `docs/roadmap.md` только правки F-01/F-02; архивные bundle не изменялись; ветка `review`, локальная копия `groundwork-review` и исходный отчёт не затрагивались.
+
+### Оставшиеся шаги
+
+- Открытых решений по F-01/F-02/F-03 и 6 длинным требованиям нет. Активные bundle (включая `record-plan-review-assessment`) остаются на ветке до отдельного решения об их архивации; архивация должна сохранить `validate --archived --strict` и не менять архивные delta.

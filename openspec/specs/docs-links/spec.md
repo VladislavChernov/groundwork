@@ -1,5 +1,7 @@
 # Спецификация: docs.links
 
+## Purpose
+
 Канонический контракт `docs.links` v0.1. Спецификация описывает принятое
 поведение производственного конвейера и CLI `groundwork docs.links`: модель
 семейств, определяемых профилем, выбор корня и области, результаты и ошибки,
@@ -33,6 +35,8 @@
 ## Requirements
 
 ### Requirement: machine-readable-profile-input
+
+Сканирование MUST использовать отдельный машиночитаемый профиль по `docs/profile-schema.md` и `concrete-profile-format-v1`, MUST проверять его до чтения исходных документов и MUST NOT начинать сканирование при ошибке профиля, `status: draft` или без корректного одобрения человека; одобренный профиль MUST иметь совпадающие версию, привязку области и привязку семейств.
 
 #### Scenario: Для сканирования используется отдельный файл профиля
 
@@ -133,16 +137,9 @@ LLM, подготавливающая профиль, MUST NOT устанавл�
 **AND** грамматика MUST определяться этой спецификацией, а не значением
 `notation`.
 
-### Requirement: template-v1-reference-syntax
+### Requirement: template-v1-syntax-grammar
 
-`syntax.pattern.expression` MUST объявлять синтаксис ссылок в нотации
-`template-v1`: литеральный текст и placeholders `{token}`. Поддерживаемые
-tokens остаются `digits` (`[0-9]+`), `slug`
-(`[a-z0-9]+(?:-[a-z0-9]+)*`), `word` (`[A-Za-z0-9_]+`), `alnum`
-(`[A-Za-z0-9]+`) и `hex` (`[0-9A-Fa-f]+`). Token
-`captures.reference_value` MUST встречаться ровно один раз; его захваченные байты
-остаются reference value. Опциональные `boundary` и `case_folding` MUST влиять
-только на detection и MUST NOT менять extraction или resolution.
+`syntax.pattern.expression` MUST объявлять синтаксис ссылок в нотации `template-v1`: литеральный текст и placeholders `{token}`. Поддерживаемые tokens: `digits` (`[0-9]+`), `slug` (`[a-z0-9]+(?:-[a-z0-9]+)*`), `word` (`[A-Za-z0-9_]+`), `alnum` (`[A-Za-z0-9]+`), `hex` (`[0-9A-Fa-f]+`); token `captures.reference_value` MUST встречаться ровно один раз, а его захваченные байты MUST оставаться reference value.
 
 #### Scenario: Поддерживаемые tokens и extraction
 
@@ -169,6 +166,10 @@ tokens остаются `digits` (`[0-9]+`), `slug`
 
 **AND** matches MUST NOT пересекать границы строк, а завершающий `\r` MUST
 игнорироваться.
+
+### Requirement: template-v1-boundary
+
+Опциональный `boundary` MUST задавать границы detection для сторон match по правилам объявленных `kind` и `chars` без добавления default fields в profile JSON или approval bindings; отсутствующие или пустые настройки MUST сохранять прежнее matching behavior, а `boundary` MUST влиять только на detection и MUST NOT менять extraction или resolution.
 
 #### Scenario: Прежнее поведение по умолчанию
 
@@ -216,6 +217,10 @@ MUST использовать только перечисленные симво
 
 **AND** source scanning MUST NOT начинаться.
 
+### Requirement: template-v1-case-folding
+
+`case_folding` MUST быть опциональной строкой `"none"` или `"ascii"` (по умолчанию `"none"`), причём `"ascii"` MUST сопоставлять ASCII-буквы-литералы и `{slug}` в обоих ASCII-регистрах без Unicode case folding с сохранением `raw` и captured value; `case_folding` MUST влиять только на detection и MUST NOT менять extraction или exact resolution, а иное значение MUST давать `invalid_profile`.
+
 #### Scenario: ASCII case folding при detection
 
 `case_folding` MUST быть опциональной строкой со значениями `"none"` и `"ascii"`;
@@ -247,7 +252,6 @@ MUST использовать только перечисленные симво
 **THEN** preflight MUST вернуть `invalid_profile` с exit code `2`
 
 **AND** source scanning MUST NOT начинаться.
-
 ### Requirement: records-target-catalog-v1
 
 Для включённого семейства `target_catalog` MUST описывать JSON-каталог записей.
@@ -331,6 +335,8 @@ ambiguous`.
 
 ### Requirement: optional-llm-profile-authoring
 
+Подготовка профиля LLM MUST быть отдельным необязательным процессом: LLM MUST возвращать профиль `status: draft` с подтверждающими данными и классификациями `observed`/`inferred`/`unknown`, MUST NOT выдумывать реестр, одобрять профиль или записывать файлы без явного одобрения человека; `docs.links` MUST NOT вызывать LLM при проверке профиля или сканировании.
+
 #### Scenario: Запрошена подготовка профиля с помощью LLM
 
 **WHEN** отдельная LLM изучает целевой репозиторий, чтобы предложить профиль семейств
@@ -355,6 +361,8 @@ ambiguous`.
 отдельным необязательным процессом вне поведения во время выполнения.
 
 ### Requirement: root-selection
+
+Выбор корня MUST следовать приоритету: явный корень запроса, затем явный корень конфигурации, затем обнаружение по маркерам только при их отсутствии с явно заданным базовым каталогом; выбранный корень MUST использоваться для относительных путей, а отсутствующий, некорректный или неоднозначный корень MUST давать `status: error` и exit code `2` без подмены.
 
 #### Scenario: Явный корень запроса имеет высший приоритет
 
@@ -415,6 +423,8 @@ MUST интерпретироваться относительно него; я�
 `2`, и проверка MUST NOT выбирать первого кандидата.
 
 ### Requirement: configurable-source-scope
+
+Селекторы области MUST быть root-relative путями или glob с `/`, где `*` и `?` действуют внутри компонента, `**` — по компонентам, сравнение регистрозависимо, а абсолютные пути, `\` и выход через `..` MUST давать `invalid_configuration`; включения MUST объединяться, исключения применяться после них с приоритетом, несовпавший селектор, пустая область или нечитаемый файл MUST давать `status: error` и exit code `2`.
 
 #### Scenario: Семантика селекторов относительно корня
 
@@ -486,6 +496,8 @@ MUST NOT считаться явным исключением или позво�
 
 ### Requirement: profile-defined-family-model
 
+Семейство MUST объявляться профилем с уникальным идентификатором, синтаксисом и режимом; включённое семейство MUST иметь правила разрешения и целевой каталог/реестр, иначе MUST возвращаться ошибка конфигурации с exit code `2`; для `detection-only`, `unconfigured` и отключённых семейств MUST выдаваться `unscanned_reference`, профиль без включённых семейств MUST давать `no_family_enabled`.
+
 #### Scenario: Профиль объявляет семейство ссылок
 
 **WHEN** профиль объявляет семейство для сканирования
@@ -551,6 +563,8 @@ MUST иметь приоритет над причиной разрешения,
 `exact-reference-resolution-v1`; логическая модель правил, определяемых
 профилем, сохраняется для будущих режимов разрешения.
 
+Включённое семейство MUST разрешать кандидата ровно в одну цель, иначе MUST выдаваться `unresolved_reference` или `ambiguous_reference`.
+
 #### Scenario: Кандидат распознан шаблоном семейства из профиля
 
 **WHEN** исходный файл соответствует синтаксису/шаблону, объявленному в профиле для семейства
@@ -596,6 +610,8 @@ NOT переименовывать семейство по содержимом�
 
 ### Requirement: coverage-accounting
 
+Кандидат со статусом `unresolved`, `ambiguous` или `unscanned` MUST попадать в `findings`, учитываться в `summary` и запрещать `status: clean`; `status: clean` и exit code `0` MUST быть только при корректных корне, входных данных и реестрах, непустой полностью обработанной области и однозначном разрешении всех ссылок в её пределах и включённых семействах.
+
 #### Scenario: Распознанная ссылка не разрешена или не проверена
 
 **WHEN** распознанный кандидат отсутствует в реестре, неоднозначен или не
@@ -613,6 +629,8 @@ NOT переименовывать семейство по содержимом�
 результат MUST относиться только к объявленной области и включённым семействам.
 
 ### Requirement: stable-json-result
+
+JSON-результат MUST содержать `schema_version`, `status`, `families`, `findings`, `errors`, `excluded_sources`, `summary` с полями записей и ошибок по контракту, `null` для неприменимых значений и `[]` для массивов; `status` MUST быть `error` при ошибках, `findings` при findings без ошибок и `clean` только при полном сканировании без результатов и ошибок; сортировка и счётчики MUST быть детерминированными и согласованными.
 
 #### Scenario: JSON запрошен для любого результата проверки
 
@@ -733,6 +751,8 @@ MUST быть непустым стабильным идентификаторо
 **THEN** offsets остальных совпадений MUST соответствовать исходным байтовым позициям, а исключённое совпадение MUST NOT возвращаться
 
 ### Requirement: exit-codes
+
+Процесс MUST завершаться с кодом `0` при чистом результате, `1` при findings статусов `unresolved`, `ambiguous` или `unscanned` без ошибок и `2` при ошибке корня, области, реестра, файла или конфигурации; код `2` MUST иметь приоритет над кодом `1`.
 
 #### Scenario: Проверка не выявила проблем
 
@@ -858,6 +878,8 @@ MUST быть непустым стабильным идентификаторо
 
 ### Requirement: semantic-limits-and-portability
 
+Фикстура первого среза MUST использовать минимум два нейтральных семейства профиля с разными шаблонами и реестрами, отключённое семейство, неразрешённую или неоднозначную ссылку, одобренный профиль и случай чернового профиля; переносимость MUST NOT заявляться без данных минимум на двух несвязанных внешних репозиториях с различающимися конфигурациями, а внешние URL и поведение вне v0.1 MUST оставаться вне контракта.
+
 #### Scenario: Первая синтетическая фикстура для v0.1
 
 **WHEN** принимается реализация первого среза `docs.links`
@@ -942,8 +964,6 @@ detection-only families
 
 **THEN** scanning MUST применять boundary/case-folding configuration, а
 resolution MUST оставаться неизменным.
-
-## ADDED Requirements
 
 ### Requirement: source-type-boundary
 
@@ -1044,16 +1064,9 @@ approval record создан по прежней структуре
 **AND** профиль MUST допускаться к сканированию без повторного human
 approval.
 
-### Requirement: markdown-region-detection-filter
+### Requirement: markdown-region-filtering
 
-Для источника типа `markdown` поток matches MUST фильтроваться: match,
-пересекающий регион fenced code block или inline code span, определённый
-детерминированным subset-разбором `markdown`-документа, MUST NOT становиться
-candidate. Regex-matching остаётся построчным: разбор регионов не меняет
-множество matches и запрет пересечения границ строк, а только исключает часть
-candidates. Разбор MUST применяться только к источникам этого типа, MUST
-всегда завершаться успешно и MUST NOT добавлять error kinds для нераспознанных
-структур.
+Для источника типа `markdown` поток matches MUST фильтроваться: match, пересекающий регион fenced code block или inline code span, определённый детерминированным subset-разбором, MUST NOT становиться candidate; regex-matching MUST оставаться построчным без изменения множества matches и запрета пересечения границ строк; разбор MUST применяться только к `markdown`, всегда завершаться успешно и MUST NOT добавлять error kinds для нераспознанных структур.
 
 #### Scenario: Пропускается fenced code block
 
@@ -1091,6 +1104,10 @@ counters, `summary` или exit code
 
 **AND** для disabled и detection-only семейств он MUST NOT создавать
 `unscanned_reference` finding.
+
+### Requirement: markdown-region-scope-and-preservation
+
+Фильтрация регионов MUST выполняться на этапе detection одинаково для всех режимов семейств до обработки family mode; для оставшихся кандидатов `reference.raw`, `source.line`, boundary, case_folding и точное разрешение MUST работать по исходным байтам без маскирования и перенумерации; нераспознанные структуры MUST обрабатываться как обычный текст без ошибок и изменения статуса, а источники `plain` или без `source_types` MUST NOT разбираться и сохранять прежнее поведение.
 
 #### Scenario: Фильтрация выполняется до обработки family mode
 

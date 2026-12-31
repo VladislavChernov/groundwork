@@ -1,5 +1,9 @@
 # Спецификация: harness-bootstrap
 
+## Purpose
+
+Спецификация фиксирует контракт первичной установки harness через `BOOTSTRAP.md`: выбор частей по каталогу и manifest, preflight окружения, dry-run план, получение бинарников, применение без отдельного установщика, идемпотентность и отчёт о результате.
+
 ## Requirements
 
 ### Requirement: bootstrap-entrypoint

@@ -15,6 +15,8 @@
 
 `## ADDED Requirements` — delta-заголовок, допустимый только внутри `openspec/changes/<slug>/specs/...`, но не в канонической спецификации. Удалить заголовок и следующую за ним пустую строку, оставив `### Requirement: source-type-boundary` в разделе `## Requirements`. Существующий текст требований и сценариев не менять.
 
+Примечание от 2026-12-31: пример выше показывает исходный заголовок до разделения; после применения контракта и `align-openspec-specs-with-strict-cli` требование `markdown-region-detection-filter` разделено на `markdown-region-filtering` и `markdown-region-scope-and-preservation`.
+
 ## 2. `openspec/specs/docs-asbuilt/spec.md`
 
 Добавить перед первым `#### Scenario:` каждого из 11 требований следующий нормативный текст (формулировки проверены во временной копии с `Purpose`: `docs-asbuilt` проходит `validate --type spec --strict` без ошибок и предупреждений):

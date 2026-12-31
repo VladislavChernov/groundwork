@@ -1,5 +1,9 @@
 # Спецификация: self-check
 
+## Purpose
+
+Спецификация фиксирует контракт явной команды `groundwork self-check`: запуск только с указанным manifest, формат manifest и результата, сравнение ожиданий, стабильный JSON, детерминированность, изоляцию и интеграцию с CI.
+
 ## Requirements
 
 ### Requirement: self-check-explicit-invocation
