@@ -1,0 +1,7 @@
+schema: spec-driven
+created: "2026-12-31"
+goal: Record the independent review of accepted roadmap follow-up plans in the review handoff.
+affected_areas:
+  - review/
+  - openspec/
+skip_specs: true
